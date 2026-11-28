@@ -1104,6 +1104,8 @@ input[type="number"] { width: 96px; }
 }
 .gfeedback b { color: #7dffce; }
 .gfeedback small { color: rgba(210,245,238,0.55); }
+.gq { font-weight: 700; font-size: 14.5px; color: #ffd97a; }
+.gbody p { margin: 0; font-size: 13.5px; line-height: 1.9; color: #e6fbf6; white-space: pre-line; }
 
 /* خط الزمن */
 .chrono-slots { display: flex; flex-direction: column; gap: 6px; }

@@ -1,5 +1,6 @@
 ﻿/** ألعاب البكالوريا gamified — محقق الوثائق، صانع القرار، مختبر المبيان، خط الزمن */
 import content from "./content.json";
+import { bankStage } from "./bankEngine";
 import { CHART_TYPES } from "./guide";
 import { askTutor } from "./tutor";
 import { icon } from "./icons";
@@ -990,17 +991,13 @@ function runDebate(stage: HTMLElement, d: (typeof DEBATES)[number]) {
 export function bindGames(kind: string): void {
   const stage = document.getElementById("gameStage");
   if (!stage) return;
+  /* الألعاب التسع المعتمدة على بنك الجولات المؤلَّف (100 جولة لكل لعبة) */
+  if (kind !== "debate") {
+    void bankStage(stage, kind);
+    return;
+  }
   const t = setTimeout(() => {
-    if (kind === "chrono") chronoStage(stage);
-    else if (kind === "lie") lieStage(stage);
-    else if (kind === "chart") chartStage(stage);
-    else if (kind === "strategy") strategyStage(stage);
-    else if (kind === "race") raceStage(stage);
-    else if (kind === "geoclue") geoClueStage(stage);
-    else if (kind === "links") linksStage(stage);
-    else if (kind === "essay") essayStage(stage);
-    else if (kind === "mapx") mapxStage(stage);
-    else if (kind === "debate") debateStage(stage);
+    if (kind === "debate") debateStage(stage);
   }, 60);
   void t;
 }
