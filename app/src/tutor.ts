@@ -407,10 +407,14 @@ function mapReply(): TutorReply {
 
 interface PendingQuiz {
   lesson: Lesson;
-  i: number;
-  correct: number;
+  item: Item;
 }
 let pending: PendingQuiz | null = null;
+
+/** آخر موضوع أجاب عنه الأستاذ — يتيح متابعة like «اشرح أكثر» و«مثال» */
+type LastCtx = { kind: "lesson"; lesson: Lesson } | { kind: "chunk"; chunk: Chunk };
+let lastCtx: LastCtx | null = null;
+const withCtx = (r: TutorReply, c: LastCtx): TutorReply => ((lastCtx = c), r);
 
 const letters = ["أ", "ب", "ج", "د"];
 
@@ -422,7 +426,8 @@ function startQuiz(topic?: string): TutorReply {
   const lesson = pool[Math.floor(Math.random() * pool.length)];
   const items = lesson.items.filter((it) => it.options?.length >= 2 && it.answer >= 0);
   const item = items[Math.floor(Math.random() * items.length)];
-  pending = { lesson, i: items.indexOf(item), correct: item.answer };
+  pending = { lesson, item };
+  lastCtx = { kind: "lesson", lesson };
   const opts = item.options.slice(0, 4).map((o, k) => `${letters[k]}) ${o}`).join("\n");
   return {
     text: `سؤال من درس «${lesson.title}»:\n${item.stem}\n${opts}\nأجب بحرف الخيار فقط (أ، ب، ج، د).`,
@@ -435,7 +440,7 @@ function startQuiz(topic?: string): TutorReply {
 function answerQuiz(input: string): TutorReply | null {
   if (!pending) return null;
   const lesson = pending.lesson;
-  const item = lesson.items[pending.i];
+  const item = pending.item;
   const t = norm(input).replace(/^(الخيار|الجواب|جوابي|اخترت|اختياري)\s+/g, "").replace(/\s+(هو|هي)$/g, "").trim();
   let pick = -1;
   if (/^[ابجد]$/.test(t)) pick = ["ا", "ب", "ج", "د"].indexOf(t);
@@ -459,6 +464,11 @@ function answerQuiz(input: string): TutorReply | null {
     if (best < 0.5) pick = -1;
   }
   if (pick < 0) {
+    // إدخال طويل = غالباً سؤال جديد لا إجابة اختبار — نحرّر الاختبار ونكمل المسار الطبيعي
+    if (words(input).length > 4) {
+      pending = null;
+      return null;
+    }
     return {
       text: "لم أتبيّن اختيارك. أعد الجواب بحرف واحد: أ، ب، ج، أو د. وإن أردت تلميحاً قل: «تلميح».",
       followups: ["تلميح", "غيّر السؤال", "توقف عن الاختبار"],
@@ -481,6 +491,7 @@ function answerQuiz(input: string): TutorReply | null {
   if (trap) lines.push(`سبب الخلط الشائع: ${trap.fix}`);
   if (concept) lines.push(`المفهوم المرتبط: «${concept.term}» — ${concept.def}`);
   pending = null;
+  lastCtx = { kind: "lesson", lesson };
   return {
     text: lines.join("\n"),
     refs: [
@@ -504,7 +515,109 @@ export function tutorGreeting(): TutorReply {
 }
 
 export function quickPrompts(): string[] {
-  return ["كيف أجيب عن سؤال الوثيقة؟", "ما خطوات المقال الجغرافي؟", "عرّفني مفهوم القطبية الثنائية", "اختبرني في درس"];
+  return ["كيف أجيب عن سؤال الوثيقة؟", "ما مفاهيمي الضعيفة؟", "عرّفني مفهوم القطبية الثنائية", "اختبرني في درس"];
+}
+
+/* ------------------------------ متابعة السياق ------------------------------ */
+
+/** يوسّع آخر موضوع أُجيب عنه: «اشرح أكثر»، «مثال»، «لخص»، «لماذا»… */
+function elaborate(ctx: LastCtx, q: string): TutorReply | null {
+  const wantExample = /مثال|تطبيق|توضيح/.test(q);
+  const wantShort = /لخص|باختصار|اختصار/.test(q);
+  if (ctx.kind === "lesson") {
+    const l = ctx.lesson;
+    if (wantExample) {
+      const doc = l.documents?.[0];
+      const essay = l.essayPrompts?.[0];
+      if (doc) {
+        return {
+          text: `مثال من درس «${l.title}» — وثيقة «${doc.title}»:\n${(doc.body ?? "").slice(0, 700)}\n\nتدرب عليها في الدرس مع أسئلة التصحيح.`,
+          refs: [{ label: l.title, href: `#/lesson/${l.id}` }],
+          followups: ["اشرح لي الوثيقة", "اختبرني في هذا الدرس"],
+          mood: "explain",
+        };
+      }
+      if (essay) {
+        return {
+          text: `مثال مقالي من درس «${l.title}»:\n${essay.prompt}\nالخطة المقترحة: ${essay.plan.join("؛ ")}`,
+          refs: [{ label: l.title, href: `#/lesson/${l.id}` }],
+          followups: ["كيف أكتب هذا المقال؟", "اختبرني"],
+          mood: "explain",
+        };
+      }
+      return {
+        text: `لا يتوفر مثال جاهز في درس «${l.title}». راجع محاوره وخلاصته في صفحة الدرس، أو اطلب «لخص الدرس».`,
+        refs: [{ label: l.title, href: `#/lesson/${l.id}` }],
+        followups: ["لخص الدرس", "اختبرني"],
+        mood: "explain",
+      };
+    }
+    const r = lessonSummary(l);
+    if (wantShort) {
+      r.text = `الخلاصة المختصرة لدرس «${l.title}» (${l.module} · ${l.unit}):\n${l.context}\nالإشكالية: ${l.problemStatement}\nالخلاصة: ${l.closing}`;
+    } else {
+      const detail = (l.axes ?? [])
+        .flatMap((a) => a.subAxes.slice(0, 2))
+        .slice(0, 6);
+      if (detail.length) r.text += `\nمحاور فرعية للتعمق:\n${detail.map((d) => `• ${d}`).join("\n")}`;
+    }
+    return r;
+  }
+  const c = ctx.chunk;
+  if (c.kind === "concept" && c.concept) return conceptReply(c.concept);
+  if (c.kind === "encyclopedia" && c.entry) return encyclopediaReply(c.entry);
+  if (c.kind === "guide" && c.guideId) {
+    const t = TOPICS.find((x) => x.id === c.guideId);
+    if (t) return guideReply(t);
+  }
+  if (c.kind === "lesson" && c.lessonId) {
+    const l = lessonById.get(c.lessonId);
+    if (l) return lessonSummary(l);
+  }
+  return {
+    text: `${c.title} — ${c.heading}.\n${c.text.slice(0, 900)}`,
+    refs: [refOf(c)],
+    followups: ["لخص لي أكثر", "أعطني مثالاً", "اختبرني"],
+    mood: "explain",
+  };
+}
+
+/** «ما مفاهيمي الضعيفة؟» — من سجل الأخطاء الفعلي للمتعلم */
+function weakPointsReply(): TutorReply {
+  const s = stats(concepts.length);
+  const miss = s.misses ?? [];
+  if (!miss.length) {
+    return {
+      text: "لا توجد أخطاء مسجلة بعد — أنجز بعض الأطوار أو الألعاب أولاً، وسأتتبع نقاط ضعفك تلقائياً.",
+      followups: ["اختبرني", "ما المنهجية التي أبدأ بها؟"],
+      mood: "happy",
+    };
+  }
+  const byConcept = new Map<string, number>();
+  const byMis = new Map<string, number>();
+  for (const m of miss) {
+    if (m.conceptId) byConcept.set(m.conceptId, (byConcept.get(m.conceptId) ?? 0) + 1);
+    if (m.misconceptionId) byMis.set(m.misconceptionId, (byMis.get(m.misconceptionId) ?? 0) + 1);
+  }
+  const weakConcepts = [...byConcept.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id]) => concepts.find((c) => c.id === id))
+    .filter((c): c is Concept => !!c);
+  const weakMis = [...byMis.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([id]) => misconceptions.get(id))
+    .filter(Boolean);
+  const lines = [`أخطأت في ${miss.length} محاولة. أضعف نقاطك:`];
+  weakConcepts.forEach((c, i) => lines.push(`${i + 1}. «${c.term}» — ${c.def.slice(0, 110)}`));
+  if (weakMis.length) lines.push(`أخطاء شائعة تتكرر: ${weakMis.map((m) => `«${m!.claim}»`).join("، ")}`);
+  return {
+    text: lines.join("\n"),
+    refs: weakConcepts.slice(0, 3).map((c) => ({ label: `مفهوم «${c.term}»`, href: `#/lexicon?q=${encodeURIComponent(c.term)}` })),
+    followups: ["اشرح لي أضعف مفهوم", "اختبرني في ما أخطأت فيه", "لخص لي نقاط ضعفي"],
+    mood: "explain",
+  };
 }
 
 export function askTutor(raw: string): TutorReply {
@@ -519,7 +632,7 @@ export function askTutor(raw: string): TutorReply {
     }
     if (/^(تلميح|مساعدة|ساعدني|لا اعرف|لا أعرف)/.test(q) && pending) {
       const lesson = pending.lesson;
-      const item = lesson.items[pending.i];
+      const item = pending.item;
       return {
         text: `تلميح: السؤال من درس «${lesson.title}»، وراجع محوره «${lesson.axes?.[0]?.title ?? lesson.unit}». أعد النظر في الخيارات ثم أجب بحرف.`,
         followups: ["أجب بدلاً مني", "غيّر السؤال"],
@@ -530,6 +643,21 @@ export function askTutor(raw: string): TutorReply {
     const quiz = answerQuiz(input);
     if (quiz) return quiz;
     pending = null;
+  }
+
+  /* متابعة سياق: «اشرح أكثر/مثال/لخص» قصيرة تبقى على آخر موضوع —
+     إلا إذا ذكرت موضوعاً جديداً له مطابقة قوية في المحتوى */
+  if (lastCtx) {
+    const FU = /^(اشرح|شرح|وضّح|وضح|مثال|لخص|تلخيص|باختصار|اختصار|ولماذا|لماذا|كيف|علاقة|ما علاقه|ما علاقته|زيد|اكثر|أكثر|فصّل|فصل|تعمق|تعمّق)/;
+    if (FU.test(q)) {
+      const rest = q.replace(FU, " ").replace(/[؟?!.]/g, " ").trim();
+      const restHits = rest ? ranked(rest)[0] : undefined;
+      const newTopic = restHits && restHits.score >= 3.5 && words(rest).length >= 1;
+      if (!newTopic && words(rest).length <= 3) {
+        const r = elaborate(lastCtx, q);
+        if (r) return r;
+      }
+    }
   }
 
   if (/^(سلام|السلام عليكم|مرحبا|اهلا|أهلا|صباح الخير|مساء الخير)/.test(q) || q === "هاي") {
@@ -553,6 +681,10 @@ export function askTutor(raw: string): TutorReply {
     };
   }
 
+  if (/ضعف|اخطأت|أخطأت|اخطاء|أخطاء|نقاط ضعفي|نقاطي الضعيفة|صعوبتي/.test(q)) {
+    return weakPointsReply();
+  }
+
   if (/نتيجتي|تقدمي|احصائياتي|احصائيات|معدل الاتقان|تقريري/.test(q)) {
     const s = stats(concepts.length);
     return {
@@ -571,12 +703,15 @@ export function askTutor(raw: string): TutorReply {
     const hits = ranked(input, "map");
     if (hits.length) {
       const c = hits[0].chunk;
-      return {
-        text: `${c.title}.\n${c.text.slice(0, 600)}`,
-        refs: [refOf(c), { label: "فهرس الخرائط", href: "#/maps" }],
-        followups: ["كيف أوطن على الخريطة؟", "افتح الخريطة", "اختبرني في الخرائط"],
-        mood: "explain",
-      };
+      return withCtx(
+        {
+          text: `${c.title}.\n${c.text.slice(0, 600)}`,
+          refs: [refOf(c), { label: "فهرس الخرائط", href: "#/maps" }],
+          followups: ["كيف أوطن على الخريطة؟", "افتح الخريطة", "اختبرني في الخرائط"],
+          mood: "explain" as const,
+        },
+        { kind: "chunk", chunk: c },
+      );
     }
     return mapReply();
   }
@@ -602,15 +737,18 @@ export function askTutor(raw: string): TutorReply {
     const best = named ?? (subj ? topical.find((c) => c.guideId!.startsWith(subj)) : undefined) ?? hits[0]?.chunk;
     if (best?.guideId) {
       const topic = TOPICS.find((t) => t.id === best.guideId);
-      if (topic) return guideReply(topic);
+      if (topic) return withCtx(guideReply(topic), { kind: "chunk", chunk: best });
     }
     if (best) {
-      return {
-        text: `${best.title} — ${best.heading}.\n${best.text.slice(0, 900)}`,
-        refs: [refOf(best)],
-        followups: ["أعطني مثالاً محلولاً", "كيف أتعامل مع سؤال استخراج؟", "اختبرني في المنهجية"],
-        mood: "explain",
-      };
+      return withCtx(
+        {
+          text: `${best.title} — ${best.heading}.\n${best.text.slice(0, 900)}`,
+          refs: [refOf(best)],
+          followups: ["أعطني مثالاً محلولاً", "كيف أتعامل مع سؤال استخراج؟", "اختبرني في المنهجية"],
+          mood: "explain" as const,
+        },
+        { kind: "chunk", chunk: best },
+      );
     }
     return guideReply(TOPICS[0]);
   }
@@ -625,40 +763,43 @@ export function askTutor(raw: string): TutorReply {
       const lexiconHas = conceptTerms.has(norm(e.term));
       const exactTerm = norm(input).includes(norm(e.term));
       if (!lexiconHas && (exactTerm || enc.score > (hits[0]?.score ?? 0) * 1.2)) {
-        return encyclopediaReply(e);
+        return withCtx(encyclopediaReply(e), { kind: "chunk", chunk: enc.chunk });
       }
     }
     if (hits.length && hits[0].score >= 1.2 && chunkScoreOk(input, hits[0].chunk)) {
       const c = hits[0].chunk;
-      if (c.concept) return conceptReply(c.concept);
-      return {
-        text: c.text,
-        refs: [refOf(c)],
-        followups: ["أعطني مثالاً", "اختبرني في هذا المفهوم"],
-        mood: "explain",
-      };
+      if (c.concept) return withCtx(conceptReply(c.concept), { kind: "chunk", chunk: c });
+      return withCtx(
+        {
+          text: c.text,
+          refs: [refOf(c)],
+          followups: ["أعطني مثالاً", "اختبرني في هذا المفهوم"],
+          mood: "explain" as const,
+        },
+        { kind: "chunk", chunk: c },
+      );
     }
   }
 
   if (/لخص|ملخص|تلخيص|محتوى درس|محاور درس|شرح درس|اشرح لي درس/.test(q)) {
     const l = lessonMatch(input);
-    if (l) return lessonSummary(l, input);
+    if (l) return withCtx(lessonSummary(l, input), { kind: "lesson", lesson: l });
   }
 
   const lesson = lessonMatch(input);
   if (lesson && (q.includes("درس") || words(input).length <= 4)) {
-    return lessonSummary(lesson, input);
+    return withCtx(lessonSummary(lesson, input), { kind: "lesson", lesson });
   }
 
   const bestConcept = ranked(input, "concept")[0];
   if (bestConcept && bestConcept.score > 3.2 && words(input).length <= 5 && chunkScoreOk(input, bestConcept.chunk)) {
     const c = bestConcept.chunk;
-    if (c.concept) return conceptReply(c.concept);
+    if (c.concept) return withCtx(conceptReply(c.concept), { kind: "chunk", chunk: c });
   }
 
   const encHit = topEncyclopedia(input);
   if (encHit?.chunk.entry) {
-    return encyclopediaReply(encHit.chunk.entry);
+    return withCtx(encyclopediaReply(encHit.chunk.entry), { kind: "chunk", chunk: encHit.chunk });
   }
 
   const hits = ranked(input).filter(
@@ -670,36 +811,42 @@ export function askTutor(raw: string): TutorReply {
     const top = hits.slice(0, 2).map((h) => h.chunk);
     const primary = top[0];
     if (primary.kind === "concept" && primary.concept && words(input).length <= 6) {
-      return conceptReply(primary.concept);
+      return withCtx(conceptReply(primary.concept), { kind: "chunk", chunk: primary });
     }
     if (primary.kind === "guide" && primary.guideId) {
       const topic = TOPICS.find((t) => t.id === primary.guideId);
-      if (topic) return guideReply(topic);
+      if (topic) return withCtx(guideReply(topic), { kind: "chunk", chunk: primary });
     }
     if (primary.kind === "lesson" && primary.lessonId) {
       const l = lessonById.get(primary.lessonId);
       if (l) {
         const other = top[1] && top[1].lessonId === l.id ? top[1] : undefined;
-        return {
-          text: [
-            `من درس «${l.title}»:`,
-            `${primary.heading}: ${primary.text}`,
-            other && other.heading !== primary.heading ? `${other.heading}: ${other.text}` : "",
-          ]
-            .filter(Boolean)
-            .join("\n"),
-          refs: dedupeRefs([refOf(primary), ...(other ? [refOf(other)] : [])]),
-          followups: ["لخص لي الدرس كاملاً", "أعطني مثالاً", "اختبرني فيه"],
-          mood: "explain",
-        };
+        return withCtx(
+          {
+            text: [
+              `من درس «${l.title}»:`,
+              `${primary.heading}: ${primary.text}`,
+              other && other.heading !== primary.heading ? `${other.heading}: ${other.text}` : "",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+            refs: dedupeRefs([refOf(primary), ...(other ? [refOf(other)] : [])]),
+            followups: ["لخص لي الدرس كاملاً", "أعطني مثالاً", "اختبرني فيه"],
+            mood: "explain" as const,
+          },
+          { kind: "lesson", lesson: l },
+        );
       }
     }
-    return {
-      text: top.map((c) => `${c.heading}: ${c.text}`).join("\n"),
-      refs: dedupeRefs(top.map(refOf)),
-      followups: ["لخص لي أكثر", "أعطني مثالاً", "اختبرني"],
-      mood: "explain",
-    };
+    return withCtx(
+      {
+        text: top.map((c) => `${c.heading}: ${c.text}`).join("\n"),
+        refs: dedupeRefs(top.map(refOf)),
+        followups: ["لخص لي أكثر", "أعطني مثالاً", "اختبرني"],
+        mood: "explain" as const,
+      },
+      { kind: "chunk", chunk: primary },
+    );
   }
 
   return {

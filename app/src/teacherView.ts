@@ -15,6 +15,35 @@ let voice: VoiceEngine | null = null;
 let bindToken = 0;
 let typingTimer: number | undefined;
 
+/* ------------------------------ ذاكرة المحادثة ------------------------------ */
+
+const CHAT_KEY = "marhadi-chat-v1";
+interface SavedMsg {
+  role: "teacher" | "student";
+  text: string;
+  refs?: TutorRef[];
+  followups?: string[];
+}
+let chatStore: SavedMsg[] = [];
+
+function loadChat(): SavedMsg[] {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    const arr = raw ? (JSON.parse(raw) as SavedMsg[]) : [];
+    return Array.isArray(arr) ? arr.filter((m) => m && typeof m.text === "string").slice(-40) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveChat() {
+  try {
+    localStorage.setItem(CHAT_KEY, JSON.stringify(chatStore.slice(-40)));
+  } catch {
+    /* التخزين قد يكون ممتلئاً — التاريخ غير ضروري */
+  }
+}
+
 type Phase = "idle" | "thinking" | "listening" | "speaking";
 let phase: Phase = "idle";
 let muted = false;
@@ -156,6 +185,9 @@ function addMessage(role: "teacher" | "student", text: string, refs: TutorRef[] 
   const log = chatLog();
   if (!log) return;
   log.appendChild(bubble(role, text, refs, followups));
+  chatStore.push({ role, text, refs, followups });
+  if (chatStore.length > 40) chatStore = chatStore.slice(-40);
+  saveChat();
   scrollChat();
 }
 
@@ -288,7 +320,10 @@ export function teacherView(): string {
           <span class="live-dot"></span>
           <div><b>محادثة مباشرة</b><small id="teacherStatus">جاهز · اسأل بالعربية</small></div>
         </div>
-        <button class="iconbtn" id="muteBtn" type="button" aria-pressed="false" title="تشغيل/كتم صوت الأستاذ">${icon("volume")}</button>
+        <div class="chat-actions">
+          <button class="iconbtn" id="clearChat" type="button" title="مسح المحادثة" aria-label="مسح المحادثة">${icon("close")}</button>
+          <button class="iconbtn" id="muteBtn" type="button" aria-pressed="false" title="تشغيل/كتم صوت الأستاذ">${icon("volume")}</button>
+        </div>
       </header>
 
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -311,6 +346,7 @@ export async function bindTeacher(): Promise<void> {
   bindToken = token;
 
   muted = localStorage.getItem("marhadi-teacher-mute") === "1";
+  chatStore = loadChat();
   bindVoiceHandlers();
 
   const muteBtn = document.getElementById("muteBtn");
@@ -336,13 +372,21 @@ export async function bindTeacher(): Promise<void> {
     }
   });
 
-  const greeting = tutorGreeting();
-  addMessage("teacher", greeting.text);
-  // يبدأ الأستاذ بالكلام وحده عند فتح الشاشة، ويُستأنف تلقائياً عند أول لمسة
-  // إن منع المتصفح النطق قبل تفاعل المستخدم.
-  window.setTimeout(() => {
-    if (bindToken === token) voice?.speak(greeting.text);
-  }, 250);
+  /* استعادة المحادثة السابقة؛ الترحيب يُقرأ فقط في محادثة جديدة */
+  const log = chatLog();
+  if (chatStore.length && log) {
+    for (const m of chatStore) log.appendChild(bubble(m.role, m.text, m.refs ?? [], m.followups ?? []));
+    scrollChat();
+    setStatus("محادثة مستأنفة · اسأل بالعربية", "");
+  } else {
+    const greeting = tutorGreeting();
+    addMessage("teacher", greeting.text);
+    // يبدأ الأستاذ بالكلام وحده عند فتح الشاشة، ويُستأنف تلقائياً عند أول لمسة
+    // إن منع المتصفح النطق قبل تفاعل المستخدم.
+    window.setTimeout(() => {
+      if (bindToken === token) voice?.speak(greeting.text);
+    }, 250);
+  }
   const suggest = document.getElementById("chatSuggest");
   if (suggest) {
     for (const p of quickPrompts()) {
@@ -362,6 +406,29 @@ export async function bindTeacher(): Promise<void> {
     send(input?.value ?? "");
   });
   document.getElementById("micBtn")?.addEventListener("click", () => voice?.toggleMic());
+
+  /* مسح المحادثة المحفوظة */
+  document.getElementById("clearChat")?.addEventListener("click", () => {
+    const l = chatLog();
+    if (l) l.innerHTML = "";
+    chatStore = [];
+    try {
+      localStorage.removeItem(CHAT_KEY);
+    } catch {
+      /* ignore */
+    }
+    micNote("مُسحت المحادثة. اسألني ما شئت.");
+  });
+
+  /* النقر على المدار يوقف كلام الأستاذ الجاري */
+  document.getElementById("teacherOrb")?.addEventListener("click", () => {
+    if (phase === "speaking" || phase === "thinking") {
+      voice?.stop();
+      setPhase("idle");
+      setMood("explain");
+      micNote("أوقفت الكلام. النص كامل في المحادثة.");
+    }
+  });
 
   setMood("happy");
   window.setTimeout(wave, 500);
