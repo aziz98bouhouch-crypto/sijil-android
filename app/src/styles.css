@@ -1165,6 +1165,50 @@ input[type="number"] { width: 96px; }
 .chart-opt.is-right { background: rgba(45,212,125,0.25); border-color: #6ee7a0; color: #d1ffe0; }
 .chart-opt.is-wrong { background: rgba(220,60,50,0.3); border-color: #f0655a; color: #ffd9d5; }
 
+/* هندسة المقال — ميكانيكيات المستويات */
+.essay-topic {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(94,234,212,0.2);
+  border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.8;
+  max-height: 180px; overflow-y: auto;
+}
+.essay-topic p { margin: 0 0 6px; }
+.essay-topic p:last-child { margin-bottom: 0; }
+.slot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slot {
+  font: inherit; text-align: start; cursor: pointer; padding: 10px 12px;
+  border-radius: 12px; border: 2px dashed rgba(94,234,212,0.4);
+  background: rgba(255,255,255,0.04); color: #eafffa; min-height: 64px;
+  display: flex; flex-direction: column; gap: 4px; transition: all 0.15s;
+}
+.slot small { color: #5eead4; font-weight: 800; }
+.slot-txt { font-size: 12.5px; color: rgba(210,245,238,0.85); }
+.slot.slot-bad { border-color: #f0655a; background: rgba(220,60,50,0.15); }
+.essay-cards { display: grid; gap: 8px; }
+.essay-card {
+  font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+  padding: 11px 13px; border-radius: 12px;
+  border: 2px solid rgba(94,234,212,0.3); color: #eafffa;
+  background: rgba(255,255,255,0.06); transition: all 0.15s; line-height: 1.7;
+}
+.essay-card:hover { background: rgba(94,234,212,0.14); border-color: #5eead4; }
+.essay-card.sel { border-color: #ffd166; background: rgba(255,209,102,0.15); }
+.essay-card.used { opacity: 0.35; cursor: default; }
+.essay-card.static { cursor: default; }
+.essay-card.static:hover { background: rgba(255,255,255,0.06); border-color: rgba(94,234,212,0.3); }
+.essay-seq-line { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+.seq-chip {
+  font-size: 11.5px; background: rgba(45,212,125,0.15); border: 1px solid rgba(45,212,125,0.4);
+  color: #d1ffe0; border-radius: 999px; padding: 4px 10px;
+}
+.cloze-sent {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(94,234,212,0.2);
+  border-radius: 14px; padding: 14px; font-size: 15px; line-height: 2;
+}
+.cloze-blank {
+  display: inline-block; min-width: 70px; text-align: center; color: #ffd166;
+  border-bottom: 3px solid #ffd166; padding: 0 8px;
+}
+
 /* صانع القرار */
 .gmeters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gmeter { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: rgba(210,245,238,0.8); }
