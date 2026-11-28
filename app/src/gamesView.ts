@@ -30,16 +30,27 @@ const GAMES: GameDef[] = [
 
 /* ------------------------------ الإطار ------------------------------ */
 
+function bestScores(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem("marhadi-game-scores") ?? "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+
 export function gamesIndexView(): string {
+  const scores = bestScores();
   return `<div class="page-head"><div><h1>الألعاب والتحديات</h1><p class="lead">تعلّم بمنهجية اللعب: 9 ألعاب × 100 جولة مؤلَّفة (10 مستويات لكل لعبة)</p></div></div>
   <div class="grid">
-    ${GAMES.map(
-      (g) => `<a class="gcard" href="#/game/${g.kind}">
+    ${GAMES.map((g) => {
+      const best = scores[g.kind];
+      return `<a class="gcard" href="#/game/${g.kind}">
         <span class="gcard-ic">${icon(g.ic)}</span>
         <b>${g.title}</b><p>${g.desc}</p>
+        ${best ? `<span class="gcard-best">أفضل نتيجة: ${best} نقطة</span>` : ""}
         <span class="gcard-go">العب الآن ${icon("arrow")}</span>
-      </a>`,
-    ).join("")}
+      </a>`;
+    }).join("")}
   </div>
   <div class="note">كل لعبة = 10 مستويات × 10 جولات مؤلَّفة وفق الأطر المرجعية —تصحيح تلقائي مع إجابة نموذجية.</div>`;
 }

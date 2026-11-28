@@ -411,10 +411,21 @@ interface PendingQuiz {
 }
 let pending: PendingQuiz | null = null;
 
-/** آخر موضوع أجاب عنه الأستاذ — يتيح متابعة like «اشرح أكثر» و«مثال» */
+/** آخر موضوعين أجاب عنهما الأستاذ — يتيح متابعة «اشرح أكثر» و«مثال» و«السابق» */
 type LastCtx = { kind: "lesson"; lesson: Lesson } | { kind: "chunk"; chunk: Chunk };
 let lastCtx: LastCtx | null = null;
-const withCtx = (r: TutorReply, c: LastCtx): TutorReply => ((lastCtx = c), r);
+let prevCtx: LastCtx | null = null;
+const pushCtx = (c: LastCtx) => {
+  if (lastCtx && lastCtx !== c) prevCtx = lastCtx;
+  lastCtx = c;
+};
+const withCtx = (r: TutorReply, c: LastCtx): TutorReply => (pushCtx(c), r);
+
+/** الدرس الذي يعرضه الطالب حالياً — يجيبه على «اشرح هذا الدرس» */
+let pageLessonId: string | null = null;
+export function setTutorPageContext(lessonId: string | null) {
+  pageLessonId = lessonId;
+}
 
 const letters = ["أ", "ب", "ج", "د"];
 
@@ -427,7 +438,7 @@ function startQuiz(topic?: string): TutorReply {
   const items = lesson.items.filter((it) => it.options?.length >= 2 && it.answer >= 0);
   const item = items[Math.floor(Math.random() * items.length)];
   pending = { lesson, item };
-  lastCtx = { kind: "lesson", lesson };
+  pushCtx({ kind: "lesson", lesson });
   const opts = item.options.slice(0, 4).map((o, k) => `${letters[k]}) ${o}`).join("\n");
   return {
     text: `سؤال من درس «${lesson.title}»:\n${item.stem}\n${opts}\nأجب بحرف الخيار فقط (أ، ب، ج، د).`,
@@ -491,7 +502,7 @@ function answerQuiz(input: string): TutorReply | null {
   if (trap) lines.push(`سبب الخلط الشائع: ${trap.fix}`);
   if (concept) lines.push(`المفهوم المرتبط: «${concept.term}» — ${concept.def}`);
   pending = null;
-  lastCtx = { kind: "lesson", lesson };
+  pushCtx({ kind: "lesson", lesson });
   return {
     text: lines.join("\n"),
     refs: [
@@ -521,7 +532,8 @@ export function quickPrompts(): string[] {
 /* ------------------------------ متابعة السياق ------------------------------ */
 
 /** يوسّع آخر موضوع أُجيب عنه: «اشرح أكثر»، «مثال»، «لخص»، «لماذا»… */
-function elaborate(ctx: LastCtx, q: string): TutorReply | null {
+function elaborate(ctx: LastCtx, q: string, older = false): TutorReply | null {
+  if (older && prevCtx) ctx = prevCtx;
   const wantExample = /مثال|تطبيق|توضيح/.test(q);
   const wantShort = /لخص|باختصار|اختصار/.test(q);
   if (ctx.kind === "lesson") {
@@ -620,6 +632,11 @@ function weakPointsReply(): TutorReply {
   };
 }
 
+/** يُستدعى عند مغادرة شاشة الأستاذ — يُسقط أي اختبار قصير معلّق */
+export function resetTutorSession() {
+  pending = null;
+}
+
 export function askTutor(raw: string): TutorReply {
   const input = raw.trim();
   const q = norm(input);
@@ -654,9 +671,18 @@ export function askTutor(raw: string): TutorReply {
       const restHits = rest ? ranked(rest)[0] : undefined;
       const newTopic = restHits && restHits.score >= 3.5 && words(rest).length >= 1;
       if (!newTopic && words(rest).length <= 3) {
-        const r = elaborate(lastCtx, q);
+        const older = /سابق|الأول|اللي قبل|اللي فات|القديم/.test(q);
+        const r = elaborate(lastCtx, q, older);
         if (r) return r;
       }
+    }
+  }
+
+  /* وعي بصفحة الدرس المعروضة: «اشرح هذا الدرس» و«لخص الصفحة الحالية» */
+  if (pageLessonId) {
+    const pl = lessonById.get(pageLessonId);
+    if (pl && /(هذا الدرس|الدرس الحالي|الدرس المعروض|الصفحة الحالية|هذا المحور|^هذا$|^هذه$)/.test(q)) {
+      return withCtx(lessonSummary(pl, input), { kind: "lesson", lesson: pl });
     }
   }
 

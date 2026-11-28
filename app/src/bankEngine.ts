@@ -181,8 +181,13 @@ function strategyRound(e: Entry): Round | null {
 
 /* ---------- التكييف الرئيسي ---------- */
 
+const nkey = (s: string) => s.replace(/[ً-ْ]/g, "").replace(/\s+/g, " ").trim().slice(0, 14);
+
 function mcqRound(lines: string[], axis: string, ans: string, k: Key, pool: string[]): Round {
-  const distract = sample(pool, 3, (x) => x === k.key);
+  /* استبعاد المشتتات المطابقة أو شبه المطابقة للمفتاح الصحيح */
+  const kp = nkey(k.key);
+  const pool2 = pool.filter((p) => nkey(p) !== kp);
+  const distract = sample(pool2, 3, (x) => x === k.key);
   const all = shuf([k.key, ...distract]);
   return { lines, axis, ans, q: k.q, options: all, correct: all.indexOf(k.key) };
 }
@@ -238,6 +243,16 @@ function shell(inner: string, score: string): string {
   return `<div class="gscore">${score}</div><div class="gbody">${inner}</div>`;
 }
 
+function saveScore(kind: string, score: number) {
+  try {
+    const m = JSON.parse(localStorage.getItem("marhadi-game-scores") ?? "{}") as Record<string, number>;
+    m[kind] = Math.max(m[kind] ?? 0, score);
+    localStorage.setItem("marhadi-game-scores", JSON.stringify(m));
+  } catch {
+    /* ignore */
+  }
+}
+
 function bankResult(score: number, kind: string): string {
   const ok = score >= 700;
   return `<div class="gresult ${ok ? "win" : "lose"}">
@@ -261,6 +276,7 @@ export async function bankStage(stage: HTMLElement, kind: string): Promise<void>
 
   const render = () => {
     if (idx >= rounds.length) {
+      saveScore(kind, score);
       stage.innerHTML = shell(bankResult(score, kind), "");
       return;
     }

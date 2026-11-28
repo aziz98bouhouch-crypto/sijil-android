@@ -17,6 +17,7 @@ import {
 } from "./sheets";
 import { icon } from "./icons";
 import { lessonArt } from "./lessonArt";
+import { setTutorPageContext, resetTutorSession } from "./tutor";
 import { checkForUpdate, installUpdate, type UpdateInfo } from "./updater";
 
 const content = data as unknown as Content;
@@ -724,7 +725,10 @@ function route(): { name: string; parts: string[] } {
 }
 
 function render() {
-  if (lastView === "teacher") destroyTeacher();
+  if (lastView === "teacher") {
+    destroyTeacher();
+    resetTutorSession();
+  }
   const { name, parts } = route();
   const seg = name.split("/").filter(Boolean);
   const view = seg[0] ?? "";
@@ -739,6 +743,7 @@ function render() {
       html = lessonsView();
       break;
     case "lesson":
+      setTutorPageContext(seg[1] ?? null);
       html = lessonView(seg[1] ?? "");
       break;
     case "play": {

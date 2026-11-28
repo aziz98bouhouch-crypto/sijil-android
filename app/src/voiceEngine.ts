@@ -159,7 +159,7 @@ export function createVoiceEngine(h: VoiceEngineHandlers): VoiceEngine {
   }
 
   async function speakNative(text: string) {
-    const clean = cleanForSpeech(text).slice(0, 1800);
+    const clean = cleanForSpeech(text).slice(0, 3200);
     const tok = ++speechToken;
     try {
       const { TextToSpeech } = await loadNativeTts();
@@ -206,8 +206,23 @@ export function createVoiceEngine(h: VoiceEngineHandlers): VoiceEngine {
     document.removeEventListener("keydown", speakLater);
   }
 
+  /** يقسّم النص إلى مقاطع قصيرة عند حدود الجمل لسلاسة النطق */
+  function splitSpeech(text: string, max = 1500): string[] {
+    const sentences = text.match(/[^.!?؟\n]+[.!?؟]?/g) ?? [text];
+    const parts: string[] = [];
+    let cur = "";
+    for (const s of sentences) {
+      if (cur && (cur + s).length > max) {
+        parts.push(cur);
+        cur = s;
+      } else cur += s;
+    }
+    if (cur.trim()) parts.push(cur);
+    return parts.filter((p) => p.trim()).slice(0, 6);
+  }
+
   function speak(text: string) {
-    const clean = cleanForSpeech(text).slice(0, 1800);
+    const clean = cleanForSpeech(text).slice(0, 6000);
     if (!clean || muted) {
       endSpeak();
       return;
@@ -245,29 +260,41 @@ export function createVoiceEngine(h: VoiceEngineHandlers): VoiceEngine {
       return;
     }
     voiceTries = 0;
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = voice?.lang ?? "ar-MA";
-    if (voice) u.voice = voice;
-    u.rate = 0.97;
-    u.pitch = 0.88;
-    u.onstart = () => {
-      pendingSpeech = "";
-      setSpeaking(true);
+    const chunks = splitSpeech(clean);
+    let ci = 0;
+    const speakChunk = () => {
+      if (!alive || muted || ci >= chunks.length) {
+        endSpeak();
+        return;
+      }
+      const u = new SpeechSynthesisUtterance(chunks[ci++]);
+      u.lang = voice?.lang ?? "ar-MA";
+      if (voice) u.voice = voice;
+      u.rate = 0.97;
+      u.pitch = 0.88;
+      u.onstart = () => {
+        if (ci === 1) pendingSpeech = "";
+        setSpeaking(true);
+      };
+      u.onend = () => {
+        if (ci < chunks.length) speakChunk();
+        else {
+          pendingSpeech = "";
+          endSpeak();
+        }
+      };
+      u.onerror = () => {
+        pendingSpeech = "";
+        endSpeak();
+      };
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      window.speechSynthesis.speak(u);
     };
-    u.onend = () => {
-      pendingSpeech = "";
-      endSpeak();
-    };
-    u.onerror = () => {
-      pendingSpeech = "";
-      endSpeak();
-    };
-    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    window.speechSynthesis.speak(u);
+    speakChunk();
     window.setTimeout(() => {
       if (!alive || !("speechSynthesis" in window) || window.speechSynthesis.speaking) return;
       endSpeak();
-    }, 1800);
+    }, 1800 + chunks.length * 400);
   }
 
   function stop() {
