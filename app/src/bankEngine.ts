@@ -64,7 +64,7 @@ const paras = (s: string) =>
 
 /* ---------- استخراج المفتاح according لنمط كل لعبة ---------- */
 
-function keyOf(kind: string, _chal: string, ans: string): Key | null {
+function keySpecific(kind: string, _chal: string, ans: string): Key | null {
   const t = ans;
   const grab = (re: RegExp) => {
     const m = t.match(re);
@@ -114,6 +114,29 @@ function keyOf(kind: string, _chal: string, ans: string): Key | null {
     default:
       return null;
   }
+}
+
+/** مستخرج احتياطي عام — يحوّل الجولات الإنتاجية إلى اختيار من 4:
+ *  1) «المطلوب: …» → سؤال «ما المطلوب إنجازه؟»
+ *  2) أول مقطع «تسمية: قيمة» → سؤال عن التحليل/التصحيح المناظر */
+function keyOf(kind: string, chal: string, ans: string): Key | null {
+  const specific = keySpecific(kind, chal, ans);
+  if (specific) return specific;
+  const t = ans;
+  const mTask = t.match(/المطلوب:\s*([^.•\n]+)/);
+  if (mTask) {
+    const key = clip(mTask[1].trim(), 95);
+    if (key.length >= 8) return { sub: "task", q: "ما المطلوب إنجازه في هذه الجولة؟", key };
+  }
+  const mLead = t.match(/(?:^|\n|•)\s*([^\n:•]{2,28}):\s*([\s\S]*?)(?=•|$)/);
+  if (mLead) {
+    const label = mLead[1].trim();
+    const val = mLead[2].replace(/\s+/g, " ").trim();
+    if (val.length >= 8 && !/^(الإجابة|الجواب|ملاحظة)/.test(label)) {
+      return { sub: "lead:" + label.slice(0, 24), q: `ما ${label} الصحيح لهذه الحالة؟`, key: clip(`${label}: ${val}`, 110) };
+    }
+  }
+  return null;
 }
 
 /* ---------- جولات خاصة ---------- */
@@ -189,6 +212,7 @@ function mcqRound(lines: string[], axis: string, ans: string, k: Key, pool: stri
   const pool2 = pool.filter((p) => nkey(p) !== kp);
   const distract = sample(pool2, 3, (x) => x === k.key);
   const all = shuf([k.key, ...distract]);
+  if (all.length < 2) return { lines, axis, q: "", ans };
   return { lines, axis, ans, q: k.q, options: all, correct: all.indexOf(k.key) };
 }
 
