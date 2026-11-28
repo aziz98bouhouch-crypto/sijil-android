@@ -1090,6 +1090,36 @@ input[type="number"] { width: 96px; }
 .gcard-go { font-size: 12px; font-weight: 700; color: var(--brand); display: inline-flex; align-items: center; gap: 5px; }
 .gcard-best { display: inline-block; font-size: 11px; font-weight: 700; color: #ffd97a; background: rgba(255,217,122,0.12); border: 1px solid rgba(255,217,122,0.3); border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
 .gcard-go .ico { width: 14px; height: 14px; }
+.gcard-meta { font-size: 11.5px; color: var(--muted); }
+.gcard-meta.gold { color: #b8860b; font-weight: 700; }
+.gcard-meta .bad { color: #c0392b; }
+
+/* شريط التقدم العام */
+.progress-card {
+  background: linear-gradient(160deg, #fff, #f2fbf8); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--sh-1);
+}
+.progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.progress-top span { color: var(--muted); font-size: 12px; }
+.progress-bar { height: 10px; border-radius: 999px; background: rgba(13,90,80,0.1); overflow: hidden; }
+.progress-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0e9488, #34d399); transition: width 0.6s var(--ease); }
+
+/* خريطة المستويات */
+.lvl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.lvl {
+  display: flex; flex-direction: column; gap: 3px; text-decoration: none;
+  background: linear-gradient(160deg, #fff, #f2fbf8); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 14px; box-shadow: var(--sh-1); transition: transform 0.15s;
+}
+.lvl:hover { transform: translateY(-2px); }
+.lvl b { font-size: 18px; color: var(--brand); }
+.lvl span { font-size: 11.5px; color: var(--muted); }
+.lvl i { font-style: normal; font-size: 11px; font-weight: 700; color: #b8860b; margin-top: 4px; }
+.lvl.done { border-color: rgba(52,211,153,0.5); background: linear-gradient(160deg, #f0fdf6, #fff); }
+.lvl.prog { border-color: rgba(14,148,136,0.35); }
+.lvl.locked { opacity: 0.55; filter: grayscale(0.4); }
+.tip-card { border-right: 4px solid #0e9488; }
 
 .game-stage {
   background: linear-gradient(160deg, #0d3a35, #0a2925); border-radius: 20px;
@@ -1313,3 +1343,13 @@ input[type="number"] { width: 96px; }
 .page-head:has(.game-art) { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 @media (max-width: 560px) { .game-art { width: 130px; height: 92px; } }
 img.game-art { object-fit: cover; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+
+/* محاكاة الامتحان */
+.exam-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #0e3a5c, #0e9488); color: #fff;
+  border-radius: 18px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--sh-2);
+}
+.exam-banner b { font-size: 16px; }
+.exam-banner p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.85; }
+.exam-banner .btn { background: #fff; color: #0b3d3a; flex-shrink: 0; }

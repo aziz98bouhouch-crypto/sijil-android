@@ -1,6 +1,7 @@
 ﻿/** ألعاب البكالوريا — محرك موحّد فوق بنك الجولات المؤلَّف (900 جولة) */
-import { bankStage } from "./bankEngine";
+import { bankStage, examStage, type BankOpts } from "./bankEngine";
 import { icon } from "./icons";
+import { gameDone, isUnlocked, levelOk, levelStars, mistakes, nextLevel, totalDone, totalOk } from "./gameProgress";
 
 const esc = (s: string) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -40,19 +41,42 @@ function bestScores(): Record<string, number> {
 
 export function gamesIndexView(): string {
   const scores = bestScores();
+  const done = totalDone(), ok = totalOk();
+  const pct = Math.round((done / 900) * 100);
   return `<div class="page-head"><div><h1>الألعاب والتحديات</h1><p class="lead">تعلّم بمنهجية اللعب: 9 ألعاب × 100 جولة مؤلَّفة (10 مستويات لكل لعبة)</p></div></div>
+  <div class="progress-card">
+    <div class="progress-top"><b>تقدّمك في الألعاب</b><span>${done} / 900 جولة · ${ok} متقنة (${pct}%)</span></div>
+    <div class="progress-bar"><i style="width:${pct}%"></i></div>
+  </div>
   <div class="grid">
     ${GAMES.map((g) => {
       const best = scores[g.kind];
+      const d = gameDone(g.kind), bad = mistakes(g.kind).length;
+      const stars = Array.from({ length: 10 }, (_, i) => levelStars(g.kind, i + 1)).reduce((a, b) => a + b, 0);
       return `<a class="gcard" href="#/game/${g.kind}">
         <span class="gcard-ic">${icon(g.ic)}</span>
         <b>${g.title}</b><p>${g.desc}</p>
-        ${best ? `<span class="gcard-best">أفضل نتيجة: ${best} نقطة</span>` : ""}
-        <span class="gcard-go">العب الآن ${icon("arrow")}</span>
+        <span class="gcard-meta">${d}/100 جولة${bad ? ` · <b class="bad">${bad} خطأ</b>` : ""}${best ? ` · أفضل: ${best}` : ""}</span>
+        <span class="gcard-meta gold">${stars} ★ متقنة</span>
+        <span class="gcard-go">خريطة المستويات ${icon("arrow")}</span>
       </a>`;
     }).join("")}
   </div>
-  <div class="note">كل لعبة = 10 مستويات × 10 جولات مؤلَّفة وفق الأطر المرجعية —تصحيح تلقائي مع إجابة نموذجية.</div>`;
+  <div class="exam-banner">
+    <div><b>محاكاة الامتحان الوطني</b><p>9 جولات — واحدة من كل لعبة — في 15 دقيقة لتقييم جاهزيتك الشاملة.</p></div>
+    <a class="btn" href="#/exam">${icon("bolt")} ابدأ المحاكاة</a>
+  </div>
+  <div class="note">كل لعبة = 10 مستويات × 10 جولات مؤلَّفة وفق الأطر المرجعية — يتفتح كل مستوى بعد إتقان 7 جولات في المستوى السابق، والأخطاء تُحفظ في حقيبة المراجعة.</div>`;
+}
+
+export function examView(): string {
+  return `<div class="page-head"><div><h1>محاكاة الامتحان الوطني</h1><p class="lead">9 أسئلة — جولة عشوائية واحدة من كل لعبة — مؤقت 15 دقيقة</p></div></div>
+  <section class="game-stage" id="examStage"><div class="game-loading">جارٍ تحضير الامتحان…</div></section>`;
+}
+
+export function bindExam(): void {
+  const stage = document.getElementById("examStage");
+  if (stage) void examStage(stage);
 }
 
 function gameArt(kind: string): string {
@@ -74,18 +98,72 @@ function gameArt(kind: string): string {
   return `<svg class="game-art" viewBox="0 0 200 140" aria-hidden="true"><defs><linearGradient id="ga-${kind}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(14,116,144,.55)"/><stop offset="1" stop-color="rgba(8,74,110,.35)"/></linearGradient></defs><rect width="200" height="140" rx="18" fill="url(#ga-${kind})"/>${scenes[kind] ?? scenes.chart}</svg>`;
 }
 
-export function gameView(kind: string): string {
-  const g = GAMES.find((x) => x.kind === kind);
-  if (!g) return `<div class="note">لعبة غير موجودة. <a href="#/games">الألعاب</a></div>`;
+const LVL_NAMES = ["التأسيس", "المفاهيم الأولى", "الربط الأول", "التعمق", "التركيب", "التحليل", "المقارنة", "الإنتاج", "التركيب العالي", "تحدي الباكالوريا"];
+const TIPS: Record<string, string> = {
+  geoclue: "استخرج من الوصف: الإطار الزمني، المجال المكاني، والظاهرة المحورية قبل التخمين.",
+  essay: "قاعدة المقال: مقدمة (تأطير + إشكال) ← عرض (محاور مرتبة) ← خاتمة (خلاصة + أفق).",
+  lie: "افحص الوثيقة: النوعية ← التاريخ والأطراف ← الفكرة الأساس ← هل فيها خطأ مقصود؟",
+  chrono: "ثبّت كل حدث بتاريخ أو مرحلة قبل ترتيبه؛ الدخيل عادة خارج الحقبة الزمنية.",
+  chart: "القاعدة: سلسلة زمنية ← منحنى، مقارنة قيم ← أعمدة، بنية 100% ← دائري.",
+  strategy: "قيّم القرار بالنتائج لا بالنية: vs البعيد المدى، ومكاسب Elite مقابل كلفة الشعب.",
+  race: "اقرأ المبيان: حدد الوحدة والمقياس أولاً، ثم استخرج القيمة القصوى والدنيا.",
+  mapx: "افصل الرمز عن دلالته: الشكل (سهم/تظليل/نقطة) يحدد نوع المعلومة لا محتواها.",
+  links: "ابحث عن القاسم المشترك: أجيال، أحداث، فضاءات، أو نتائج — لا عن التشابه السطحي.",
+};
+
+/** خريطة المستويات — المستويات تُفتح بعد 7/10 جولات متقنة في السابق */
+function levelMapView(g: GameDef): string {
+  const kind = g.kind;
+  const nl = nextLevel(kind);
+  const bad = mistakes(kind).length;
+  const done = gameDone(kind);
+  const levels = Array.from({ length: 10 }, (_, i) => i + 1)
+    .map((l) => {
+      const un = isUnlocked(kind, l);
+      const st = levelStars(kind, l);
+      const cls = !un ? "lvl locked" : st >= 7 ? "lvl done" : st > 0 ? "lvl prog" : "lvl";
+      const badge = un ? (st > 0 ? `${st}/10 ★` : "جديد") : "🔒";
+      return un
+        ? `<a class="lvl ${cls}" href="#/game/${kind}/${l}"><b>${l}</b><span>${LVL_NAMES[l - 1]}</span><i>${badge}</i></a>`
+        : `<div class="lvl locked"><b>${l}</b><span>${LVL_NAMES[l - 1]}</span><i>🔒</i></div>`;
+    })
+    .join("");
   return `<a class="back" href="#/games">${icon("arrow")} الألعاب</a>
   <div class="page-head"><div><h1>${g.title}</h1><p class="lead">${g.desc}</p></div>${gameArt(kind)}</div>
+  <div class="progress-card">
+    <div class="progress-top"><b>تقدّمك في هذه اللعبة</b><span>${done}/100 جولة${bad ? ` · ${bad} في حقيبة الأخطاء` : ""}</span></div>
+    <div class="progress-bar"><i style="width:${done}%"></i></div>
+  </div>
+  <div class="lvl-actions">
+    ${nl <= 10 ? `<a class="btn" href="#/game/${kind}/${nl}">${icon("bolt")} استأنف — المستوى ${nl}</a>` : `<span class="btn ghost" style="pointer-events:none">أتممت كل المستويات</span>`}
+    <a class="btn ghost" href="#/game/${kind}/random">${icon("refresh")} تحدٍّ عشوائي (10 جولات)</a>
+    <a class="btn ghost" href="#/game/${kind}/review">${icon("doc")} حقيبة الأخطاء${bad ? ` (${bad})` : ""}</a>
+  </div>
+  <div class="lvl-grid">${levels}</div>
+  <div class="note tip-card"><b>بطاقة المنهجية:</b> ${TIPS[kind] ?? ""}</div>`;
+}
+
+export function gameView(kind: string, sub = ""): string {
+  const g = GAMES.find((x) => x.kind === kind);
+  if (!g) return `<div class="note">لعبة غير موجودة. <a href="#/games">الألعاب</a></div>`;
+  if (!sub) return levelMapView(g);
+  const title = sub === "random" ? "تحدٍّ عشوائي" : sub === "review" ? "حقيبة الأخطاء" : `المستوى ${sub}`;
+  return `<a class="back" href="#/game/${kind}">${icon("arrow")} ${g.title}</a>
+  <div class="page-head"><div><h1>${g.title}</h1><p class="lead">${title} — ${g.desc}</p></div>${gameArt(kind)}</div>
   <section class="game-stage" id="gameStage"><div class="game-loading">جارٍ تحميل جولات اللعبة…</div></section>`;
 }
 
 /* ------------------------------ الموزع ------------------------------ */
 
-export function bindGames(kind: string): void {
+export function bindGames(kind: string, sub = ""): void {
   const stage = document.getElementById("gameStage");
   if (!stage) return;
-  void bankStage(stage, kind);
+  const opts: BankOpts = /^\d+$/.test(sub)
+    ? { level: Number(sub) }
+    : sub === "random"
+      ? { random: true }
+      : sub === "review"
+        ? { review: true }
+        : {};
+  void bankStage(stage, kind, opts);
 }

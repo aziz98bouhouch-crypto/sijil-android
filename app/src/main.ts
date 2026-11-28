@@ -5,7 +5,7 @@ import { MODES, buildMode, availableModes } from "./modes";
 import { guideIndexView, guideTopicView, guideTestView, bindGuide } from "./guideView";
 import { mapsIndexView, mapExerciseView, bindMaps } from "./mapView";
 import { teacherView, bindTeacher, destroyTeacher } from "./teacherView";
-import { gamesIndexView, gameView, bindGames } from "./gamesView";
+import { gamesIndexView, gameView, bindGames, examView, bindExam } from "./gamesView";
 import { recordRun, markSeen, stats, resetAll, type MissRecord } from "./store";
 import {
   buildSpec,
@@ -780,7 +780,10 @@ function render() {
       html = screen("games", gamesIndexView());
       break;
     case "game":
-      html = screen("games", gameView(seg[1] ?? ""));
+      html = screen("games", gameView(seg[1] ?? "", seg[2] ?? ""));
+      break;
+    case "exam":
+      html = screen("games", examView());
       break;
     case "report":
       html = reportView();
@@ -865,7 +868,8 @@ function bind(view: string, seg: string[], needsSearch: boolean) {
     }
   }
 
-  if (view === "game") bindGames(seg[1] ?? "");
+  if (view === "game") bindGames(seg[1] ?? "", seg[2] ?? "");
+  if (view === "exam") bindExam();
   if (view === "teacher") {
     void bindTeacher();
     return;
