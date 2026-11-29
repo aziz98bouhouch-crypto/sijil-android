@@ -1353,3 +1353,11 @@ img.game-art { object-fit: cover; border-radius: 18px; box-shadow: 0 6px 18px rg
 .exam-banner b { font-size: 16px; }
 .exam-banner p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.85; }
 .exam-banner .btn { background: #fff; color: #0b3d3a; flex-shrink: 0; }
+
+/* وسم نوع المحور + شريط الأخطاء */
+.axis-tag { display: inline-block; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-inline-end: 6px; vertical-align: middle; }
+.axis-tag.hist { background: rgba(255,217,122,0.25); color: #ffd97a; border: 1px solid rgba(255,217,122,0.5); }
+.axis-tag.geo { background: rgba(94,234,212,0.2); color: #5eead4; border: 1px solid rgba(94,234,212,0.5); }
+.mistakes-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; font-size: 13px; }
+.bad-chip { background: rgba(220,60,50,0.12); border: 1px solid rgba(220,60,50,0.4); color: #c0392b; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; text-decoration: none; }
+.bad-chip:hover { background: rgba(220,60,50,0.2); }

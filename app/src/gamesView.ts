@@ -62,9 +62,18 @@ export function gamesIndexView(): string {
       </a>`;
     }).join("")}
   </div>
+  ${(() => {
+    const bad = GAMES.map((g) => ({ g, n: mistakes(g.kind).length })).filter((x) => x.n > 0);
+    return bad.length
+      ? `<div class="mistakes-strip"><b>حقيبة الأخطاء:</b>${bad.map((x) => `<a class="chip bad-chip" href="#/game/${x.g.kind}/review">${x.g.title} (${x.n})</a>`).join("")}</div>`
+      : "";
+  })()}
   <div class="exam-banner">
     <div><b>محاكاة الامتحان الوطني</b><p>9 جولات — واحدة من كل لعبة — في 15 دقيقة لتقييم جاهزيتك الشاملة.</p></div>
-    <a class="btn" href="#/exam">${icon("bolt")} ابدأ المحاكاة</a>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <a class="btn" href="#/exam">${icon("bolt")} ابدأ المحاكاة</a>
+      <a class="btn ghost" href="#/guide" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">${icon("book")} البطاقات المنهجية</a>
+    </div>
   </div>
   <div class="note">كل لعبة = 10 مستويات × 10 جولات مؤلَّفة وفق الأطر المرجعية — يتفتح كل مستوى بعد إتقان 7 جولات في المستوى السابق، والأخطاء تُحفظ في حقيبة المراجعة.</div>`;
 }
@@ -137,6 +146,7 @@ function levelMapView(g: GameDef): string {
   <div class="lvl-actions">
     ${nl <= 10 ? `<a class="btn" href="#/game/${kind}/${nl}">${icon("bolt")} استأنف — المستوى ${nl}</a>` : `<span class="btn ghost" style="pointer-events:none">أتممت كل المستويات</span>`}
     <a class="btn ghost" href="#/game/${kind}/random">${icon("refresh")} تحدٍّ عشوائي (10 جولات)</a>
+    ${kind !== "essay" ? `<a class="btn ghost" href="#/game/${kind}/speed">${icon("bolt")} تحدٍّ سريع (45ث/جولة)</a>` : ""}
     <a class="btn ghost" href="#/game/${kind}/review">${icon("doc")} حقيبة الأخطاء${bad ? ` (${bad})` : ""}</a>
   </div>
   <div class="lvl-grid">${levels}</div>
@@ -147,7 +157,7 @@ export function gameView(kind: string, sub = ""): string {
   const g = GAMES.find((x) => x.kind === kind);
   if (!g) return `<div class="note">لعبة غير موجودة. <a href="#/games">الألعاب</a></div>`;
   if (!sub) return levelMapView(g);
-  const title = sub === "random" ? "تحدٍّ عشوائي" : sub === "review" ? "حقيبة الأخطاء" : `المستوى ${sub}`;
+  const title = sub === "random" ? "تحدٍّ عشوائي" : sub === "speed" ? "التحدي السريع" : sub === "review" ? "حقيبة الأخطاء" : `المستوى ${sub}`;
   return `<a class="back" href="#/game/${kind}">${icon("arrow")} ${g.title}</a>
   <div class="page-head"><div><h1>${g.title}</h1><p class="lead">${title} — ${g.desc}</p></div>${gameArt(kind)}</div>
   <section class="game-stage" id="gameStage"><div class="game-loading">جارٍ تحميل جولات اللعبة…</div></section>`;
@@ -162,8 +172,10 @@ export function bindGames(kind: string, sub = ""): void {
     ? { level: Number(sub) }
     : sub === "random"
       ? { random: true }
-      : sub === "review"
-        ? { review: true }
-        : {};
+      : sub === "speed"
+        ? { random: true, speed: true }
+        : sub === "review"
+          ? { review: true }
+          : {};
   void bankStage(stage, kind, opts);
 }

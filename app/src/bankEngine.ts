@@ -472,7 +472,7 @@ function essaySlotsGame(stage: HTMLElement, e: Entry, p: EssayParsed, next: () =
 
   const draw = () => {
     stage.innerHTML = shell(
-      `<div class="ginfo"><b>المستوى 1 · تفكيك الموضوع — ضع كل عنصر في خانته</b><span>${esc(e[1])}</span></div>
+      `<div class="ginfo"><b>المستوى 1 · تفكيك الموضوع — ضع كل عنصر في خانته</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>
        <div class="essay-topic">${paras(e[2])}</div>
        <div class="slot-row">${slots.map((s, i) => `<button class="slot" data-s="${i}"><small>${esc(s.label)}</small><span class="slot-txt">${placed[i] !== null ? esc(slots[placed[i]!].text.slice(0, 60)) + (slots[placed[i]!].text.length > 60 ? "…" : "") : "—"}</span></button>`).join("")}</div>
        <div class="essay-cards">${order.map((si) => `<button class="essay-card ${sel === si ? "sel" : ""} ${placed.includes(si) ? "used" : ""}" data-c="${si}" ${placed.includes(si) ? "disabled" : ""}>${esc(slots[si].text)}</button>`).join("")}</div>
@@ -552,7 +552,7 @@ function essaySequenceGame(stage: HTMLElement, e: Entry, p: EssayParsed, next: (
   const lvlName: Record<number, string> = { 2: "هندسة المقدمة", 3: "تصميم العرض", 4: "الروابط", 8: "هيكلة المقارنة", 9: "بناء الفقرات", 10: "خطة المقال الكاملة" };
   const draw = () => {
     stage.innerHTML = shell(
-      `<div class="ginfo"><b>المستوى ${Math.ceil(e[0] / 10)} · ${lvlName[Math.ceil(e[0] / 10)] ?? "ترتيب"} — رتّب المقاطع</b><span>${esc(e[1])}</span></div>
+      `<div class="ginfo"><b>المستوى ${Math.ceil(e[0] / 10)} · ${lvlName[Math.ceil(e[0] / 10)] ?? "ترتيب"} — رتّب المقاطع</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>
        <div class="essay-topic">${paras(e[2])}</div>
        <div class="essay-seq-line">${picked.map((si, i) => `<span class="seq-chip">${i + 1}) ${esc(segs[si].slice(0, 40))}…</span>`).join("")}</div>
        <div class="essay-cards">${order.map((si) => `<button class="essay-card ${picked.includes(si) ? "used" : ""}" data-c="${si}" ${picked.includes(si) ? "disabled" : ""}>${esc(segs[si])}</button>`).join("")}</div>
@@ -583,7 +583,7 @@ function essayClozeGame(stage: HTMLElement, e: Entry, p: EssayParsed, next: () =
   const opts = shuf([c.answer, ...sample(CONNECTORS.filter((x) => x !== c.answer), 2)]);
   let done = false;
   stage.innerHTML = shell(
-    `<div class="ginfo"><b>المستوى ${Math.ceil(e[0] / 10)} · ملء الفراغ — اختر أداة الربط الأنسب</b><span>${esc(e[1])}</span></div>
+    `<div class="ginfo"><b>المستوى ${Math.ceil(e[0] / 10)} · ملء الفراغ — اختر أداة الربط الأنسب</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>
      <div class="essay-topic">${paras(e[2])}</div>
      <div class="cloze-sent"><span>${esc(c.before)}</span><b class="cloze-blank">______</b><span>${esc(c.after)}</span></div>
      <div class="chart-opts">${opts.map((o, i) => `<button class="chart-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
@@ -632,7 +632,7 @@ async function essayBank(stage: HTMLElement, entries: Entry[], pools: Record<str
   const renderGeneric = (e: Entry) => {
     const r = adapt("essay", e, pools);
     const lvl = Math.ceil(e[0] / 10);
-    const head = `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${((e[0] - 1) % 10) + 1}/10</b><span>${esc(e[1])}</span></div>`;
+    const head = `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${((e[0] - 1) % 10) + 1}/10</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>`;
     const body = paras(r.lines.join("\n"));
     const scoreLine = `<div class="gscore-line">النقاط: ${score}</div>`;
     if (r.options && r.correct !== undefined) {
@@ -695,7 +695,7 @@ async function essayBank(stage: HTMLElement, entries: Entry[], pools: Record<str
     if (all.length < 2) return renderGeneric(e);
     const lvl = Math.ceil(e[0] / 10);
     stage.innerHTML = shell(
-      `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${((e[0] - 1) % 10) + 1}/10</b><span>${esc(e[1])}</span></div>
+      `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${((e[0] - 1) % 10) + 1}/10</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>
        <div class="essay-topic">${paras(e[2])}</div><div class="gq">${esc(q)}</div>
        <div class="chart-opts">${all.map((o, i) => `<button class="chart-opt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
        <div class="gscore-line">النقاط: ${score}</div>`,
@@ -773,10 +773,18 @@ function bankResult(score: number, kind: string): string {
   </div>`;
 }
 
+/** وسم نوع المحور: تاريخ (ذهبي) / جغرافيا (أزرق) */
+const axisTag = (a: string) => {
+  const t = a.startsWith("الجغرافيا") ? "geo" : a.startsWith("التاريخ") ? "hist" : "";
+  return t ? `<span class="axis-tag ${t}">${t === "geo" ? "جغرافيا" : "تاريخ"}</span> ` : "";
+};
+
 export interface BankOpts {
   level?: number;
   random?: boolean;
   review?: boolean;
+  /** وضع التحدي السريع: 45 ثانية لكل جولة */
+  speed?: boolean;
 }
 
 export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts = {}): Promise<void> {
@@ -815,7 +823,9 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
   });
   let idx = 0,
     score = 0,
-    roundStart = 0;
+    roundStart = 0,
+    timerId = 0;
+  const ROUND_T = 45;
 
   const goNext = () => {
     recordRound(kind, roundNs[idx], score - roundStart > 0);
@@ -824,7 +834,28 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
     render();
   };
 
+  /* مؤقت التحدي السريع — عند الانتهاء تُحسب الجولة خاطئة */
+  const armTimer = () => {
+    if (!opts.speed || timerId) return;
+    let left = ROUND_T;
+    timerId = window.setInterval(() => {
+      left--;
+      const el = document.getElementById("rt");
+      if (el) el.textContent = `${Math.max(0, left)}ث`;
+      if (left <= 0) {
+        window.clearInterval(timerId);
+        timerId = 0;
+        recordRound(kind, roundNs[idx], false);
+        roundStart = score;
+        idx++;
+        render();
+      }
+    }, 1000);
+  };
+
   const render = () => {
+    window.clearInterval(timerId);
+    timerId = 0;
     if (idx >= rounds.length) {
       saveScore(kind, score);
       stage.innerHTML = shell(bankResult(score, kind), "");
@@ -834,7 +865,7 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
     const rn = roundNs[idx];
     const lvl = Math.ceil(rn / 10);
     const inLvl = ((rn - 1) % 10) + 1;
-    const head = `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${inLvl}/10</b><span>${esc(r.axis)}</span></div>`;
+    const head = `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${inLvl}/10</b><span>${axisTag(r.axis)}${esc(r.axis)}${opts.speed ? ` · ⏱ <b id="rt">${ROUND_T}ث</b>` : ""}</span></div>`;
     const body = r.cards
       ? `<div class="essay-cards">${r.cards.map((c) => `<div class="essay-card static">${esc(c)}</div>`).join("")}</div>`
       : paras(r.lines.join("\n"));
@@ -884,6 +915,7 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
         document.getElementById("seqReset")?.addEventListener("click", () => { picked.length = 0; seqDraw(); });
       };
       seqDraw();
+      armTimer();
       return;
     }
 
@@ -933,6 +965,7 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
           note.appendChild(nx);
         });
       });
+      armTimer();
     } else {
       stage.innerHTML = shell(
         `${head}${body}<div class="gq">راجع الجولة ثم أظهر الإجابة النموذجية للتصحيح الذاتي</div>
@@ -956,6 +989,7 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
         });
         document.getElementById("miss")?.addEventListener("click", goNext);
       });
+      armTimer();
     }
   };
   render();
@@ -1000,7 +1034,7 @@ export async function examStage(stage: HTMLElement): Promise<void> {
       return;
     }
     const { kind, e, r } = picks[idx];
-    const head = `<div class="ginfo"><b>سؤال ${idx + 1}/${picks.length} · ${esc(kind)} — متبقٍ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}</b><span>${esc(r.axis)}</span></div>`;
+    const head = `<div class="ginfo"><b>سؤال ${idx + 1}/${picks.length} · ${esc(kind)} — متبقٍ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}</b><span>${axisTag(r.axis)}${esc(r.axis)}</span></div>`;
     const body = paras(r.lines.join("\n"));
     const scoreLine = `<div class="gscore-line">النقاط: ${score}/${total}</div>`;
     const goNext = () => { idx++; render(); };
