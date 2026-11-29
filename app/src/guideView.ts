@@ -143,11 +143,11 @@ export function guideIndexView(): string {
     </div>
   </div>
   <nav class="guidenav">
-    <a href="#gsec-rules">القواعد الذهبية</a>
-    <a href="#gsec-history">التاريخ</a>
-    <a href="#gsec-geography">الجغرافيا</a>
-    <a href="#gsec-tools">الأدوات التفاعلية</a>
-    <a href="#gsec-rubric">شبكة التنقيط</a>
+    <button class="gnav-link" data-target="gsec-rules">القواعد الذهبية</button>
+    <button class="gnav-link" data-target="gsec-history">التاريخ</button>
+    <button class="gnav-link" data-target="gsec-geography">الجغرافيا</button>
+    <button class="gnav-link" data-target="gsec-tools">الأدوات التفاعلية</button>
+    <button class="gnav-link" data-target="gsec-rubric">شبكة التنقيط</button>
   </nav>
   <section class="panel goldpanel" id="gsec-rules">
     <h2>${icon("alert")} القواعد الذهبية —Earn نقاط بلا عناء</h2>
@@ -385,6 +385,14 @@ export function guideTestView(subject: string): string {
 }
 
 export function bindGuide(): void {
+  /* شريط التنقل: تمرير ناعم دون تغيير هاش الراوتر */
+  document.querySelectorAll<HTMLElement>(".gnav-link").forEach((b) =>
+    b.addEventListener("click", () => {
+      const t = document.getElementById(b.dataset.target ?? "");
+      t?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }),
+  );
+
   /* بحث الفهرس + الشرائح */
   const search = document.getElementById("guideSearch") as HTMLInputElement | null;
   const filter = (q: string) => {

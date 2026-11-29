@@ -1446,8 +1446,8 @@ img.game-art { object-fit: cover; border-radius: 18px; box-shadow: 0 6px 18px rg
 /* ---------- دليل: تنقّل لاصق + مكتبة أدوات ---------- */
 .guidenav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg,#f8fafc);scrollbar-width:none}
 .guidenav::-webkit-scrollbar{display:none}
-.guidenav a{flex:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:700;color:#0e9488;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-.guidenav a:hover{background:#0e9488;color:#fff;border-color:#0e9488}
+.gnav-link{flex:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:700;color:#0e9488;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05);font-family:inherit}
+.gnav-link:hover{background:#0e9488;color:#fff;border-color:#0e9488}
 .toolslib .toolitem{border:1px solid #e2e8f0;border-radius:12px;margin-top:10px;background:#fff;overflow:hidden}
 .toolitem summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;font-size:.95rem;list-style:none}
 .toolitem summary::-webkit-details-marker{display:none}
