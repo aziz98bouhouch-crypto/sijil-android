@@ -18,6 +18,7 @@ import {
 } from "./guide";
 import { icon } from "./icons";
 import { visualHTML, chartThumb, type ChartThumbKind, type VisualKind } from "./visuals";
+import { mascotSVG, subjectHeroSVG, ruleIcon, balanceSVG, foldersSVG, chainSVG, essayBuildingSVG, mapSymbolsSVG, docIconStrip, chartDecisionHTML } from "./guideArt";
 import {
   CHART_DIMENSIONS,
   COLUMN_RULES,
@@ -89,6 +90,8 @@ function structureHTML(rows: EssayStage[]): string {
 function modelHTML(m: ModelEssay): string {
   return `<p class="ex-prompt">${esc(m.prompt)}</p>
   <details class="solution"><summary>اعرض النموذج المصحح كاملاً</summary>
+  <div class="row"><button class="btn ghost colorize" type="button">${icon("palette")} وضع التلوين البيداغوجي</button>
+  <span class="muted small">أزرق: مفاهيم · أخضر: روابط · أصفر: شواهد وأرقام</span></div>
   <div class="modelessay">${m.sections
     .map((s) => `<p><b>${esc(s.label)}:</b> ${esc(s.text)}</p>`)
     .join("")}</div></details>`;
@@ -128,14 +131,50 @@ function card(t: GuideTopic): string {
 }
 
 export function guideIndexView(): string {
-  return `<h1 class="page">الدليل المنهجي</h1>
+  return `<div class="guide-hero">
+    ${mascotSVG("wave")}
+    <div class="guide-hero-txt">
+      <h1 class="page">دليلك المنهجي للباكالوريا</h1>
+      <p class="lead">كل ما تحتاجه للتفوق في piled'الوثائق والمقال والمبيانات — بطريقة مرئية تفاعلية.</p>
+      <div class="guide-search"><span class="gsearch-ic">${icon("search")}</span>
+        <input id="guideSearch" type="search" placeholder="ابحث: السياق، التعريف، الأعمدة، المقالة…" autocomplete="off">
+      </div>
+      <div class="guide-chips">${["السياق", "التعريف", "المقارنة", "الأعمدة", "المقالة", "التوطين"].map((c) => `<button class="gchip" data-q="${c}">${c}</button>`).join("")}</div>
+    </div>
+  </div>
+  <section class="panel goldpanel">
+    <h2>${icon("alert")} القواعد الذهبية —Earn نقاط بلا عناء</h2>
+    <div class="goldscroll">${GOLDEN_RULES.map(
+      (r, i) => `<div class="goldcard"><span class="goldic">${ruleIcon(i)}</span><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`,
+    ).join("")}</div>
+  </section>
   ${SUBJECTS.map((s) => {
     const topics = TOPICS.filter((t) => t.subject === s.id);
-    return `<h2 class="sec">${esc(s.name)}</h2>
+    return `<div class="subj-band ${s.id}">${subjectHeroSVG(s.id === "history" ? "history" : "geography")}<h2 class="sec">${esc(s.name)}</h2></div>
       <div class="guide-grid">${topics.map(card).join("")}</div>
       ${s.id === "geography" ? `<div class="guide-grid maps-teaser"><a class="gcard mapcard" href="#/maps"><span class="gicon">${icon("target")}</span><b>تمارين التوطين التفاعلي</b><small>خمس خرائط: اضغط على المجال الصحيح ويصحح لك الخطأ فوراً.</small><span class="gmore">افتح الخرائط ←</span></a></div>` : ""}
       <div class="row"><a class="btn" href="#/guide/test/${s.id}">${icon("check")} اختبار تطبيقي في ${esc(s.name)}</a></div>`;
   }).join("")}
+  <section class="panel labpanel">
+    <h2>${icon("chart")} مختبر المبيانات — شجرة القرار التفاعلية</h2>
+    ${chartDecisionHTML()}
+    <p class="muted small">ثلاثة أسئلة تحدد الشكل الصحيح: عنصر واحد أم عدة؟ سنة أم سلسلة؟ مجال واحد أم متعدد؟</p>
+  </section>
+  <section class="panel">
+    <h2>${icon("pencil")} عمارة المقال — 3 طوابق و10 نقط</h2>
+    ${essayBuildingSVG()}
+    <p class="muted small">المقدمة (1ن) ← العرض (7ن) ← الخاتمة (1ن) ← الشكل واللغة (1ن). التفاصيل في <a href="#/guide/hist-essay">هندسة المقال تاريخياً</a> و<a href="#/guide/geo-essay">جغرافياً</a>.</p>
+  </section>
+  <section class="panel">
+    <h2>${icon("doc")} منهجية الوثائق — خريطة المهارات والوثائق</h2>
+    <p class="muted small">المهارات التي تهم كل نوع وثيقة (نص، جدول، مبيان، خريطة، صورة) — الأيقونات المضيئة هي المعنية:</p>
+    ${docIconStrip(["text", "table", "chart", "map", "image"])}
+    <div class="row" style="margin-top:10px"><a class="btn ghost" href="#/guide/hist-doc">مهارات التاريخ</a><a class="btn ghost" href="#/guide/geo-doc">مهارات الجغرافيا</a></div>
+  </section>
+  <section class="panel">
+    <h2>${icon("alert")} أخطاء شائعة — ${mascotSVG("point").replace('class="mascot"', 'class="mascot mini"')}</h2>
+    <ul class="bullets bad"><li>إغفال عنصر من عناصر السياق في جملة واحدة مفيدة.</li><li>الإجابة عن سؤال التعريف من الذاكرة بدل المكتسبات والوثيقة.</li><li>إقحام معلومات خارج الوثيقة في أسئلة الاستخراج.</li><li>الوصف الجغرافي في نقاط مبعثرة بدل فقرة متدرجة بالأرقام.</li><li>إهمال التصميم اللغوي والشكلي في المقال.</li></ul>
+  </section>
   <section class="panel">
     <h2>${icon("chart")} شبكة تنقيط الاشتغال على الوثائق 3 + 7</h2>
     <div class="tablewrap"><table class="mtable"><thead><tr><th>المحور</th><th>النقط</th><th>في التاريخ</th><th>في الجغرافيا</th></tr></thead>
@@ -144,12 +183,6 @@ export function guideIndexView(): string {
         `<tr><th>${esc(r.axis)}</th><td class="c"><b>${r.points}</b></td><td>${esc(r.history)}</td><td>${esc(r.geography)}</td></tr>`,
     ).join("")}</tbody></table></div>
     <p class="muted small">الشبكة خاصة بأسئلة الوثائق؛ للمقال شبكة 8 + 2 نقطة (تصميم 1، لغة 0.5، شكل 0.5). <a href="#/guide/hist-essay">اطّلع على شبكة المقال</a>.</p>
-  </section>
-  <section class="panel">
-    <h2>${icon("alert")} الضوابط المنهجية الذهبية</h2>
-    <div class="rules">${GOLDEN_RULES.map(
-      (r) => `<div class="rule"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`,
-    ).join("")}</div>
   </section>`;
 }
 
@@ -243,6 +276,20 @@ export function guideTopicView(id: string): string {
       .join("")}</div>
   </section>
   ${visual ? `<section class="panel"><h2>${icon("chart")} صورة توضيحية</h2>${visualHTML(visual)}</section>` : ""}
+  ${isCharts ? `<section class="panel"><h2>${icon("chart")} اختر المبيان المناسب — شجرة القرار</h2>${chartDecisionHTML()}<p class="muted small">ثم راجع <a href="#/guide/geo-bar">جدول اختيار شكل الأعمدة</a>.</p></section>` : ""}
+  ${topic.id === "hist-doc" || topic.id === "geo-doc"
+    ? `<section class="panel"><h2>${icon("doc")} خريطة المهارات — وثيقة ↔ مهارة</h2>
+        ${docIconStrip(["text", "table", "chart", "map", "image"])}
+        <div class="info-grid">
+          <div class="info-item"><span class="inf-art">${balanceSVG()}</span><b>المقارنة</b><small>أوجه التشابه في الوسط — الاختلافات على الجانبين.</small></div>
+          <div class="info-item"><span class="inf-art">${foldersSVG()}</span><b>التصنيف</b><small>فرز المعطيات في مجلدات: سياسي / اقتصادي / اجتماعي.</small></div>
+          <div class="info-item"><span class="inf-art">${chainSVG()}</span><b>الاستخراج</b><small>عامل ← مظهر ← أثر: ثلاث حلقات سببية.</small></div>
+        </div>
+      </section>` : ""}
+  ${topic.id === "hist-essay" || topic.id === "geo-essay"
+    ? `<section class="panel"><h2>${icon("pencil")} عمارة المقال</h2>${essayBuildingSVG()}<p class="muted small">افتح أي نموذج أدناه وفعّل «وضع التلوين» لرؤية ترميز المفاهيم والروابط والشواهد.</p></section>` : ""}
+  ${topic.id === "geo-map"
+    ? `<section class="panel"><h2>${icon("target")} تشريح الخريطة — ثلاثة أنواع رموز</h2>${mapSymbolsSVG()}</section>` : ""}
   ${isCharts ? `<section class="panel"><h2>${icon("chart")} اختر المبيان المناسب</h2>${chartTypesHTML()}</section>` : ""}
   ${topic.id === "geo-bar"
     ? `<section class="panel"><h2>${icon("target")} القاعدة الذهبية: ثلاثة أبعاد قبل الرسم</h2>
@@ -326,6 +373,79 @@ export function guideTestView(subject: string): string {
 }
 
 export function bindGuide(): void {
+  /* بحث الفهرس + الشرائح */
+  const search = document.getElementById("guideSearch") as HTMLInputElement | null;
+  const filter = (q: string) => {
+    document.querySelectorAll<HTMLElement>(".guide-grid .gcard").forEach((c) => {
+      c.style.display = !q || c.textContent!.includes(q) ? "" : "none";
+    });
+  };
+  search?.addEventListener("input", () => filter(search.value.trim()));
+  document.querySelectorAll<HTMLElement>(".gchip").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (search) search.value = b.dataset.q ?? "";
+      filter(search?.value ?? "");
+      search?.focus();
+    }),
+  );
+
+  /* شجرة قرار المبيان */
+  const lab = document.querySelector(".chartlab");
+  if (lab) {
+    const picks: Record<string, string> = {};
+    const out = lab.querySelector<HTMLElement>("#clabOut");
+    const decide = () => {
+      const { elem, time, place } = picks;
+      if (!elem || !time || !place || !out) return;
+      const share = elem === "one" && time !== "scattered" && place === "many";
+      const kind: ChartThumbKind =
+        time === "series"
+          ? elem === "many" || place === "many"
+            ? "grouped"
+            : "curve"
+          : share
+            ? "pie"
+            : time === "scattered"
+              ? "curve"
+              : elem === "many" && place === "many"
+                ? "grouped"
+                : elem === "many" || place === "many"
+                  ? "grouped"
+                  : "sep";
+      const name =
+        kind === "pie" ? "قطاعي" : kind === "curve" ? "منحنى" : kind === "grouped" ? "أعمدة مركبة" : "أعمدة منفصلة";
+      out.innerHTML = `<div class="clab-result"><span class="cthumb">${chartThumb(kind)}</span><div><b>المبيان الأنسب: ${name}</b><p class="muted small">${elem === "one" && time !== "scattered" && place === "many" ? "حصة عنصر واحد عبر مجالات متعددة = توزيع → قطاعات." : time === "series" ? "تطور عبر الزمن = منحنى أو أعمدة متسلسلة." : "قارن التوزيع قبل اختيار الشكل."}</p></div></div>`;
+    };
+    lab.querySelectorAll<HTMLElement>(".clab-opt").forEach((b) =>
+      b.addEventListener("click", () => {
+        const q = b.closest<HTMLElement>(".clab-opts")!.dataset.q!;
+        picks[q] = b.dataset.v ?? "";
+        lab.querySelectorAll(`.clab-opts[data-q="${q}"] .clab-opt`).forEach((x) => x.classList.remove("on"));
+        b.classList.add("on");
+        decide();
+      }),
+    );
+  }
+
+  /* تلوين المقال البيداغوجي */
+  document.querySelectorAll<HTMLElement>(".modelessay").forEach((me) => {
+    const btn = me.closest(".solution")?.querySelector<HTMLElement>(".colorize");
+    let colored = false;
+    btn?.addEventListener("click", () => {
+      if (!colored) {
+        const html = me.innerHTML;
+        const conns = /(علاوة على ذلك|في المقابل|من ناحية أخرى|نتيجة لذلك|وبالتالي|غير أن|ومع ذلك|إضافة إلى|فضلا عن|أخيرا|أخيراً|إذن|لذلك|بالتالي|كذلك|كما|بينما|إذ|لأن|بسبب|مما|وهو ما|وهي ما)/g;
+        const nums = /(\d+[٠-٩]?[\d٠-٩]*\s?(%|٪|نقطة|سنة|قرن|عقد|مليون|مليار)?)/g;
+        me.innerHTML = html
+          .replace(conns, '<span class="hl-link">$1</span>')
+          .replace(nums, '<span class="hl-ev">$1</span>');
+        colored = true;
+      }
+      me.classList.toggle("colored");
+      btn.textContent = me.classList.contains("colored") ? "إخفاء التلوين" : "وضع التلوين البيداغوجي";
+    });
+  });
+
   document.querySelectorAll<HTMLElement>(".qbox").forEach((box) => {
     const opts = [...box.querySelectorAll<HTMLButtonElement>(".qopt")];
     opts.forEach((btn) =>
