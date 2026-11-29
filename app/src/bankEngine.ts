@@ -475,15 +475,21 @@ function essaySlotsGame(stage: HTMLElement, e: Entry, p: EssayParsed, next: () =
       `<div class="ginfo"><b>المستوى 1 · تفكيك الموضوع — ضع كل عنصر في خانته</b><span>${axisTag(e[1])}${esc(e[1])}</span></div>
        <div class="essay-topic">${paras(e[2])}</div>
        <div class="slot-row">${slots.map((s, i) => `<button class="slot" data-s="${i}"><small>${esc(s.label)}</small><span class="slot-txt">${placed[i] !== null ? esc(slots[placed[i]!].text.slice(0, 60)) + (slots[placed[i]!].text.length > 60 ? "…" : "") : "—"}</span></button>`).join("")}</div>
-       <div class="essay-cards">${order.map((si) => `<button class="essay-card ${sel === si ? "sel" : ""} ${placed.includes(si) ? "used" : ""}" data-c="${si}" ${placed.includes(si) ? "disabled" : ""}>${esc(slots[si].text)}</button>`).join("")}</div>
+       <div class="essay-cards">${order.map((si) => `<button class="essay-card ${sel === si ? "sel" : ""} ${placed.includes(si) ? "used" : ""}" data-c="${si}" ${placed.includes(si) ? "disabled" : "draggable=true"}>${esc(slots[si].text)}</button>`).join("")}</div>
        <div class="row" style="justify-content:center"><button class="btn" id="slotsCheck">تحقق</button></div>
        <div class="gscore-line">النقاط: ${score()}</div>`,
       `<span>انقر بطاقة ثم انقر خانتها</span>`
     );
-    stage.querySelectorAll<HTMLButtonElement>(".essay-card").forEach((b) =>
-      b.addEventListener("click", () => { sel = Number(b.dataset.c); draw(); })
-    );
-    stage.querySelectorAll<HTMLButtonElement>(".slot").forEach((b) =>
+    stage.querySelectorAll<HTMLButtonElement>(".essay-card").forEach((b) => {
+      b.addEventListener("click", () => { sel = Number(b.dataset.c); draw(); });
+      /* سحب وإفلات (سطح المكتب) — النقر يبقى يعمل على اللمس */
+      b.addEventListener("dragstart", (ev) => {
+        sel = Number(b.dataset.c);
+        ev.dataTransfer?.setData("text/plain", String(sel));
+        if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      });
+    });
+    stage.querySelectorAll<HTMLButtonElement>(".slot").forEach((b) => {
       b.addEventListener("click", () => {
         const s = Number(b.dataset.s);
         if (sel === null) {
@@ -493,8 +499,18 @@ function essaySlotsGame(stage: HTMLElement, e: Entry, p: EssayParsed, next: () =
         placed[s] = sel;
         sel = null;
         draw();
-      })
-    );
+      });
+      b.addEventListener("dragover", (ev) => { ev.preventDefault(); b.classList.add("drop-hint"); });
+      b.addEventListener("dragleave", () => b.classList.remove("drop-hint"));
+      b.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        b.classList.remove("drop-hint");
+        if (sel === null) return;
+        placed[Number(b.dataset.s)] = sel;
+        sel = null;
+        draw();
+      });
+    });
     document.getElementById("slotsCheck")?.addEventListener("click", () => {
       const ok = slots.every((s, i) => placed[i] !== null && slots[placed[i]!].text === s.text);
       if (ok) {
@@ -773,6 +789,35 @@ function bankResult(score: number, kind: string): string {
   </div>`;
 }
 
+/** معاينة SVG مبسطة لنوع المبيان المختار */
+function chartPreview(name: string): string {
+  const W = 220, H = 120;
+  const ax = `<path d="M30 ${H - 14}h${W - 45}" stroke="rgba(255,255,255,.4)" stroke-width="2"/><path d="M30 14v${H - 30}" stroke="rgba(255,255,255,.4)" stroke-width="2"/>`;
+  if (/منحنى/.test(name))
+    return `<svg class="chart-prev" viewBox="0 0 ${W} ${H}">${ax}<polyline points="45,95 80,80 115,85 150,55 185,40" fill="none" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/><circle cx="185" cy="40" r="5" fill="#ffd97a"/></svg>`;
+  if (/مزدوجة|مقارنة/.test(name))
+    return `<svg class="chart-prev" viewBox="0 0 ${W} ${H}">${ax}<rect x="55" y="55" width="16" height="45" rx="3" fill="#5eead4"/><rect x="75" y="40" width="16" height="60" rx="3" fill="#f87171"/><rect x="115" y="65" width="16" height="35" rx="3" fill="#5eead4"/><rect x="135" y="50" width="16" height="50" rx="3" fill="#f87171"/><rect x="175" y="45" width="16" height="55" rx="3" fill="#5eead4"/><rect x="195" y="70" width="16" height="30" rx="3" fill="#f87171"/></svg>`;
+  if (/أعمدة|أعمدة/.test(name))
+    return `<svg class="chart-prev" viewBox="0 0 ${W} ${H}">${ax}<rect x="55" y="60" width="20" height="40" rx="3" fill="#5eead4"/><rect x="90" y="40" width="20" height="60" rx="3" fill="#5eead4"/><rect x="125" y="75" width="20" height="25" rx="3" fill="#5eead4"/><rect x="160" y="50" width="20" height="50" rx="3" fill="#5eead4"/></svg>`;
+  if (/قطاعي|دائري|نسب|توزيع/.test(name))
+    return `<svg class="chart-prev" viewBox="0 0 ${W} ${H}"><circle cx="110" cy="62" r="42" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="16"/><path d="M110 62L110 20A42 42 0 0 1 148 84Z" fill="#5eead4"/><path d="M110 62L148 84A42 42 0 0 1 78 100Z" fill="#f87171"/><path d="M110 62L78 100A42 42 0 0 1 110 20Z" fill="#ffd97a"/></svg>`;
+  return "";
+}
+
+/** خرائط مرجعية حرة (Wikimedia Commons) تُعرض في جولات فك الخرائط حسب الموضوع */
+const MAP_REF: [RegExp, string][] = [
+  [/المغرب|الدار البيضاء|الرباط|فاس|طنجة|الصحراء|الأطلس|الريف|سوس|الحسيمة|الجبل/, "morocco"],
+  [/أفريقيا|إفريقيا|الجزائر|تونس|ليبيا|مصر|النيجر|تشاد|الكونغو|كينيا|إثيوبيا/, "africa"],
+  [/أوروبا|فرنسا|ألمانيا|إيطاليا|إسبانيا|بريطانيا|روسيا|هولندا|بلجيكا|النمسا|البرتغال|اليونان|بولونيا/, "europe"],
+  [/آسيا|الصين|اليابان|كوريا|الهند|إندونيسيا|سوريا|العراق|إيران|تركيا|باكستان|الفلبين|فيتنام/, "asia"],
+  [/أمريكا الجنوبية|البرازيل|الأرجنتين|تشيلي|بيرو|كولومبيا|فنزويلا|أوروغواي/, "southamerica"],
+  [/العالم|الكرة الأرضية|القارات|المجال العالمي|المدى العالمي/, "world"],
+];
+function mapRefImg(text: string): string {
+  for (const [re, f] of MAP_REF) if (re.test(text)) return `<img class="map-ref" src="games/maps/${f}.png" alt="خريطة مرجعية" loading="lazy">`;
+  return "";
+}
+
 /** وسم نوع المحور: تاريخ (ذهبي) / جغرافيا (أزرق) */
 const axisTag = (a: string) => {
   const t = a.startsWith("الجغرافيا") ? "geo" : a.startsWith("التاريخ") ? "hist" : "";
@@ -866,9 +911,11 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
     const lvl = Math.ceil(rn / 10);
     const inLvl = ((rn - 1) % 10) + 1;
     const head = `<div class="ginfo"><b>المستوى ${lvl} · الجولة ${inLvl}/10</b><span>${axisTag(r.axis)}${esc(r.axis)}${opts.speed ? ` · ⏱ <b id="rt">${ROUND_T}ث</b>` : ""}</span></div>`;
-    const body = r.cards
-      ? `<div class="essay-cards">${r.cards.map((c) => `<div class="essay-card static">${esc(c)}</div>`).join("")}</div>`
-      : paras(r.lines.join("\n"));
+    const body =
+      (kind === "mapx" ? mapRefImg(`${r.axis} ${r.lines.join(" ")}`) : "") +
+      (r.cards
+        ? `<div class="essay-cards">${r.cards.map((c) => `<div class="essay-card static">${esc(c)}</div>`).join("")}</div>`
+        : paras(r.lines.join("\n")));
     const scoreLine = `<div class="gscore-line">النقاط: ${score}</div>`;
 
     /* ميكانيكية الترتيب التفاعلي (خط الزمن) */
@@ -955,7 +1002,7 @@ export async function bankStage(stage: HTMLElement, kind: string, opts: BankOpts
           stage.querySelector(".gscore-line")!.textContent = `النقاط: ${score}`;
           const note = document.createElement("div");
           note.className = "gfeedback";
-          note.innerHTML = `<b>${ok ? "أصبت!" : "ليست الإجابة."}</b><br>${paras(r.ans)}`;
+          note.innerHTML = `<b>${ok ? "أصبت!" : "ليست الإجابة."}</b><br>${paras(r.ans)}${kind === "chart" ? chartPreview(r.options![r.correct!]) : ""}`;
           stage.querySelector(".gbody")!.appendChild(note);
           const nx = document.createElement("button");
           nx.className = "btn";

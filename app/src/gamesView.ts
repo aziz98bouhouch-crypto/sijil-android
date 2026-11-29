@@ -148,6 +148,7 @@ function levelMapView(g: GameDef): string {
     <a class="btn ghost" href="#/game/${kind}/random">${icon("refresh")} تحدٍّ عشوائي (10 جولات)</a>
     ${kind !== "essay" ? `<a class="btn ghost" href="#/game/${kind}/speed">${icon("bolt")} تحدٍّ سريع (45ث/جولة)</a>` : ""}
     <a class="btn ghost" href="#/game/${kind}/review">${icon("doc")} حقيبة الأخطاء${bad ? ` (${bad})` : ""}</a>
+    ${kind === "mapx" ? `<a class="btn ghost" href="#/maps">${icon("target")} تمارين التوطين على الخريطة</a>` : ""}
   </div>
   <div class="lvl-grid">${levels}</div>
   <div class="note tip-card"><b>بطاقة المنهجية:</b> ${TIPS[kind] ?? ""}</div>`;
