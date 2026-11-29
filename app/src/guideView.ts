@@ -142,7 +142,14 @@ export function guideIndexView(): string {
       <div class="guide-chips">${["السياق", "التعريف", "المقارنة", "الأعمدة", "المقالة", "التوطين"].map((c) => `<button class="gchip" data-q="${c}">${c}</button>`).join("")}</div>
     </div>
   </div>
-  <section class="panel goldpanel">
+  <nav class="guidenav">
+    <a href="#gsec-rules">القواعد الذهبية</a>
+    <a href="#gsec-history">التاريخ</a>
+    <a href="#gsec-geography">الجغرافيا</a>
+    <a href="#gsec-tools">الأدوات التفاعلية</a>
+    <a href="#gsec-rubric">شبكة التنقيط</a>
+  </nav>
+  <section class="panel goldpanel" id="gsec-rules">
     <h2>${icon("alert")} القواعد الذهبية —Earn نقاط بلا عناء</h2>
     <div class="goldscroll">${GOLDEN_RULES.map(
       (r, i) => `<div class="goldcard"><span class="goldic">${ruleIcon(i)}</span><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`,
@@ -150,32 +157,36 @@ export function guideIndexView(): string {
   </section>
   ${SUBJECTS.map((s) => {
     const topics = TOPICS.filter((t) => t.subject === s.id);
-    return `<div class="subj-band ${s.id}">${subjectHeroSVG(s.id === "history" ? "history" : "geography")}<h2 class="sec">${esc(s.name)}</h2></div>
+    return `<div class="subj-band ${s.id}" id="gsec-${s.id}">${subjectHeroSVG(s.id === "history" ? "history" : "geography")}<h2 class="sec">${esc(s.name)}</h2></div>
       <div class="guide-grid">${topics.map(card).join("")}</div>
       ${s.id === "geography" ? `<div class="guide-grid maps-teaser"><a class="gcard mapcard" href="#/maps"><span class="gicon">${icon("target")}</span><b>تمارين التوطين التفاعلي</b><small>خمس خرائط: اضغط على المجال الصحيح ويصحح لك الخطأ فوراً.</small><span class="gmore">افتح الخرائط ←</span></a></div>` : ""}
       <div class="row"><a class="btn" href="#/guide/test/${s.id}">${icon("check")} اختبار تطبيقي في ${esc(s.name)}</a></div>`;
   }).join("")}
-  <section class="panel labpanel">
-    <h2>${icon("chart")} مختبر المبيانات — شجرة القرار التفاعلية</h2>
-    ${chartDecisionHTML()}
-    <p class="muted small">ثلاثة أسئلة تحدد الشكل الصحيح: عنصر واحد أم عدة؟ سنة أم سلسلة؟ مجال واحد أم متعدد؟</p>
+  <section class="panel toolslib" id="gsec-tools">
+    <h2>${icon("target")} مكتبة الأدوات التفاعلية</h2>
+    <p class="muted small">إنفوجرافيك وشجرا قرار ونماذج ملوّنة — افتح ما تحتاجه فقط.</p>
+    <details class="toolitem">
+      <summary><b>${icon("chart")} مختبر المبيانات — شجرة القرار</b><span class="toolhint">3 أسئلة ← نوع المبيان</span></summary>
+      ${chartDecisionHTML()}
+      <p class="muted small">ثلاثة أسئلة تحدد الشكل الصحيح: عنصر واحد أم عدة؟ سنة أم سلسلة؟ مجال واحد أم متعدد؟</p>
+    </details>
+    <details class="toolitem">
+      <summary><b>${icon("pencil")} عمارة المقال — 3 طوابق و10 نقط</b><span class="toolhint">المقدمة 1 ← العرض 7 ← الخاتمة 1</span></summary>
+      ${essayBuildingSVG()}
+      <p class="muted small">التفاصيل في <a href="#/guide/hist-essay">هندسة المقال تاريخياً</a> و<a href="#/guide/geo-essay">جغرافياً</a>.</p>
+    </details>
+    <details class="toolitem">
+      <summary><b>${icon("doc")} خريطة المهارات والوثائق</b><span class="toolhint">مهارة ↔ نوع الوثيقة</span></summary>
+      ${docIconStrip(["text", "table", "chart", "map", "image"])}
+      <div class="row" style="margin-top:10px"><a class="btn ghost" href="#/guide/hist-doc">مهارات التاريخ</a><a class="btn ghost" href="#/guide/geo-doc">مهارات الجغرافيا</a></div>
+    </details>
+    <details class="toolitem bad">
+      <summary><b>${icon("alert")} أخطاء شائعة يجب تجنبها</b><span class="toolhint">5 أخطاء قاتلة</span></summary>
+      ${mascotSVG("point").replace('class="mascot"', 'class="mascot mini"')}
+      <ul class="bullets bad"><li>إغفال عنصر من عناصر السياق في جملة واحدة مفيدة.</li><li>الإجابة عن سؤال التعريف من الذاكرة بدل المكتسبات والوثيقة.</li><li>إقحام معلومات خارج الوثيقة في أسئلة الاستخراج.</li><li>الوصف الجغرافي في نقاط مبعثرة بدل فقرة متدرجة بالأرقام.</li><li>إهمال التصميم اللغوي والشكلي في المقال.</li></ul>
+    </details>
   </section>
-  <section class="panel">
-    <h2>${icon("pencil")} عمارة المقال — 3 طوابق و10 نقط</h2>
-    ${essayBuildingSVG()}
-    <p class="muted small">المقدمة (1ن) ← العرض (7ن) ← الخاتمة (1ن) ← الشكل واللغة (1ن). التفاصيل في <a href="#/guide/hist-essay">هندسة المقال تاريخياً</a> و<a href="#/guide/geo-essay">جغرافياً</a>.</p>
-  </section>
-  <section class="panel">
-    <h2>${icon("doc")} منهجية الوثائق — خريطة المهارات والوثائق</h2>
-    <p class="muted small">المهارات التي تهم كل نوع وثيقة (نص، جدول، مبيان، خريطة، صورة) — الأيقونات المضيئة هي المعنية:</p>
-    ${docIconStrip(["text", "table", "chart", "map", "image"])}
-    <div class="row" style="margin-top:10px"><a class="btn ghost" href="#/guide/hist-doc">مهارات التاريخ</a><a class="btn ghost" href="#/guide/geo-doc">مهارات الجغرافيا</a></div>
-  </section>
-  <section class="panel">
-    <h2>${icon("alert")} أخطاء شائعة — ${mascotSVG("point").replace('class="mascot"', 'class="mascot mini"')}</h2>
-    <ul class="bullets bad"><li>إغفال عنصر من عناصر السياق في جملة واحدة مفيدة.</li><li>الإجابة عن سؤال التعريف من الذاكرة بدل المكتسبات والوثيقة.</li><li>إقحام معلومات خارج الوثيقة في أسئلة الاستخراج.</li><li>الوصف الجغرافي في نقاط مبعثرة بدل فقرة متدرجة بالأرقام.</li><li>إهمال التصميم اللغوي والشكلي في المقال.</li></ul>
-  </section>
-  <section class="panel">
+  <section class="panel" id="gsec-rubric">
     <h2>${icon("chart")} شبكة تنقيط الاشتغال على الوثائق 3 + 7</h2>
     <div class="tablewrap"><table class="mtable"><thead><tr><th>المحور</th><th>النقط</th><th>في التاريخ</th><th>في الجغرافيا</th></tr></thead>
     <tbody>${RUBRIC_3_7.map(
