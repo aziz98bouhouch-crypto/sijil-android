@@ -250,7 +250,7 @@ thead{display:table-header-group}
 #home .hero h1{font-size:28px;margin:10px 0}
 #home .hero p{font-size:15px;line-height:1.8;max-width:780px}
 #home .hero .badge{font-size:12px;padding:7px 13px}
-#home .card.stat strong{font-size:24px}
+#home .card.stat strong{font-size:clamp(24px,2.1vw,30px)}
 #home .card.stat span.muted{font-size:12.5px}
 #homeSupportSummary{margin-top:18px}
 #homeSupportSummary .grid{margin-bottom:14px}
@@ -415,10 +415,12 @@ thead{display:table-header-group}
 .ex-lay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ex-lay .field label{font-size:11px}
 .ex-print-root{display:block}
-/* بطاقة التلميذ داخل ترويسة الفرض: رمز QR مبسّط + شريط نقطة مصغّر في صفّ واحد (بلا صفحة إضافية) */
-.ex-paper .ds-band{display:flex;flex-wrap:wrap;align-items:center;gap:2mm 3mm;direction:ltr;padding:1.2mm 1.6mm}
+/* بطاقة التلميذ داخل ترويسة الفرض: رمز QR مبسّط + شريط نقطة مصغّر في صفّ واحد (بلا صفحة إضافية).
+   رمز QR بحجم 16.2مم (ارتفاع شريط النقطة نفسه) وحشو 1مم: فيبقى بينه وبين إطار الخلية 1مم بالضبط،
+   فتكبر الوحدات الطباعية نحو 1.7 مرة ويبقى قابلًا للقراءة عند الطباعة والتصوير. */
+.ex-paper .ds-band{display:flex;flex-wrap:wrap;align-items:center;gap:2mm 3mm;direction:ltr;padding:1mm}
 .ex-paper .ds-band .ds-qr{flex:0 0 auto;line-height:0}
-.ex-paper .ds-band .ds-qr svg{display:block;width:11mm;height:11mm}
+.ex-paper .ds-band .ds-qr svg{display:block;width:16.2mm;height:16.2mm}
 .ex-paper .ds-band .ds-strip{flex:0 0 auto;line-height:0}
 .ex-paper .ds-band .ds-id{flex:1 1 55mm;min-width:38mm;direction:rtl;text-align:start;font-family:Tahoma,Arial,sans-serif;font-size:10.5px;line-height:1.5}
 .ex-paper .ds-band .ds-id b{font-size:12px}
@@ -470,6 +472,12 @@ thead{display:table-header-group}
 .qcm-radio{width:18px;height:18px;flex:0 0 auto;accent-color:#16a34a}
 .qcm-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;border-radius:99px;font-size:12px;background:var(--pill-i-bg);color:var(--pill-i-fg);cursor:pointer;border:1px solid var(--l)}
 .qcm-empty{color:var(--m);font-size:13px;padding:14px;text-align:center;border:1px dashed var(--l);border-radius:12px}
+.qcm-pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.qcm-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:250px;overflow:auto;padding:8px;border:1px solid var(--l);border-radius:10px}
+.qcm-pick label{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 7px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.qcm-pick label:hover{background:var(--bg2);border-color:var(--l)}
+.qcm-pick input{width:16px;height:16px;flex:0 0 auto;accent-color:#4f46e5}
+.qcm-pick .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qcm-paper{background:#fff;color:#111;padding:14mm 12mm;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.12);max-width:210mm;margin:0 auto;font-size:13px;line-height:1.7}
 .qcm-paper h2{font-size:16px;margin:6px 0}
 .qcm-paper .qcm-doc{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin:8px 0;background:#f8fafc}
@@ -543,8 +551,12 @@ h1,h2,h3,h4,h5{line-height:1.45}
 .top{gap:16px;padding-inline:var(--sp-5)}
 .content{padding:var(--sp-6)}
 .card{padding:var(--sp-4);border-radius:var(--radius-lg)}
+/* بطاقات المؤشرات: قياس واحد في كل الأقسام (كانت 24/28/30px وبلا حدّ أدنى خارج شبكات الصفحات) */
+.card.stat{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:104px;min-width:0}
+.card.stat strong{font-variant-numeric:tabular-nums;line-height:1.05}
+.card.stat>span,.card.stat .muted{overflow-wrap:anywhere}
 .dash-card{border-radius:var(--radius-lg)}
-.stat strong{font-size:28px;font-weight:800}
+.stat strong{font-size:clamp(26px,2.2vw,30px);font-weight:800}
 .field label{letter-spacing:.1px}
 input,select,textarea{border-radius:10px}
 .btn{border-radius:var(--radius-md);padding:10px 16px;font-weight:600}
@@ -646,7 +658,7 @@ input,select,textarea{border-radius:10px}
 .page>.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:6px 0 16px}
 .page>.grid .card.stat{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:16px 18px;min-height:108px;background:linear-gradient(165deg,var(--bg2),transparent);border:1px solid var(--l);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
 .page>.grid .card.stat::before{content:'';position:absolute;inset-block-start:0;inset-inline:0;height:3px;background:var(--brand-grad)}
-.page>.grid .card.stat strong{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.page>.grid .card.stat strong{font-size:clamp(24px,2.1vw,30px);font-weight:800;letter-spacing:-.6px;line-height:1}
 .page>.grid .card.stat .muted{font-size:12px;font-weight:600;letter-spacing:.2px}
 .section-title{position:relative}
 .section-title::after{content:'';flex:1;height:1px;background:var(--l);opacity:.55;margin-inline-start:8px}
@@ -7876,7 +7888,7 @@ function exStudentBand(st,cls,num){
  const lvl=String((cls&&cls.levelName)||'').trim();
  const meta=[clsName?'القسم: '+clsName:'',lvl?'المستوى: '+lvl:'','الفرض المحروس رقم '+num].filter(Boolean).join(' · ');
  return '<div class="ds-band">'
-  +'<div class="ds-qr">'+exQrSvg('c='+code,11)+'</div>'
+  +'<div class="ds-qr">'+exQrSvg('c='+code,16.2)+'</div>'
   +'<div class="ds-strip">'+cstripHtml()+'</div>'
   +'<div class="ds-id"><b>'+exEsc(nm||'تلميذ')+'</b> · رقم المسار '+exEsc(code||'—')+'<br>'+exEsc(meta)+'</div>'
   +'</div>';
@@ -10545,7 +10557,7 @@ const n2=v=>Math.round(v*1000)/1000;
 
 /* ---- هندسة ورقة الإجابة (مم) ---- */
 const GEO={W:210,H:297,mark:8,marksTL:[[8,8],[194,8],[194,281],[8,281]],
- qr:{x:14,y:24,size:32},gridTop:76,rowH:6.7,rowsPerCol:30,box:5,pitch:9.5,maxChoices:5,maxQ:60,
+ qr:{x:14,y:21,size:40,pad:1},gridTop:76,rowH:6.7,rowsPerCol:30,box:5,pitch:9.5,maxChoices:5,maxQ:60,
  cols:[{numX:196,firstCX:184,dir:-1},{numX:98,firstCX:86,dir:-1}]};
 const LETTERS=['أ','ب','ج','د','هـ'];
 function markCenters(){return [[12,12],[198,12],[198,285],[12,285]];}
@@ -10650,7 +10662,7 @@ function qrRects(payload,x,y,size){if(typeof qrcode!=='function')return '';
 function shortCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
 
 /* ---- الحالة ---- */
-const Q={cur:null,list:[],tab:'build',classes:[],results:[],grading:false,sheetClassId:'',gradeClassId:'',gradeCycle:1,fillThr:0.30,sheetsHTML:'',gradeStudents:[],saved:[],_gsClass:null};
+const Q={cur:null,list:[],tab:'build',classes:[],results:[],grading:false,sheetClassId:'',gradeClassId:'',gradeCycle:1,fillThr:0.30,sheetsHTML:'',gradeStudents:[],saved:[],_gsClass:null,sheetSel:{},sheetStudents:[]};
 function totalPts(e){return (e.questions||[]).reduce((s,q)=>s+(parseFloat(q.points)||0),0);}
 function newQuestion(){return {id:uid('q'),text:'',choices:['',''],answer:0,points:1};}
 function newExam(){const base=window.__exNewModel?window.__exNewModel():{id:uid('exam'),name:'امتحان QCM جديد',header:{republic:'المملكة المغربية',ministry:'وزارة التربية الوطنية والتعليم الأولي والرياضة',academy:'',directorate:'',institution:'',examTitle:'امتحان',subject:'',level:'',track:'',season:'',session:'الدورة الأولى',duration:'ساعة',instructions:'املأ المربع المقابل للإجابة الصحيحة بالكامل.'},docs:[],questions:[]};
@@ -10681,11 +10693,11 @@ function sheetSVG(exam,student,cls,idx){const h=exam.header||{};
  GEO.marksTL.forEach(m=>{s+='<rect x="'+m[0]+'" y="'+m[1]+'" width="'+GEO.mark+'" height="'+GEO.mark+'" fill="#000"/>';});
  s+='<text x="105" y="13" text-anchor="middle" font-size="3.6" font-weight="bold">'+esc(exam.name||'')+'</text>';
  s+='<text x="105" y="19" text-anchor="middle" font-size="2.8">'+esc([h.institution,h.subject,h.level].filter(Boolean).join(' — '))+'</text>';
- s+=qrRects(payload,GEO.qr.x,GEO.qr.y,GEO.qr.size);
+ s+=qrRects(payload,GEO.qr.x+GEO.qr.pad,GEO.qr.y+GEO.qr.pad,GEO.qr.size-2*GEO.qr.pad);
  const num=student.externalId||student.code||String(idx+1);
  const info=[['الاسم',student.name||''],['القسم',cls?cls.name:''],['رقم المسار',num],['المادة',h.subject||''],['التاريخ',today()]];
  info.forEach((row,k)=>{s+='<text x="196" y="'+(28+k*6)+'" text-anchor="start" font-size="3">'+esc(row[0]+': '+row[1])+'</text>';});
- s+='<text x="105" y="63" text-anchor="middle" font-size="2.7">املأ المربع المقابل للإجابة الصحيحة بالكامل بقلم أزرق أو أسود — لا تضع علامة خارج المربعات</text>';
+ s+='<text x="105" y="65" text-anchor="middle" font-size="2.7">املأ المربع المقابل للإجابة الصحيحة بالكامل بقلم أزرق أو أسود — لا تضع علامة خارج المربعات</text>';
  for(let c=0;c<2;c++){const col=GEO.cols[c];s+='<text x="'+col.numX+'" y="71" text-anchor="start" font-size="2.8" font-weight="bold">س</text>';
   for(let k=0;k<GEO.maxChoices;k++){const x=col.firstCX+col.dir*k*GEO.pitch;s+='<text x="'+n2(x)+'" y="71" text-anchor="middle" font-size="3.2" font-weight="bold">'+LETTERS[k]+'</text>';}}
  s+='<line x1="122" y1="67" x2="122" y2="278" stroke="#999" stroke-width="0.3"/>';
@@ -10713,12 +10725,22 @@ function pdfPaper(){const html='<!doctype html><html dir="rtl" lang="ar"><head><
 async function getSheetData(){const cls=Q.classes.find(c=>c.id===Q.sheetClassId)||null;
  let students=[];try{students=(await DB.all('students')).filter(s=>s.classId===Q.sheetClassId&&s.status!=='archived');}catch(e){}
  return {cls:cls,students:students};}
+function sheetSelIds(){const st=Q.sheetStudents||[];let sel=Q.sheetSel[Q.sheetClassId];
+ if(!Array.isArray(sel)){sel=st.map(s=>s.id);}
+ else{const ids=st.map(s=>s.id);sel=sel.filter(id=>ids.indexOf(id)>=0);}
+ Q.sheetSel[Q.sheetClassId]=sel;return sel;}
+function sheetCountTxt(){const st=Q.sheetStudents||[];const sel=sheetSelIds();const n=st.filter(s=>sel.indexOf(s.id)>=0).length;return n+' محدد من '+st.length;}
+function sheetPickedStudents(students){const sel=sheetSelIds();return (students||[]).filter(s=>sel.indexOf(s.id)>=0);}
 async function printSheets(){if(!Q.cur.questions.length)return toast('أضف أسئلة أولًا','warn');
- const d=await getSheetData();if(!d.students.length)return toast('لا يوجد متعلمون في هذا القسم','warn');
- $('qcmSheetStore').innerHTML=buildSheets(Q.cur,d.cls,d.students);printWith('qcm-sheet-printing');}
+ const d=await getSheetData();Q.sheetStudents=d.students;
+ if(!d.students.length)return toast('لا يوجد متعلمون في هذا القسم','warn');
+ const list=sheetPickedStudents(d.students);if(!list.length)return toast('حدّد تلميذًا واحدًا على الأقل','warn');
+ $('qcmSheetStore').innerHTML=buildSheets(Q.cur,d.cls,list);printWith('qcm-sheet-printing');}
 async function pdfSheets(){if(!Q.cur.questions.length)return toast('أضف أسئلة أولًا','warn');
- const d=await getSheetData();if(!d.students.length)return toast('لا يوجد متعلمون','warn');
- const html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+cssAll()+'</style></head><body>'+buildSheets(Q.cur,d.cls,d.students)+'</body></html>';
+ const d=await getSheetData();Q.sheetStudents=d.students;
+ if(!d.students.length)return toast('لا يوجد متعلمون','warn');
+ const list=sheetPickedStudents(d.students);if(!list.length)return toast('حدّد تلميذًا واحدًا على الأقل','warn');
+ const html='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+cssAll()+'</style></head><body>'+buildSheets(Q.cur,d.cls,list)+'</body></html>';
  await toPdf(html,(Q.cur.name||'QCM')+'_أوراق_الإجابة',printSheets);}
 
 /* ---- المنشئ ---- */
@@ -10756,15 +10778,23 @@ async function renderSheets(){const e=Q.cur,classes=Q.classes;
  const clsOpts=classes.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===Q.sheetClassId?' selected':'')+'>'+esc(c.name)+'</option>').join('');
  let students=[];try{students=(await DB.all('students')).filter(s=>s.classId===Q.sheetClassId&&s.status!=='archived');}catch(err){}
  const cls=classes.find(c=>c.id===Q.sheetClassId)||null;
+ Q.sheetStudents=students;const sel=sheetSelIds(),picked=students.filter(s=>sel.indexOf(s.id)>=0);
  let html='<div class="card"><div class="actions" style="flex-wrap:wrap;gap:8px;align-items:center"><div class="field" style="margin:0"><label>القسم</label><select id="qcmSheetClass">'+clsOpts+'</select></div>';
- html+='<button class="btn primary" data-qa="printsheets">طباعة كل الأوراق</button><button class="btn" data-qa="pdfsheets">PDF</button>';
+ html+='<button class="btn primary" data-qa="printsheets">طباعة الأوراق المحددة</button><button class="btn" data-qa="pdfsheets">PDF</button>';
  html+='<span class="muted" style="margin-inline-start:auto">'+students.length+' متعلمًا · '+e.questions.length+' سؤالًا</span></div>';
- html+='<p class="muted" style="margin-top:8px">تُولَّد ورقة إجابة مستقلة لكل متعلم (مربعات تُملأ + رمز QR ومعلومات تعريفية + علامات زوايا للتصحيح الآلي).</p></div>';
+ html+='<p class="muted" style="margin-top:8px">تُولَّد ورقة إجابة مستقلة لكل متعلم (مربعات تُملأ + رمز QR ومعلومات تعريفية + علامات زوايا للتصحيح الآلي). حدّد التلاميذ الذين تريد طباعة أوراقهم فقط.</p></div>';
  if(!e.questions.length)html+='<div class="qcm-empty">أضف أسئلة أولًا في منشئ الامتحان.</div>';
  else if(!students.length)html+='<div class="qcm-empty">لا يوجد متعلمون في هذا القسم.</div>';
- else{Q.sheetsHTML=buildSheets(e,cls,students);
-  html+='<div class="qcm-prev"><div class="qcm-sheet">'+sheetSVG(e,students[0],cls,0)+'</div></div>';
-  html+='<p class="muted" style="text-align:center">معاينة ورقة أول متعلم — سيتم طباعة '+students.length+' ورقة.</p>';}
+ else{
+  html+='<div class="card"><div class="qcm-pick-head"><b>تلاميذ الطباعة</b><span class="muted" id="qcmSheetCount">'+sheetCountTxt()+'</span></div>';
+  html+='<div class="actions" style="margin:6px 0 8px"><button class="btn" data-qa="sheetall">تحديد الكل</button><button class="btn" data-qa="sheetnone">إلغاء التحديد</button></div>';
+  html+='<div class="qcm-pick">'+students.map(s=>{const num=s.externalId||s.code||'';const on=sel.indexOf(s.id)>=0;
+   return '<label><input type="checkbox" data-qsid="'+esc(s.id)+'"'+(on?' checked':'')+'><span class="nm">'+esc(s.name||'—')+(num?' · '+esc(num):'')+'</span></label>';}).join('')+'</div></div>';
+  if(picked.length){Q.sheetsHTML=buildSheets(e,cls,picked);
+   html+='<div class="qcm-prev"><div class="qcm-sheet">'+sheetSVG(e,picked[0],cls,0)+'</div></div>';
+   html+='<p class="muted" style="text-align:center">معاينة ورقة أول تلميذ محدد — سيتم طباعة '+picked.length+' ورقة من '+students.length+'.</p>';}
+  else html+='<div class="qcm-empty">لم تحدد أي تلميذ — حدّد واحدًا على الأقل لتظهر المعاينة وتُتاح الطباعة.</div>';
+ }
  $('qcmBody').innerHTML=html;}
 
 /* ---- المصحح ---- */
@@ -10869,6 +10899,9 @@ function onChange(e){const t=e.target;
  if(t.dataset.qh!==undefined){Q.cur.header[t.dataset.qh]=t.value;return;}
  if(t.dataset.qinc!==undefined){Q.results[+t.dataset.qinc].include=t.checked;return;}
  if(t.dataset.qmanual!==undefined){const idx=+t.dataset.qmanual;const st=(Q.gradeStudents||[]).find(s=>s.id===t.value)||null;Q.results[idx].student=st;Q.results[idx].include=!!st;renderGrade();return;}
+ if(t.dataset.qsid!==undefined){const id=t.dataset.qsid;let sel=sheetSelIds().slice();const k=sel.indexOf(id);
+  if(t.checked){if(k<0)sel.push(id);}else if(k>=0)sel.splice(k,1);
+  Q.sheetSel[Q.sheetClassId]=sel;const cnt=$('qcmSheetCount');if(cnt)cnt.textContent=sheetCountTxt();return;}
  if(t.dataset.qupload!==undefined&&t.files&&t.files[0]){const i=+t.dataset.qupload;const fr=new FileReader();fr.onload=()=>{if(!Q.cur.docs[i].data)Q.cur.docs[i].data={};Q.cur.docs[i].data.dataUrl=fr.result;renderBuild();};fr.readAsDataURL(t.files[0]);return;}}
 function onClick(e){const b=e.target.closest?e.target.closest('[data-qa]'):null;if(!b)return;
  const a=b.dataset.qa,i=parseInt(b.dataset.i),k=parseInt(b.dataset.k),ex=Q.cur;
@@ -10890,6 +10923,8 @@ function onClick(e){const b=e.target.closest?e.target.closest('[data-qa]'):null;
   case 'gotoBuild':Q.tab='build';setTabUI();renderTab();break;
   case 'printpaper':printPaper();break;
   case 'pdfpaper':pdfPaper();break;
+  case 'sheetall':Q.sheetSel[Q.sheetClassId]=(Q.sheetStudents||[]).map(s=>s.id);renderSheets();break;
+  case 'sheetnone':Q.sheetSel[Q.sheetClassId]=[];renderSheets();break;
   case 'printsheets':printSheets();break;
   case 'pdfsheets':pdfSheets();break;
   case 'grade':startGrade();break;
