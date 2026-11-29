@@ -179,3 +179,24 @@ export function chartDecisionHTML(): string {
   <div class="clab-out" id="clabOut"><p class="muted small">اختر إجابة كل سؤال ليظهر المبيان الأنسب.</p></div>
 </div>`;
 }
+
+/* ---------- تشريح مبيان: نقاط تفاعلية ---------- */
+export function annotatedChartSVG(): string {
+  const dot = (x: number, y: number, n: number) =>
+    `<g class="hotspot" data-tip="${["عنوان المبيان: الموضوع + المكان + الزمن","المفتاح: دلالة كل لون أو رمز","المقياس: الوحدات والدرجات على المحورين","المصدر: يُكتب خارج إطار الرسم"]}[n - 1]}"><circle cx="${x}" cy="${y}" r="13" fill="#d97706" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${n}</text></g>`;
+  return `<svg viewBox="0 0 340 220" class="infographic annotated">
+  <rect x="20" y="14" width="300" height="196" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="30" y="26" width="280" height="18" rx="5" fill="#1e3a8a"/>
+  <text x="170" y="39" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">نموذج: تطور الظاهرة (العنصر × الزمن × المكان)</text>
+  ${dot(150, 35, 1)}
+  <rect x="252" y="52" width="46" height="34" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><rect x="258" y="58" width="10" height="10" fill="#0e9488"/><text x="272" y="67" font-size="8" fill="#334155">سلسلة 1</text><rect x="258" y="72" width="10" height="10" fill="#0284c7"/><text x="272" y="81" font-size="8" fill="#334155">سلسلة 2</text>
+  ${dot(280, 69, 2)}
+  <line x1="46" y1="176" x2="46" y2="104" stroke="#64748b" stroke-width="2"/>
+  <line x1="46" y1="176" x2="310" y2="176" stroke="#64748b" stroke-width="2"/>
+  ${[46, 102, 158, 214, 270].map((x, i) => `<rect x="${x + 8}" y="${150 - i * 16}" width="16" height="${24 + i * 16}" rx="3" fill="#0e9488"/><rect x="${x + 26}" y="${142 - i * 14}" width="16" height="${32 + i * 14}" rx="3" fill="#0284c7" opacity=".85"/>`).join("")}
+  <text x="178" y="196" text-anchor="middle" font-size="9" fill="#64748b">السنوات ←</text>
+  <text x="34" y="140" font-size="8" fill="#64748b" transform="rotate(-90 34 140)">القيم ←</text>
+  ${dot(46, 120, 3)}
+  <text x="170" y="212" text-anchor="middle" font-size="9" fill="#64748b">المصدر: الرسم مؤلف للتوضيح</text>
+</svg>`;
+}

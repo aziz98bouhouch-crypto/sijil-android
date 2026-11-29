@@ -18,7 +18,7 @@ import {
 } from "./guide";
 import { icon } from "./icons";
 import { visualHTML, chartThumb, type ChartThumbKind, type VisualKind } from "./visuals";
-import { mascotSVG, subjectHeroSVG, ruleIcon, balanceSVG, foldersSVG, chainSVG, essayBuildingSVG, mapSymbolsSVG, docIconStrip, chartDecisionHTML } from "./guideArt";
+import { mascotSVG, subjectHeroSVG, ruleIcon, balanceSVG, foldersSVG, chainSVG, essayBuildingSVG, mapSymbolsSVG, docIconStrip, chartDecisionHTML, annotatedChartSVG } from "./guideArt";
 import {
   CHART_DIMENSIONS,
   COLUMN_RULES,
@@ -276,7 +276,8 @@ export function guideTopicView(id: string): string {
       .join("")}</div>
   </section>
   ${visual ? `<section class="panel"><h2>${icon("chart")} صورة توضيحية</h2>${visualHTML(visual)}</section>` : ""}
-  ${isCharts ? `<section class="panel"><h2>${icon("chart")} اختر المبيان المناسب — شجرة القرار</h2>${chartDecisionHTML()}<p class="muted small">ثم راجع <a href="#/guide/geo-bar">جدول اختيار شكل الأعمدة</a>.</p></section>` : ""}
+  ${isCharts ? `<section class="panel"><h2>${icon("chart")} اختر المبيان المناسب — شجرة القرار</h2>${chartDecisionHTML()}<p class="muted small">ثم راجع <a href="#/guide/geo-bar">جدول اختيار شكل الأعمدة</a>.</p></section>
+  <section class="panel"><h2>${icon("target")} تشريح المبيان — اضغط على الأرقام</h2>${annotatedChartSVG()}<p class="hotspot-tip muted small" id="hotspotTip">اضغط على النقاط البرتقالية لقراءة وظيفة كل عنصر.</p></section>` : ""}
   ${topic.id === "hist-doc" || topic.id === "geo-doc"
     ? `<section class="panel"><h2>${icon("doc")} خريطة المهارات — وثيقة ↔ مهارة</h2>
         ${docIconStrip(["text", "table", "chart", "map", "image"])}
@@ -436,9 +437,17 @@ export function bindGuide(): void {
         const html = me.innerHTML;
         const conns = /(علاوة على ذلك|في المقابل|من ناحية أخرى|نتيجة لذلك|وبالتالي|غير أن|ومع ذلك|إضافة إلى|فضلا عن|أخيرا|أخيراً|إذن|لذلك|بالتالي|كذلك|كما|بينما|إذ|لأن|بسبب|مما|وهو ما|وهي ما)/g;
         const nums = /(\d+[٠-٩]?[\d٠-٩]*\s?(%|٪|نقطة|سنة|قرن|عقد|مليون|مليار)?)/g;
-        me.innerHTML = html
+        let body = html
           .replace(conns, '<span class="hl-link">$1</span>')
           .replace(nums, '<span class="hl-ev">$1</span>');
+        /* تلوين المفاهيم والمصطلحات المرجعية بالأزرق */
+        const terms = [...new Set(CONCEPTS.map((c) => c.term).filter((t) => t.length > 3))]
+          .sort((a, b) => b.length - a.length);
+        for (const t of terms.slice(0, 120)) {
+          const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+          body = body.replace(re, `<span class="hl-concept">${t}</span>`);
+        }
+        me.innerHTML = body;
         colored = true;
       }
       me.classList.toggle("colored");
@@ -467,6 +476,16 @@ export function bindGuide(): void {
       }),
     );
   });
+
+  /* نقاط التشريح التفاعلية */
+  const tip = document.getElementById("hotspotTip");
+  document.querySelectorAll<SVGElement>(".hotspot").forEach((h) =>
+    h.addEventListener("click", () => {
+      if (tip) tip.textContent = h.dataset.tip ?? "";
+      document.querySelectorAll(".hotspot").forEach((x) => x.classList.remove("on"));
+      h.classList.add("on");
+    }),
+  );
 
   const test = document.getElementById("test");
   if (!test) return;
