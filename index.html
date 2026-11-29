@@ -1734,7 +1734,8 @@ const DB=(()=>{
       try{
         return await new Promise((res,rej)=>{
           const t=d.transaction(s,'readwrite');
-          fn(t.objectStore(s),t);
+          /* s قد يكون قائمة مخازن (clear): لا يُمرَّر إلى objectStore */
+          fn(Array.isArray(s)?null:t.objectStore(s),t);
           t.oncomplete=()=>res(true);
           t.onerror=()=>rej(t.error||new Error('write-failed'));
           t.onabort=()=>rej(t.error||new Error('write-aborted'));
@@ -1790,23 +1791,23 @@ const DB=(()=>{
     }
     if(!useLocal){
       const ok=await write(s,st=>st.delete(id));
-      if(ok){forget(s);return}
+      if(ok){forget(s);Bus.emit(s+'.changed',null);return}
     }
-    lsRemove(s,id);forget(s);
+    lsRemove(s,id);forget(s);Bus.emit(s+'.changed',null);
   }
   async function clear(){
     if(!useLocal){
       const ok=await write(CORE.stores,(st,t)=>{CORE.stores.forEach(n=>t.objectStore(n).clear())});
-      if(ok){CORE.stores.forEach(forget);return}
+      if(ok){CORE.stores.forEach(forget);CORE.stores.forEach(n=>Bus.emit(n+'.changed',null));return}
     }
-    lsClear();CORE.stores.forEach(forget);
+    lsClear();CORE.stores.forEach(forget);CORE.stores.forEach(n=>Bus.emit(n+'.changed',null));
   }
   async function clearStore(s){
     if(!useLocal){
       const ok=await write(s,st=>st.clear());
-      if(ok){forget(s);return}
+      if(ok){forget(s);Bus.emit(s+'.changed',null);return}
     }
-    try{localStorage.removeItem(LK+s)}catch(e){}forget(s);
+    try{localStorage.removeItem(LK+s)}catch(e){}forget(s);Bus.emit(s+'.changed',null);
   }
   async function counts(){let n=0;for(const s of CORE.stores)n+=(await all(s)).length;return n}
   function mode(){return useLocal?'local':'indexeddb'}
@@ -2531,18 +2532,23 @@ async function _homeStatsCompute(){
 /* ذاكرة إحصاءات الدورات: لا يُعاد الحساب الكامل في كل عرض للصفحة.
    تُبطَل تلقائيًا عند أي تغيير في البيانات (Bus 'store.changed') أو بعد TTL. */
 const HOME_STATS_TTL=15*60*1000;
-const _homeStats={at:0,data:null,html:null,htmlAt:0,busy:null};
-function invalidateHomeStats(){_homeStats.at=0;_homeStats.data=null;_homeStats.html=null;_homeStats.htmlAt=0;}
+const _homeStats={at:0,data:null,html:null,htmlAt:0,busy:null,gen:0};
+function invalidateHomeStats(){_homeStats.gen++;_homeStats.at=0;_homeStats.data=null;_homeStats.html=null;_homeStats.htmlAt=0;}
 try{
   if(typeof Bus!=='undefined'&&Bus.on){
-    ['assessments','scores','students','classes','levels','subjects','branches','behaviorRecords','attendance','participation','notebookCare','homework','homeworkSubmissions','appMeta']
+    ['assessments','scores','students','classes','levels','subjects','branches','behaviorRecords','attendance','participation','notebookCare','homework','homeworkSubmissions','appMeta','trash']
       .forEach(s=>Bus.on(s+'.changed',invalidateHomeStats));
   }
 }catch(_){}
 async function getHomeCycleStats(){
   if(_homeStats.data&&(Date.now()-_homeStats.at)<HOME_STATS_TTL)return _homeStats.data;
   if(_homeStats.busy)return _homeStats.busy;
-  const p=_homeStatsCompute().then(d=>{_homeStats.data=d;_homeStats.at=Date.now();_homeStats.busy=null;return d;},e=>{_homeStats.busy=null;throw e;});
+  /* حرس الجيل: تغيير يقع أثناء الحساب يُبطل النتيجة بدل تخزينها كأنها حديثة */
+  const gen=_homeStats.gen;
+  const p=_homeStatsCompute().then(d=>{
+    if(gen===_homeStats.gen){_homeStats.data=d;_homeStats.at=Date.now();}
+    _homeStats.busy=null;return d;
+  },e=>{_homeStats.busy=null;throw e;});
   _homeStats.busy=p;return p;
 }
 let _homeFeedsAt=0;
