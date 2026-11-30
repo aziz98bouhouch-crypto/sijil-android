@@ -911,25 +911,30 @@ function bind(view: string, seg: string[], needsSearch: boolean) {
   if (view === "play") {
     if (!play) return;
     const st = play;
+    const answer = (k: number) => {
+      if (st.answered) return;
+      st.chosen = k;
+      st.answered = true;
+      const q = st.qs[st.i];
+      const ok = k === q.answer;
+      if (ok) st.score++;
+      else {
+        st.missed.push({
+          conceptId: q.conceptId,
+          misconceptionId: q.fixes?.[k],
+          lessonId: st.lessonId,
+          modeId: st.modeId,
+          at: new Date().toISOString(),
+        });
+      }
+      /* اهتزاز خفيف عند الإجابة — Capacitor + متصفحات الجوال */
+      try {
+        navigator.vibrate?.(ok ? 18 : [30, 40, 30]);
+      } catch { /* ignore */ }
+      render();
+    };
     document.querySelectorAll<HTMLButtonElement>("[data-opt]").forEach((b) => {
-      b.addEventListener("click", () => {
-        if (st.answered) return;
-        const k = Number(b.dataset.opt);
-        st.chosen = k;
-        st.answered = true;
-        const q = st.qs[st.i];
-        if (k === q.answer) st.score++;
-        else {
-          st.missed.push({
-            conceptId: q.conceptId,
-            misconceptionId: q.fixes?.[k],
-            lessonId: st.lessonId,
-            modeId: st.modeId,
-            at: new Date().toISOString(),
-          });
-        }
-        render();
-      });
+      b.addEventListener("click", () => answer(Number(b.dataset.opt)));
     });
     document.querySelector("[data-next]")?.addEventListener("click", () => {
       st.i++;
@@ -974,6 +979,30 @@ function bind(view: string, seg: string[], needsSearch: boolean) {
 }
 
 window.addEventListener("hashchange", render);
+
+/* اختصارات طور اللعب: 1-4 اختيار · Enter/Space/→ للانتقال — مستمع عام واحد */
+document.addEventListener("keydown", (e) => {
+  if (!play || lastView !== "play") return;
+  const st = play;
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+  if (st.answered) {
+    if (e.key === "Enter" || e.key === " " || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = document.querySelector<HTMLElement>("[data-next]");
+      next?.click();
+    }
+    return;
+  }
+  const n = Number(e.key);
+  if (n >= 1 && n <= 4) {
+    const btn = document.querySelector<HTMLButtonElement>(`[data-opt="${n - 1}"]`);
+    if (btn && !btn.disabled) {
+      e.preventDefault();
+      btn.click();
+    }
+  }
+});
 window.addEventListener("beforeunload", () => destroyTeacher());
 render();
 
