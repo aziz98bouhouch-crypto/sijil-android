@@ -17,7 +17,7 @@ const star = (cx: number, cy: number, r: number, fill: string) => {
 
 /** إطار موحّد: سماء متدرجة + وهج خلف الشعار + ظل أرضي */
 const frame = (id: string, sky: [string, string], inner: string, accent = "#ffffff") =>
-  `<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  `<svg viewBox="34 0 332 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs><linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/>
   </linearGradient></defs>
@@ -336,6 +336,93 @@ const seasia = () =>
   <path d="M0 200 Q120 190 240 200 T400 198 V240 H0 Z" fill="${INK}" opacity="0.3"/>
   ${dots(7, 73, "#d8ecc0")}`);
 
+const usa = () =>
+  frame("usa", ["#0a2a5e", "#2a6ab0"], `
+  <rect x="140" y="120" width="120" height="10" fill="${GOLD}"/>
+  <rect x="146" y="92" width="108" height="28" fill="${INK}"/>
+  ${[0,1,2,3].map(i=>`<rect x="${152+i*26}" y="${98+i*5}" width="14" height="4" fill="${CREAM}" opacity=".7"/>`).join("")}
+  <rect x="188" y="66" width="24" height="26" fill="${INK}"/>
+  <path d="M200 40 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2 Z" fill="${GOLD}"/>
+  <rect x="150" y="136" width="12" height="30" fill="${INK}"/><rect x="176" y="136" width="12" height="30" fill="${INK}"/>
+  <rect x="212" y="136" width="12" height="30" fill="${INK}"/><rect x="238" y="136" width="12" height="30" fill="${INK}"/>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".3"/>
+  ${dots(7, 79, "#bfe0ea")}`);
+
+const france = () =>
+  frame("fr", ["#1a3a7e", "#3a6ac8"], `
+  <rect x="140" y="120" width="120" height="10" fill="${GOLD}"/>
+  <rect x="146" y="92" width="108" height="28" fill="${INK}"/>
+  ${[0,1,2].map(i=>`<rect x="${152+i*34}" y="98" width="22" height="16" fill="#2a4a8a"/><rect x="${152+i*34}" y="114" width="22" height="6" fill="${CREAM}"/>`).join("")}
+  <rect x="188" y="66" width="24" height="26" fill="${INK}"/>
+  <path d="M200 34 l5 10 11 2 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -2 Z" fill="${GOLD}"/>
+  <path d="M96 170 q20 -14 40 0 q20 -14 40 0" stroke="#bfe8c8" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".3"/>
+  ${dots(7, 83, "#c9d4e8")}`);
+
+const japan = () =>
+  frame("jp", ["#a82838", "#e8a0a8"], `
+  <circle cx="200" cy="104" r="34" fill="${CREAM}"/>
+  <circle cx="200" cy="104" r="24" fill="#a82838"/>
+  <g fill="${INK}">
+    <rect x="150" y="146" width="100" height="8"/>
+    <rect x="158" y="130" width="84" height="16"/>
+    <rect x="170" y="114" width="60" height="16"/>
+    <rect x="184" y="98" width="32" height="16"/>
+  </g>
+  <path d="M96 60 q16 -10 32 0 q16 -10 32 0 M240 60 q16 -10 32 0 q16 -10 32 0" stroke="${CREAM}" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".3"/>
+  ${dots(7, 89, "#f2cfae")}`);
+
+const china = () =>
+  frame("cn", ["#8a1a24", "#d8887a"], `
+  <rect x="146" y="120" width="108" height="10" fill="${GOLD}"/>
+  <rect x="150" y="92" width="100" height="28" fill="${INK}"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="${156+i*19}" y="98" width="11" height="16" fill="${GOLD}"/>`).join("")}
+  <path d="M200 44 a22 22 0 1 0 .1 0 M200 56 a10 10 0 1 1 -.1 0" fill="${GOLD}"/>
+  <rect x="186" y="132" width="10" height="24" fill="${INK}"/><rect x="204" y="132" width="10" height="24" fill="${INK}"/>
+  <path d="M96 170 q20 -12 40 0 q20 -12 40 0" stroke="#bfe8c8" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".3"/>
+  ${dots(7, 97, "#f2cfae")}`);
+
+const brazil = () =>
+  frame("br", ["#1a6e3a", "#4aaa6a"], `
+  <circle cx="200" cy="112" r="52" fill="#f2d8a0"/>
+  <path d="M148 112 a52 52 0 0 1 104 0 Z" fill="#2a8a4a"/>
+  <path d="M152 122 Q200 142 248 122" stroke="#1a5a2a" stroke-width="5" fill="none"/>
+  <g transform="translate(316 120) rotate(-18)">
+    <rect x="0" y="-9" width="34" height="18" rx="9" fill="${GOLD}"/>
+    <path d="M34 -9 l10 -6 v18 l-10 -6 Z" fill="${INK}"/>
+  </g>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".3"/>
+  ${dots(7, 101, "#d8ecc0")}`);
+
+const korea = () =>
+  frame("kr", ["#e8f0f8", "#b8cce0"], `
+  <circle cx="182" cy="96" r="40" fill="${INK}"/>
+  <g transform="rotate(-18 182 96)">
+    ${[0,1,2].map(r=>Array.from({length:3},(_,c)=>`<rect x="${164+c*12}" y="${84+r*8}" width="10" height="6" fill="${CREAM}"/>`).join("")).join("")}
+  </g>
+  <g fill="${INK}">
+    <rect x="148" y="150" width="108" height="8"/>
+    <rect x="156" y="134" width="92" height="16"/>
+    <rect x="168" y="118" width="68" height="16"/>
+  </g>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".25"/>
+  ${dots(7, 103, "#7a9ab8")}`);
+
+const india = () =>
+  frame("in", ["#e87a3a", "#f2c98a"], `
+  <circle cx="200" cy="106" r="36" fill="none" stroke="${GOLD}" stroke-width="6"/>
+  <circle cx="200" cy="106" r="12" fill="${INK}"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>{const a=i*Math.PI/9-Math.PI/2;return `<line x1="${200+14*Math.cos(a)}" y1="${106+14*Math.sin(a)}" x2="${200+30*Math.cos(a)}" y2="${106+30*Math.sin(a)}" stroke="${INK}" stroke-width="3"/>`;}).join("")}
+  <g fill="${INK}">
+    <rect x="150" y="150" width="100" height="8"/>
+    <rect x="158" y="134" width="84" height="16"/>
+    <rect x="170" y="118" width="60" height="16"/>
+  </g>
+  <path d="M0 196 Q100 186 200 196 T400 194 V240 H0 Z" fill="${INK}" opacity=".25"/>
+  ${dots(7, 107, "#e8b88a")}`);
+
 /* ============================ الخريطة ============================ */
 
 const SCENES: Record<string, () => string> = {
@@ -361,6 +448,13 @@ const SCENES: Record<string, () => string> = {
   "geo-2bac-ad-g05": eu,
   "geo-2bac-ad-g06": namerica,
   "geo-2bac-ad-g07": seasia,
+  "geo-2bac-ad-g08": usa,
+  "geo-2bac-ad-g09": france,
+  "geo-2bac-ad-g10": japan,
+  "geo-2bac-ad-g11": china,
+  "geo-2bac-ad-g12": brazil,
+  "geo-2bac-ad-g13": korea,
+  "geo-2bac-ad-g14": india,
 };
 
 export function lessonArt(id: string): string {
