@@ -1138,6 +1138,22 @@ input[type="number"] { width: 96px; }
 .sd.down { color: #fca5a5; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
 .scol-exam { margin-top: 8px; font-size: 11.5px; color: rgba(255,217,122,0.9); background: rgba(255,217,122,0.08); border-radius: 8px; padding: 8px 10px; }
 
+/* ---------- سحب وإفلات خط الزمن ---------- */
+.sortlist { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.sortitem {
+  display: flex; align-items: center; gap: 9px; cursor: grab;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(94,234,212,0.22);
+  border-radius: 11px; padding: 10px 13px; font-size: 13px; line-height: 1.6;
+  color: #e6fbf6; user-select: none; transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+.sortitem:hover { border-color: rgba(94,234,212,0.5); background: rgba(94,234,212,0.1); }
+.sortitem.dragging { opacity: 0.45; transform: scale(0.98); }
+.sortgrip { color: rgba(160,220,210,0.6); font-size: 15px; letter-spacing: -2px; }
+.sortitem.is-right { border-color: #6ee7a0; background: rgba(110,231,160,0.14); }
+.sortitem.is-wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.sortitem.is-right::after { content: "✓"; margin-right: auto; color: #7dffce; font-weight: 800; }
+.sortitem.is-wrong::after { content: "✗"; margin-right: auto; color: #fca5a5; font-weight: 800; }
+
 /* ---------- توصيات التقرير ---------- */
 .recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 9px; margin-top: 10px; }
 .reccard {

@@ -2,10 +2,23 @@ import "./styles.css";
 import data from "./content.json";
 import type { Content, Lesson, Concept, Q } from "./types";
 import { MODES, buildMode, availableModes } from "./modes";
-import { guideIndexView, guideTopicView, guideTestView, bindGuide } from "./guideView";
-import { mapsIndexView, mapExerciseView, bindMaps } from "./mapView";
-import { teacherView, bindTeacher, destroyTeacher } from "./teacherView";
-import { gamesIndexView, gameView, bindGames } from "./gamesView";
+/* استيرادات كسولة — تقسيم الحزمة: كل شاشة ثقيلة تُحمَّل عند الطلب فقط */
+const lazy = <T>(fn: () => Promise<T>) => {
+  let p: Promise<T> | null = null;
+  return () => (p ??= fn());
+};
+const mGuide = lazy(() => import("./guideView"));
+const mMaps = lazy(() => import("./mapView"));
+const mTeacher = lazy(() => import("./teacherView"));
+const mGames = lazy(() => import("./gamesView"));
+const mTutor = lazy(() => import("./tutor"));
+const mods: {
+  guide?: typeof import("./guideView");
+  maps?: typeof import("./mapView");
+  teacher?: typeof import("./teacherView");
+  games?: typeof import("./gamesView");
+  tutor?: typeof import("./tutor");
+} = {};
 import { recordRun, markSeen, stats, resetAll, type MissRecord } from "./store";
 import {
   buildSpec,
@@ -17,7 +30,6 @@ import {
 } from "./sheets";
 import { icon } from "./icons";
 import { lessonArt } from "./lessonArt";
-import { setTutorPageContext, resetTutorSession } from "./tutor";
 import { checkForUpdate, installUpdate, type UpdateInfo } from "./updater";
 
 const content = data as unknown as Content;
@@ -732,10 +744,13 @@ function route(): { name: string; parts: string[] } {
   return { name: path, parts: [qstr ?? ""] };
 }
 
-function render() {
+let renderSeq = 0;
+async function render() {
+  const seq = ++renderSeq;
   if (lastView === "teacher") {
-    destroyTeacher();
-    resetTutorSession();
+    const [t, th] = await Promise.all([mTutor(), mTeacher()]);
+    th.destroyTeacher();
+    t.resetTutorSession();
   }
   const { name, parts } = route();
   const seg = name.split("/").filter(Boolean);
@@ -750,10 +765,13 @@ function render() {
     case "lessons":
       html = lessonsView();
       break;
-    case "lesson":
-      setTutorPageContext(seg[1] ?? null);
+    case "lesson": {
+      const t = await mTutor();
+      mods.tutor = t;
+      t.setTutorPageContext(seg[1] ?? null);
       html = lessonView(seg[1] ?? "");
       break;
+    }
     case "play": {
       const lessonId = seg[1] ?? "";
       const modeId = seg[2] ?? "diagnostic";
@@ -768,28 +786,43 @@ function render() {
       needsSearch = true;
       break;
     }
-    case "guide":
+    case "guide": {
+      const m = await mGuide();
+      mods.guide = m;
       html = screen(
         "guide",
         seg[1] === "test"
-          ? guideTestView(seg[2] ?? "history")
+          ? m.guideTestView(seg[2] ?? "history")
           : seg[1]
-            ? guideTopicView(seg[1])
-            : guideIndexView(),
+            ? m.guideTopicView(seg[1])
+            : m.guideIndexView(),
       );
       break;
-    case "maps":
-      html = screen("maps", seg[1] ? mapExerciseView(seg[1]) : mapsIndexView());
+    }
+    case "maps": {
+      const m = await mMaps();
+      mods.maps = m;
+      html = screen("maps", seg[1] ? m.mapExerciseView(seg[1]) : m.mapsIndexView());
       break;
-    case "teacher":
-      html = screen("teacher", teacherView());
+    }
+    case "teacher": {
+      const m = await mTeacher();
+      mods.teacher = m;
+      html = screen("teacher", m.teacherView());
       break;
-    case "games":
-      html = screen("games", gamesIndexView());
+    }
+    case "games": {
+      const m = await mGames();
+      mods.games = m;
+      html = screen("games", m.gamesIndexView());
       break;
-    case "game":
-      html = screen("games", gameView(seg[1] ?? ""));
+    }
+    case "game": {
+      const m = await mGames();
+      mods.games = m;
+      html = screen("games", m.gameView(seg[1] ?? ""));
       break;
+    }
     case "report":
       html = reportView();
       break;
@@ -800,6 +833,7 @@ function render() {
       html = screen("home", `<div class="note">صفحة غير موجودة. <a href="#/">الرئيسية</a></div>`);
   }
 
+  if (seq !== renderSeq) return; // تنقّل أحدث ألغى هذا العرض
   const apply = () => {
     app.innerHTML = html;
     bind(view, seg, needsSearch);
@@ -883,19 +917,20 @@ function bind(view: string, seg: string[], needsSearch: boolean) {
     }
   }
 
-  if (view === "game") bindGames(seg[1] ?? "");
+  if (view === "game") mods.games?.bindGames(seg[1] ?? "");
   if (view === "teacher") {
-    void bindTeacher();
+    const m = mods.teacher;
+    if (m) void m.bindTeacher();
     return;
   }
 
   if (view === "maps") {
-    bindMaps();
+    mods.maps?.bindMaps();
     return;
   }
 
   if (view === "guide") {
-    bindGuide();
+    mods.guide?.bindGuide();
     return;
   }
 
@@ -1003,7 +1038,9 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
-window.addEventListener("beforeunload", () => destroyTeacher());
+window.addEventListener("beforeunload", () => {
+  void mTeacher().then((m) => m.destroyTeacher());
+});
 render();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
