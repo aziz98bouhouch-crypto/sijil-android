@@ -792,18 +792,23 @@ export function askTutor(raw: string): TutorReply {
         return withCtx(encyclopediaReply(e), { kind: "chunk", chunk: enc.chunk });
       }
     }
-    if (hits.length && hits[0].score >= 1.2 && chunkScoreOk(input, hits[0].chunk)) {
-      const c = hits[0].chunk;
-      if (c.concept) return withCtx(conceptReply(c.concept), { kind: "chunk", chunk: c });
-      return withCtx(
-        {
-          text: c.text,
-          refs: [refOf(c)],
-          followups: ["أعطني مثالاً", "اختبرني في هذا المفهوم"],
-          mood: "explain" as const,
-        },
-        { kind: "chunk", chunk: c },
-      );
+    if (hits.length && hits[0].score >= 1.2) {
+      // تطابق حرفي للمصطلح يتقدم على الترتيب بالدرجة (مثل «مؤشر التنمية البشرية»).
+      const pick =
+        hits.find((h) => h.chunk.concept && norm(input).includes(norm(h.chunk.concept.term))) ?? hits[0];
+      const c = pick.chunk;
+      if (chunkScoreOk(input, c)) {
+        if (c.concept) return withCtx(conceptReply(c.concept), { kind: "chunk", chunk: c });
+        return withCtx(
+          {
+            text: c.text,
+            refs: [refOf(c)],
+            followups: ["أعطني مثالاً", "اختبرني في هذا المفهوم"],
+            mood: "explain" as const,
+          },
+          { kind: "chunk", chunk: c },
+        );
+      }
     }
   }
 
