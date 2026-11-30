@@ -5,7 +5,7 @@ import { MODES, buildMode, availableModes } from "./modes";
 import { guideIndexView, guideTopicView, guideTestView, bindGuide } from "./guideView";
 import { mapsIndexView, mapExerciseView, bindMaps } from "./mapView";
 import { teacherView, bindTeacher, destroyTeacher } from "./teacherView";
-import { gamesIndexView, gameView, bindGames, examView, bindExam } from "./gamesView";
+import { gamesIndexView, gameView, bindGames } from "./gamesView";
 import { recordRun, markSeen, stats, resetAll, type MissRecord } from "./store";
 import {
   buildSpec,
@@ -542,12 +542,20 @@ function reportView(): string {
     </div>
     ${
       top.length
-        ? `<section class="panel"><h2>${icon("spark")} أكثر المفاهيم تعثراً</h2><ul class="bullets">${top
+        ? `<section class="panel"><h2>${icon("spark")} أكثر المفاهيم تعثراً</h2>
+          <p class="muted small">اضغط على المفهوم لبدء طور مراجعة مباشر في درسه.</p>
+          <div class="recgrid">${top
             .map(([cid, n]) => {
               const c = conceptById.get(cid);
-              return `<li><b>${esc(c?.term ?? cid)}</b> — ${n} خطأ</li>`;
+              const lid = c?.lessons[0];
+              const href = lid ? `#/play/${lid}/quick` : "#/lexicon";
+              return `<a class="reccard" href="${href}">
+                <b>${esc(c?.term ?? cid)}</b>
+                <span>${n} خطأ${lid ? ` · ${esc(lessonMeta.get(lid)?.code ?? "")}` : ""}</span>
+                <em>${icon("bolt")} راجع الآن</em>
+              </a>`;
             })
-            .join("")}</ul></section>`
+            .join("")}</div></section>`
         : `<div class="note" style="margin-top:14px">${icon("spark")}<br />لم تُنجز أي طور بعد. ابدأ بدرس جاهز.</div>`
     }
     ${
@@ -780,10 +788,7 @@ function render() {
       html = screen("games", gamesIndexView());
       break;
     case "game":
-      html = screen("games", gameView(seg[1] ?? "", seg[2] ?? ""));
-      break;
-    case "exam":
-      html = screen("games", examView());
+      html = screen("games", gameView(seg[1] ?? ""));
       break;
     case "report":
       html = reportView();
@@ -795,10 +800,20 @@ function render() {
       html = screen("home", `<div class="note">صفحة غير موجودة. <a href="#/">الرئيسية</a></div>`);
   }
 
-  app.innerHTML = html;
-  bind(view, seg, needsSearch);
-  lastView = view;
-  window.scrollTo({ top: 0 });
+  const apply = () => {
+    app.innerHTML = html;
+    bind(view, seg, needsSearch);
+    lastView = view;
+    window.scrollTo({ top: 0 });
+  };
+  /* انتقال صفحات ناعم عبر View Transitions API عند توفره */
+  const vt = (document as Document & { startViewTransition?: (cb: () => void) => unknown })
+    .startViewTransition;
+  if (typeof vt === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    vt.call(document, apply);
+  } else {
+    apply();
+  }
 }
 
 function bind(view: string, seg: string[], needsSearch: boolean) {
@@ -868,8 +883,7 @@ function bind(view: string, seg: string[], needsSearch: boolean) {
     }
   }
 
-  if (view === "game") bindGames(seg[1] ?? "", seg[2] ?? "");
-  if (view === "exam") bindExam();
+  if (view === "game") bindGames(seg[1] ?? "");
   if (view === "teacher") {
     void bindTeacher();
     return;
