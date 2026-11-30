@@ -1090,36 +1090,6 @@ input[type="number"] { width: 96px; }
 .gcard-go { font-size: 12px; font-weight: 700; color: var(--brand); display: inline-flex; align-items: center; gap: 5px; }
 .gcard-best { display: inline-block; font-size: 11px; font-weight: 700; color: #ffd97a; background: rgba(255,217,122,0.12); border: 1px solid rgba(255,217,122,0.3); border-radius: 999px; padding: 2px 10px; margin-bottom: 6px; }
 .gcard-go .ico { width: 14px; height: 14px; }
-.gcard-meta { font-size: 11.5px; color: var(--muted); }
-.gcard-meta.gold { color: #b8860b; font-weight: 700; }
-.gcard-meta .bad { color: #c0392b; }
-
-/* شريط التقدم العام */
-.progress-card {
-  background: linear-gradient(160deg, #fff, #f2fbf8); border: 1px solid var(--line);
-  border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--sh-1);
-}
-.progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; }
-.progress-top span { color: var(--muted); font-size: 12px; }
-.progress-bar { height: 10px; border-radius: 999px; background: rgba(13,90,80,0.1); overflow: hidden; }
-.progress-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0e9488, #34d399); transition: width 0.6s var(--ease); }
-
-/* خريطة المستويات */
-.lvl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.lvl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.lvl {
-  display: flex; flex-direction: column; gap: 3px; text-decoration: none;
-  background: linear-gradient(160deg, #fff, #f2fbf8); border: 1px solid var(--line);
-  border-radius: 14px; padding: 12px 14px; box-shadow: var(--sh-1); transition: transform 0.15s;
-}
-.lvl:hover { transform: translateY(-2px); }
-.lvl b { font-size: 18px; color: var(--brand); }
-.lvl span { font-size: 11.5px; color: var(--muted); }
-.lvl i { font-style: normal; font-size: 11px; font-weight: 700; color: #b8860b; margin-top: 4px; }
-.lvl.done { border-color: rgba(52,211,153,0.5); background: linear-gradient(160deg, #f0fdf6, #fff); }
-.lvl.prog { border-color: rgba(14,148,136,0.35); }
-.lvl.locked { opacity: 0.55; filter: grayscale(0.4); }
-.tip-card { border-right: 4px solid #0e9488; }
 
 .game-stage {
   background: linear-gradient(160deg, #0d3a35, #0a2925); border-radius: 20px;
@@ -1136,6 +1106,35 @@ input[type="number"] { width: 96px; }
   border-radius: 12px; padding: 10px 14px; font-size: 12.5px; line-height: 1.8; color: #d8fbf4;
 }
 .gfeedback b { color: #7dffce; }
+/* ---------- صانع القرار: محاكاة استراتيجية ---------- */
+.sintro { background: rgba(20, 60, 80, 0.55); border: 1px solid rgba(94,234,212,0.25); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+.sintro b { color: #ffd97a; font-size: 14px; }
+.sintro p { font-size: 13px; line-height: 1.8; color: rgba(230,250,245,0.9); margin: 8px 0; }
+.sintro small { color: rgba(210,245,238,0.7); font-size: 11.5px; }
+.smeter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+.sind { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; }
+.sind-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; margin-bottom: 5px; color: rgba(230,250,245,0.9); }
+.sind-head b { color: #ffd97a; font-size: 12px; }
+.sind-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.sind-bar i { display: block; height: 100%; border-radius: 99px; transition: width 0.4s; }
+.sind-bar i.hi { background: linear-gradient(90deg, #6ee7a0, #5eead4); }
+.sind-bar i.mid { background: linear-gradient(90deg, #ffd97a, #fbbf24); }
+.sind-bar i.low { background: linear-gradient(90deg, #fb923c, #f87171); }
+.sind-bar i.dead { background: #ef4444; }
+.schoices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sch { display: flex; align-items: center; gap: 10px; text-align: right; background: rgba(255,255,255,0.07); border: 1px solid rgba(94,234,212,0.2); border-radius: 12px; padding: 11px 13px; color: inherit; font: inherit; cursor: pointer; transition: all 0.15s; }
+.sch:hover:not(:disabled) { background: rgba(94,234,212,0.12); border-color: rgba(94,234,212,0.45); transform: translateX(-2px); }
+.sch:disabled { opacity: 0.55; cursor: default; }
+.sch-n { flex: 0 0 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #5eead4, #0891b2); color: #06222b; font-weight: 800; font-size: 13px; }
+.sch span { font-size: 12.5px; line-height: 1.7; color: rgba(230,250,245,0.92); }
+.sch.is-right { border-color: #6ee7a0; background: rgba(110,231,160,0.12); }
+.sch.is-part { border-color: #fbbf24; background: rgba(251,191,36,0.1); }
+.sch.is-wrong { border-color: #f87171; background: rgba(248,113,113,0.12); }
+.sdelta { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.sd { font-size: 11px; padding: 3px 9px; border-radius: 99px; border: 1px solid; }
+.sd.up { color: #7dffce; border-color: rgba(110,231,160,0.4); background: rgba(110,231,160,0.1); }
+.sd.down { color: #fca5a5; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
+.scol-exam { margin-top: 8px; font-size: 11.5px; color: rgba(255,217,122,0.9); background: rgba(255,217,122,0.08); border-radius: 8px; padding: 8px 10px; }
 .gfeedback small { color: rgba(210,245,238,0.55); }
 .gq { font-weight: 700; font-size: 14.5px; color: #ffd97a; }
 .gbody p { margin: 0; font-size: 13.5px; line-height: 1.9; color: #e6fbf6; white-space: pre-line; }
@@ -1194,50 +1193,6 @@ input[type="number"] { width: 96px; }
 .chart-opt:hover { background: rgba(94,234,212,0.15); border-color: #5eead4; }
 .chart-opt.is-right { background: rgba(45,212,125,0.25); border-color: #6ee7a0; color: #d1ffe0; }
 .chart-opt.is-wrong { background: rgba(220,60,50,0.3); border-color: #f0655a; color: #ffd9d5; }
-
-/* هندسة المقال — ميكانيكيات المستويات */
-.essay-topic {
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(94,234,212,0.2);
-  border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.8;
-  max-height: 180px; overflow-y: auto;
-}
-.essay-topic p { margin: 0 0 6px; }
-.essay-topic p:last-child { margin-bottom: 0; }
-.slot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.slot {
-  font: inherit; text-align: start; cursor: pointer; padding: 10px 12px;
-  border-radius: 12px; border: 2px dashed rgba(94,234,212,0.4);
-  background: rgba(255,255,255,0.04); color: #eafffa; min-height: 64px;
-  display: flex; flex-direction: column; gap: 4px; transition: all 0.15s;
-}
-.slot small { color: #5eead4; font-weight: 800; }
-.slot-txt { font-size: 12.5px; color: rgba(210,245,238,0.85); }
-.slot.slot-bad { border-color: #f0655a; background: rgba(220,60,50,0.15); }
-.essay-cards { display: grid; gap: 8px; }
-.essay-card {
-  font: inherit; font-size: 13px; text-align: start; cursor: pointer;
-  padding: 11px 13px; border-radius: 12px;
-  border: 2px solid rgba(94,234,212,0.3); color: #eafffa;
-  background: rgba(255,255,255,0.06); transition: all 0.15s; line-height: 1.7;
-}
-.essay-card:hover { background: rgba(94,234,212,0.14); border-color: #5eead4; }
-.essay-card.sel { border-color: #ffd166; background: rgba(255,209,102,0.15); }
-.essay-card.used { opacity: 0.35; cursor: default; }
-.essay-card.static { cursor: default; }
-.essay-card.static:hover { background: rgba(255,255,255,0.06); border-color: rgba(94,234,212,0.3); }
-.essay-seq-line { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
-.seq-chip {
-  font-size: 11.5px; background: rgba(45,212,125,0.15); border: 1px solid rgba(45,212,125,0.4);
-  color: #d1ffe0; border-radius: 999px; padding: 4px 10px;
-}
-.cloze-sent {
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(94,234,212,0.2);
-  border-radius: 14px; padding: 14px; font-size: 15px; line-height: 2;
-}
-.cloze-blank {
-  display: inline-block; min-width: 70px; text-align: center; color: #ffd166;
-  border-bottom: 3px solid #ffd166; padding: 0 8px;
-}
 
 /* صانع القرار */
 .gmeters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1343,117 +1298,3 @@ input[type="number"] { width: 96px; }
 .page-head:has(.game-art) { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 @media (max-width: 560px) { .game-art { width: 130px; height: 92px; } }
 img.game-art { object-fit: cover; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
-
-/* محاكاة الامتحان */
-.exam-banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-  background: linear-gradient(135deg, #0e3a5c, #0e9488); color: #fff;
-  border-radius: 18px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--sh-2);
-}
-.exam-banner b { font-size: 16px; }
-.exam-banner p { margin: 4px 0 0; font-size: 12.5px; opacity: 0.85; }
-.exam-banner .btn { background: #fff; color: #0b3d3a; flex-shrink: 0; }
-
-/* وسم نوع المحور + شريط الأخطاء */
-.axis-tag { display: inline-block; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-inline-end: 6px; vertical-align: middle; }
-.axis-tag.hist { background: rgba(255,217,122,0.25); color: #ffd97a; border: 1px solid rgba(255,217,122,0.5); }
-.axis-tag.geo { background: rgba(94,234,212,0.2); color: #5eead4; border: 1px solid rgba(94,234,212,0.5); }
-.mistakes-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; font-size: 13px; }
-.bad-chip { background: rgba(220,60,50,0.12); border: 1px solid rgba(220,60,50,0.4); color: #c0392b; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; text-decoration: none; }
-.bad-chip:hover { background: rgba(220,60,50,0.2); }
-
-/* خرائط مرجعية + معاينة المبيان + سحب وإفلات */
-.map-ref { width: 100%; max-height: 190px; object-fit: contain; border-radius: 12px; border: 1px solid rgba(94,234,212,0.25); background: #f4f9f7; margin-bottom: 4px; }
-.chart-prev { width: 100%; max-width: 240px; margin: 8px auto 0; display: block; }
-.slot.drop-hint { border-color: #ffd166; background: rgba(255,209,102,0.18); }
-.essay-card[draggable="true"] { cursor: grab; }
-.essay-card[draggable="true"]:active { cursor: grabbing; }
-
-/* ---------- الدليل: واجهة مرئية ---------- */
-.guide-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#065f46,#0e9488);border-radius:18px;padding:18px;color:#fff;margin-bottom:16px}
-.guide-hero .mascot{width:96px;height:auto;flex:none}
-.guide-hero-txt{flex:1;min-width:0}
-.guide-hero-txt h1{color:#fff;margin:0 0 4px;font-size:1.5rem}
-.guide-hero-txt .lead{opacity:.92;font-size:.9rem;margin:0 0 10px}
-.guide-search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 12px}
-.guide-search input{border:none;outline:none;flex:1;font:inherit;font-size:.95rem}
-.gsearch-ic{color:#0e9488;display:flex}
-.guide-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.gchip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:4px 12px;font-size:.8rem;cursor:pointer}
-.gchip:hover{background:rgba(255,255,255,.3)}
-.goldpanel{padding-top:14px}
-.goldscroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
-.goldcard{flex:0 0 240px;scroll-snap-align:start;background:linear-gradient(160deg,#fef9ec,#fff);border:1px solid #f0d9a8;border-radius:14px;padding:14px}
-.goldic{display:block;width:52px;height:52px;margin-bottom:8px}
-.goldic svg{width:100%;height:100%}
-.goldcard b{display:block;margin-bottom:4px;color:#92400e}
-.goldcard p{margin:0;font-size:.82rem;color:#57534e}
-.subj-band{position:relative;border-radius:14px;overflow:hidden;margin:18px 0 10px}
-.subj-band .subhero{position:absolute;inset:0;width:100%;height:100%}
-.subj-band .sec{position:relative;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35);padding:16px;margin:0;font-size:1.3rem}
-.subj-band.history .subhero{filter:saturate(.9)}
-.subj-band.geography .subhero{filter:saturate(.9)}
-.mascot.mini{width:56px;display:inline-block;vertical-align:middle}
-.infographic{width:100%;height:auto;display:block}
-.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
-.info-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center}
-.info-item b{display:block;font-size:.9rem;margin:6px 0 2px}
-.info-item small{color:#64748b;font-size:.75rem}
-.docstrip{display:flex;gap:10px;justify-content:center;margin:10px 0}
-.docic{display:flex;flex-direction:column;align-items:center;gap:3px;color:#94a3b8;transition:.2s}
-.docic.on{color:#0e9488}
-.docic small{font-size:.7rem}
-.docic svg{filter:grayscale(1);opacity:.5}
-.docic.on svg{filter:none;opacity:1}
-.chartlab{background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:14px}
-.clab-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-.clab-q b{display:block;margin-bottom:6px;font-size:.85rem;color:#115e59}
-.clab-opts{display:flex;flex-direction:column;gap:5px}
-.clab-opt{background:#fff;border:1.5px solid #99f6e4;border-radius:9px;padding:7px 10px;font-size:.82rem;cursor:pointer;text-align:right}
-.clab-opt.on{background:#0e9488;color:#fff;border-color:#0e9488}
-.clab-result{display:flex;gap:12px;align-items:center;margin-top:12px;background:#fff;border-radius:12px;padding:10px}
-.clab-result .cthumb{width:110px;flex:none}
-.modelessay.colored .hl-link{background:#dcfce7;color:#166534;border-radius:4px;padding:0 3px}
-.modelessay.colored .hl-ev{background:#fef9c3;color:#854d0e;border-radius:4px;padding:0 3px}
-@media(max-width:640px){.guide-hero{flex-direction:column;text-align:center}.goldcard{flex-basis:200px}}
-
-/* ---------- دليل: أنيميشن ونقاط تشريح ---------- */
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.guide-hero,.goldcard,.subj-band,.labpanel,.info-item{animation:fadeUp .5s ease both}
-.goldcard:nth-child(2){animation-delay:.06s}.goldcard:nth-child(3){animation-delay:.12s}
-.goldcard:nth-child(4){animation-delay:.18s}.goldcard:nth-child(5){animation-delay:.24s}
-@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.essay-bld rect{transform-box:fill-box;transform-origin:bottom;animation:barGrow .7s ease both}
-.essay-bld rect:nth-of-type(2){animation-delay:.15s}.essay-bld rect:nth-of-type(3){animation-delay:.3s}.essay-bld rect:nth-of-type(4){animation-delay:.45s}
-@keyframes dashFlow{to{stroke-dashoffset:-20}}
-.chain path,.chainSVG path{animation:dashFlow 1.2s linear infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.mascot{animation:pulse 3s ease-in-out infinite}
-@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px rgba(217,119,6,.4))}50%{filter:drop-shadow(0 0 8px rgba(217,119,6,.8))}}
-.goldic svg{animation:glow 2.4s ease-in-out infinite}
-.clab-opt{transition:transform .15s}
-.clab-opt:active{transform:scale(.96)}
-.clab-result{animation:fadeUp .3s ease both}
-.gcard{transition:transform .2s,box-shadow .2s}
-.gcard:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
-.hotspot{cursor:pointer;transition:.2s}
-.hotspot:hover circle{fill:#b45309}
-.hotspot.on circle{fill:#065f46}
-.hotspot-tip{min-height:1.4em;margin-top:8px;color:#115e59}
-.annotated .hotspot circle{pointer-events:all}
-.modelessay.colored .hl-concept{background:#dbeafe;color:#1e40af;border-radius:4px;padding:0 3px;font-weight:600}
-
-/* ---------- دليل: تنقّل لاصق + مكتبة أدوات ---------- */
-.guidenav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--bg,#f8fafc);scrollbar-width:none}
-.guidenav::-webkit-scrollbar{display:none}
-.gnav-link{flex:none;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:700;color:#0e9488;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.05);font-family:inherit}
-.gnav-link:hover{background:#0e9488;color:#fff;border-color:#0e9488}
-.toolslib .toolitem{border:1px solid #e2e8f0;border-radius:12px;margin-top:10px;background:#fff;overflow:hidden}
-.toolitem summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;font-size:.95rem;list-style:none}
-.toolitem summary::-webkit-details-marker{display:none}
-.toolitem summary::after{content:"▾";color:#94a3b8;font-size:.8rem;transition:transform .2s;flex:none}
-.toolitem[open] summary::after{transform:rotate(180deg)}
-.toolitem summary .toolhint{font-size:.72rem;color:#94a3b8;font-weight:400}
-.toolitem> :not(summary){padding:0 14px 14px}
-.toolitem.bad summary{color:#b91c1c}
-.toolitem .mascot.mini{width:48px;margin:4px 0}
