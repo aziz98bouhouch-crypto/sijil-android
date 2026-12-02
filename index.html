@@ -2367,32 +2367,36 @@ function homeDonut(p,label){
   }
   return s+'</svg>';
 }
-function homeCardsHtml(D,S){
+function homeCardsPatch(D,S,failed){
+  const wrap=document.getElementById('homeCardsWrap');if(!wrap)return;
+  const html=homeCardsHtml(D,S,failed);if(wrap._hc===html)return;
+  wrap._hc=html;wrap.innerHTML=html;
+}
+function homeCardsHtml(D,S,failed){
   const cyc=D.cycles||{},c1=cyc[1]||{},c2=cyc[2]||{};
   const rate=o=>(o&&o.tot)?o.ok/o.tot*100:null;
   const G=(S&&S[1]&&S[1].overall&&S[2]&&S[2].overall)?S:null;
+  const st=G?'ok':(failed?'fail':'wait');
   const num=v=>(v==null||isNaN(v))?'—':Math.round(v)+'%';
+  const cnt=n=>st==='wait'?'…':st==='fail'?'—':(G[n].overall.tot?((G[n].overall.ok||0)+' من '+G[n].overall.tot+' متعلمًا'):'لا متعلمين مُقيَّمين');
+  const lvEmpty=st==='ok'?'لا معدلات عامة بعد':st==='fail'?'تعذّر حساب المعدلات':'جارٍ حساب المعدلات…';
   const bigPct=v=>(v==null||isNaN(v))?'—':Math.round(v)+'<span class="u">%</span>';
   const bar=p=>{const w=(p==null||isNaN(p))?0:Math.max(0,Math.min(100,p));return '<span class="hc-bar"><i class="ok" style="width:'+w.toFixed(1)+'%"><\/i><i class="no" style="width:'+(100-w).toFixed(1)+'%"><\/i><\/span>';};
   const row=(nm,val,extra,p)=>'<div class="hc-row"><span class="nm">'+nm+'</span><b>'+val+'</b>'+(extra?'<span class="u2">'+extra+'</span>':'')+(p==null?'':bar(p))+'</div>';
   const card=(title,cap,main,side,wide)=>'<div class="card hc"><div class="hc-h"><b>'+title+'</b><span>'+cap+'</span></div><div class="hc-b'+(wide?' wide':'')+'"><div class="hc-main">'+main+'</div><div class="hc-side">'+side+'</div></div></div>';
-  const p1=G?(G[1].overall.passPct==null?null:G[1].overall.passPct):c1.passPct;
-  const p2=G?(G[2].overall.passPct==null?null:G[2].overall.passPct):c2.passPct;
+  const p1=G?G[1].overall.passPct:null;
+  const p2=G?G[2].overall.passPct:null;
   const lvOf={};D.rows.forEach(r=>{lvOf[String(r.id)]=r.level||'بدون مستوى';});
   const lagg={};
   const bump=(k,n,ok,tot)=>{const o=lagg[k]||(lagg[k]={d1:{ok:0,tot:0},d2:{ok:0,tot:0}});o['d'+n].ok+=ok||0;o['d'+n].tot+=tot||0;};
-  if(G){
-    [1,2].forEach(n=>{((G[n].overall&&G[n].overall.items)||[]).forEach(x=>{bump(lvOf[String(x.classId)]||'بدون مستوى',n,x.ok,x.tot);});});
-  }else{
-    D.rows.forEach(r=>{const cc=r.cyc||{};[1,2].forEach(n=>{const s=cc[n]||{};bump(r.level||'بدون مستوى',n,s.ok,s.tot);});});
-  }
+  [1,2].forEach(n=>{((G&&G[n].overall&&G[n].overall.items)||[]).forEach(x=>{bump(lvOf[String(x.classId)]||'بدون مستوى',n,x.ok,x.tot);});});
   const lvKeys=Object.keys(lagg).filter(k=>lagg[k].d1.tot+lagg[k].d2.tot>0);
   const lvRows=lvKeys.length?'<table class="hc-t"><thead><tr><th>المستوى</th><th>د1</th><th>د2</th></tr></thead><tbody>'
     +lvKeys.map(k=>'<tr><td>'+esc(k)+'</td><td>'+num(rate(lagg[k].d1))+'</td><td>'+num(rate(lagg[k].d2))+'</td></tr>').join('')
-    +'</tbody></table>':'<div class="hc-empty">لا معدلات عامة بعد</div>';
+    +'</tbody></table>':'<div class="hc-empty">'+lvEmpty+'</div>';
   const donuts='<div class="hc-donuts">'
-    +'<div class="hc-donut">'+homeDonut(p1,'الدورة 1')+'<span>الدورة 1</span></div>'
-    +'<div class="hc-donut">'+homeDonut(p2,'الدورة 2')+'<span>الدورة 2</span></div>'
+    +'<div class="hc-donut">'+homeDonut(p1,'الدورة 1')+'<span>الدورة 1</span><small class="hc-dn-c">'+cnt(1)+'</small></div>'
+    +'<div class="hc-donut">'+homeDonut(p2,'الدورة 2')+'<span>الدورة 2</span><small class="hc-dn-c">'+cnt(2)+'</small></div>'
     +'</div><div class="hc-legend"><span><i class="b"><\/i>نجاح</span><span><i class="r"><\/i>رسوب</span></div>';
   const k1=card('نسبة النجاح','مبيان لكل دورة · المعدل العام (فروض + أنشطة) · العتبة '+PASS+'/20',donuts,lvRows,true);
   const tot=D.total||0;
@@ -2434,7 +2438,7 @@ function anDashHtml(D,opt){
   const rowsHtml=D.rows.map(r=>'<tr><td><b>'+esc(r.name)+'</b>'+(r.level?' <span class="muted" style="font-size:11.5px">· '+esc(r.level)+'</span>':'')+'</td><td>'+r.students+'</td><td><b>'+(r.passPct==null?'—':Math.round(r.passPct)+'%')+'</b></td><td>'+(r.failPct==null?'—':Math.round(r.failPct)+'%')+'</td><td>'+(r.partPct==null?'—':Math.round(r.partPct)+'%')+'</td><td>'+mini(r)+'</td><td style="white-space:nowrap"><button class="btn" data-dashcls="'+r.id+'">تفاصيل القسم</button> <button class="btn" data-dashsup="'+r.id+'">خطة دعم</button></td></tr>').join('');
   const table='<div class="card tablewrap"><div class="actions" style="margin:0;padding:0 0 6px;align-items:center"><b>الأقسام — نظرة مقارنة</b><span style="flex:1"></span><span class="muted" style="font-size:11.5px">التوزيع: ممتاز / متوسط / ضعيف</span></div><table class="table"><thead><tr><th>القسم</th><th>المتعلمون</th><th>نسبة النجاح</th><th>نسبة الرسوب</th><th>المشاركة</th><th>التوزيع</th><th>إجراءات</th></tr></thead><tbody>'+(rowsHtml||'<tr><td colspan="7" class="muted">لا توجد أقسام بها متعلمون</td></tr>')+'</tbody></table></div>';
   const kpisRow='<div class="dash-kpis">'+kActive+kMean+kPass+kPart+'</div>';
-  if(opt&&opt.home)return head+homeCardsHtml(D,(opt&&opt.gen)||null)+'<div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
+  if(opt&&opt.home)return head+'<div id="homeCardsWrap">'+homeCardsHtml(D,(opt&&opt.gen)||null)+'</div><div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
   return head+kpisRow+'<div class="dash-grid2"><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>النجاح والرسوب لكل قسم</b><span style="flex:1"></span><small class="muted">% من نقط الفروض</small></div>'+bars+'</div><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>المشاركة في الأنشطة المندمجة</b><span style="flex:1"></span><small class="muted">% من متعلمي القسم</small></div>'+trend+'</div></div>'+table;
 }
 /* =====================================================================
@@ -2512,7 +2516,7 @@ function behMatrixHtml(types,classesArr){
   }).join('');
   return '<div class="tablewrap"><table class="table bht"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
-function _emptyCycleStats(c){return {cycle:c,exams:[],overall:{items:[],passPct:null,mean:null,count:0},part:{items:[],avg:null,count:0},beh:{items:[],types:[],classes:[],pos:0,neg:0}};}
+function _emptyCycleStats(c){return {cycle:c,exams:[],overall:{items:[],passPct:null,mean:null,count:0,ok:0,tot:0},part:{items:[],avg:null,count:0},beh:{items:[],types:[],classes:[],pos:0,neg:0}};}
 async function _homeStatsCompute(){
   const [students,classes,levels,subjects,assessments,scores,attendance,behavior]=await Promise.all([
     DB.all('students'),DB.all('classes'),DB.all('levels'),DB.all('subjects'),
@@ -2597,7 +2601,7 @@ async function _homeStatsCompute(){
       pItems.push({label:cl.name,value:pN?Math.round(pTot/pN*100)/100:null});
       if(pN){pSum+=pTot/pN;pCnt+=pN;}
     }
-    S.overall.items=oItems;S.overall.passPct=oN?oPass/oN*100:null;S.overall.mean=oN?oSum/oN:null;S.overall.count=oN;
+    S.overall.items=oItems;S.overall.passPct=oN?oPass/oN*100:null;S.overall.mean=oN?oSum/oN:null;S.overall.count=oN;S.overall.ok=oPass;S.overall.tot=oN;
     S.part.items=pItems;S.part.avg=pCnt?pSum/pCnt:null;S.part.count=pCnt;
     /* 3) تنامي السلوكيات الإيجابية والسلبية لكل قسم + تصنيف حسب النوع */
     const beh=(behavior||[]).filter(b=>b&&Number(b.cycle)===c);
@@ -3378,7 +3382,8 @@ function refreshOpenReports(){try{clearTimeout(__rptRefreshT);}catch(e){} __rptR
 
 // Home
 async function renderHome(force){
-  try{const _D=await anDashData(0,'');let _GS=null;try{_GS=await getHomeCycleStats();}catch(_){_GS=null;}if($('homeDash')){$('homeDash').innerHTML=anDashHtml(_D,{home:true,gen:_GS});anDashWire($('homeDash'),()=>renderHome(true));renderHomeCycleSections(force===true);}}catch(_e){console.error(_e);}
+  const _tok=renderHome._tok=(renderHome._tok||0)+1;
+  try{const _D=await anDashData(0,'');if(_tok===renderHome._tok){if($('homeDash')){$('homeDash').innerHTML=anDashHtml(_D,{home:true,gen:_homeStats.data||null});anDashWire($('homeDash'),()=>renderHome(true));renderHomeCycleSections(force===true);}const _paint=(S,failed)=>{if(_tok===renderHome._tok)homeCardsPatch(_D,S,failed);};getHomeCycleStats().then(_GS=>_paint(_GS,false),_e=>{console.error(_e);_paint(null,true);});}}catch(_e){console.error(_e);}
   let supportPlans=[],classes=[],students=[];
   try{
     const r=await Promise.all([DB.all('supportPlans'),DB.all('classes'),DB.all('students')]);
@@ -12238,14 +12243,16 @@ html[data-layout="smart"] .page.active>.sec-group,html[data-layout="smart"] .pag
 .hc-donuts{display:flex;gap:7px;align-items:flex-end}
 .hc-donut{display:flex;flex-direction:column;align-items:center;gap:2px}
 .hc-donut>span{font-size:10px;font-weight:600;color:var(--m)}
+.hc-dn-c{display:block;font-size:9px;font-weight:600;color:var(--m);line-height:1.25;text-align:center;max-width:78px}
 .hc-legend{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;font-size:10px;color:var(--m)}
 .hc-legend i{display:inline-block;width:7px;height:7px;border-radius:99px;margin-inline-end:3px}
 .hc-legend i.b{background:var(--a)}
 .hc-legend i.r{background:var(--d)}
 .hc-t{width:100%;margin:0;border-collapse:collapse;font-size:10px}
-.hc-t th{font-size:9.5px;font-weight:600;color:var(--m);text-align:center;padding:0 0 3px}
-.hc-t th:first-child,.hc-t td:first-child{text-align:start}
-.hc-t td{padding:2px 0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--t)}
+.hc-t th{font-size:9.5px;font-weight:600;color:var(--m);text-align:center;padding:0 2px 3px}
+.hc-t th:first-child,.hc-t td:first-child{text-align:start;padding-inline:0}
+.hc-t th:last-child,.hc-t td:last-child{padding-inline-end:0}
+.hc-t td{padding:2px 2px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--t)}
 .hc-t td:first-child{font-weight:600;color:var(--m)}
 .hc-t tr+tr td{border-top:1px solid var(--l)}
 .hc-up{color:var(--s)}
