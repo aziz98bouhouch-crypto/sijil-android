@@ -2320,26 +2320,92 @@ async function anDashData(cycle,classId){
   const cyc=a=>!cycle||Number(a.cycle)===Number(cycle);
   const exams=assessments.filter(a=>a&&a.type==='exam'&&cyc(a));
   const acts=assessments.filter(a=>a&&a.type==='activity'&&cyc(a));
-  const partHit={};(participation||[]).forEach(p=>{if(!p||p.studentId==null||p.marked===false)return;if(cycle&&p.cycle&&Number(p.cycle)!==Number(cycle))return;partHit[p.studentId]=1;});
+  const partHit={},partCyc={};(participation||[]).forEach(p=>{if(!p||p.studentId==null||p.marked===false)return;if(cycle&&p.cycle&&Number(p.cycle)!==Number(cycle))return;partHit[p.studentId]=1;const _pk=Number(p.cycle)||0;if(_pk)(partCyc[p.studentId]||(partCyc[p.studentId]={}))[_pk]=1;});
   const byClass={};for(const st of active){(byClass[st.classId]||(byClass[st.classId]=[])).push(st);}
-  const rows=[];let gOk=0,gTot=0,gSum=0,gCnt=0,partTot=0,partOk=0;
+  const rows=[];let gOk=0,gTot=0,gSum=0,gCnt=0,partTot=0,partOk=0,gActOk=0,gActTot=0,gActSum=0,gActN=0;
+  const gCyc={1:{ok:0,tot:0,actOk:0,actTot:0,active:0},2:{ok:0,tot:0,actOk:0,actTot:0,active:0}};
   for(const cl of classes){
     if(classId&&String(cl.id)!==String(classId))continue;
     const cs=byClass[cl.id]||[];if(!cs.length)continue;
     const myEx=exams.filter(a=>a.classId===cl.id);
+    const myAct=acts.filter(a=>a.classId===cl.id);
     let ok=0,tot=0,sum=0,cnt=0,hit=0;const shares={hi:0,mid:0,low:0};
+    const cEx={},cActOk={},cActTot={},cLive={};
     for(const st of cs){
       let ss=0,sc=0;
-      for(const a of myEx){const raw=scoreMap[st.id+'_'+a.id];if(raw==null)continue;const v=Number(raw);if(!isFinite(v))continue;const mx=Number(a.maxScore)||20;const v20=Math.max(0,Math.min(20,v/mx*20));tot++;sum+=v20;cnt++;if(v20>=PASS)ok++;ss+=v20;sc++;}
+      const live={};
+      for(const a of myEx){const raw=scoreMap[st.id+'_'+a.id];if(raw==null)continue;const v=Number(raw);if(!isFinite(v))continue;const mx=Number(a.maxScore)||20;const v20=Math.max(0,Math.min(20,v/mx*20));tot++;sum+=v20;cnt++;if(v20>=PASS)ok++;ss+=v20;sc++;const k=Number(a.cycle)||0;if(k){live[k]=1;const e=cEx[k]||(cEx[k]={ok:0,tot:0});e.tot++;if(v20>=PASS)e.ok++;}}
       if(sc){const av=ss/sc;if(av>=15)shares.hi++;else if(av>=PASS)shares.mid++;else shares.low++;}
+      let aS=0,aT=0;const aSum={},aN={};
+      for(const a of myAct){const raw=scoreMap[st.id+'_'+a.id];if(raw==null)continue;const v=Number(raw);if(!isFinite(v))continue;const mx=Number(a.maxScore)||20;const v20=Math.max(0,Math.min(20,v/mx*20));aS+=v20;aT++;gActSum+=v20;gActN++;const k=Number(a.cycle)||0;aSum[k]=(aSum[k]||0)+v20;aN[k]=(aN[k]||0)+1;if(k)live[k]=1;}
+      if(aT){gActTot++;if(aS/aT>=PASS)gActOk++;}
+      for(const k in aN){if(k==='0')continue;cActTot[k]=(cActTot[k]||0)+1;if(aSum[k]/aN[k]>=PASS)cActOk[k]=(cActOk[k]||0)+1;}
+      const pc=partCyc[st.id];if(pc)for(const k in pc)live[k]=1;
+      for(const k in live)cLive[k]=(cLive[k]||0)+1;
       if(partHit[st.id]||acts.some(a=>a.classId===cl.id&&scoreMap[st.id+'_'+a.id]!=null))hit++;
     }
     gOk+=ok;gTot+=tot;gSum+=sum;gCnt+=cnt;partTot+=cs.length;partOk+=hit;
+    for(const k of [1,2]){const e=cEx[k];if(e){gCyc[k].ok+=e.ok;gCyc[k].tot+=e.tot;}gCyc[k].actOk+=(cActOk[k]||0);gCyc[k].actTot+=(cActTot[k]||0);gCyc[k].active+=(cLive[k]||0);}
     const passPct=tot?ok/tot*100:null;
-    rows.push({id:cl.id,name:cl.name||'قسم',level:(cl.levelId&&lvName[cl.levelId])||'',students:cs.length,ok:ok,tot:tot,passPct:passPct,failPct:passPct==null?null:100-passPct,partPct:cs.length?hit/cs.length*100:null,avg:cnt?sum/cnt:null,shares:shares});
+    rows.push({id:cl.id,name:cl.name||'قسم',level:(cl.levelId&&lvName[cl.levelId])||'',students:cs.length,ok:ok,tot:tot,passPct:passPct,failPct:passPct==null?null:100-passPct,partPct:cs.length?hit/cs.length*100:null,avg:cnt?sum/cnt:null,shares:shares,cyc:{1:{ok:(cEx[1]||{}).ok||0,tot:(cEx[1]||{}).tot||0},2:{ok:(cEx[2]||{}).ok||0,tot:(cEx[2]||{}).tot||0}}});
   }
   rows.sort((a,b)=>String(a.level).localeCompare(String(b.level),'ar')||String(a.name).localeCompare(String(b.name),'ar'));
-  return {cycle:Number(cycle)||0,classId:classId||'',active:active.length,total:students.length,classesCount:rows.length,mean:gCnt?gSum/gCnt:null,passPct:gTot?gOk/gTot*100:null,ok:gOk,tot:gTot,partPct:partTot?partOk/partTot*100:null,partOk:partOk,partTot:partTot,rows:rows};
+  return {cycle:Number(cycle)||0,classId:classId||'',active:active.length,total:students.length,classesCount:rows.length,mean:gCnt?gSum/gCnt:null,passPct:gTot?gOk/gTot*100:null,ok:gOk,tot:gTot,partPct:partTot?partOk/partTot*100:null,partOk:partOk,partTot:partTot,actsN:acts.length,actOk:gActOk,actTot:gActTot,actMean:gActN?gActSum/gActN:null,actPct:gActTot?gActOk/gActTot*100:null,cycles:{1:{ok:gCyc[1].ok,tot:gCyc[1].tot,passPct:gCyc[1].tot?gCyc[1].ok/gCyc[1].tot*100:null,actOk:gCyc[1].actOk,actTot:gCyc[1].actTot,actPct:gCyc[1].actTot?gCyc[1].actOk/gCyc[1].actTot*100:null,active:gCyc[1].active},2:{ok:gCyc[2].ok,tot:gCyc[2].tot,passPct:gCyc[2].tot?gCyc[2].ok/gCyc[2].tot*100:null,actOk:gCyc[2].actOk,actTot:gCyc[2].actTot,actPct:gCyc[2].actTot?gCyc[2].actOk/gCyc[2].actTot*100:null,active:gCyc[2].active}},rows:rows};
+}
+function homeDonut(p,label){
+  const size=64,ctr=size/2,r=25,c=2*Math.PI*r;
+  const v=(p==null||isNaN(p))?null:Math.max(0,Math.min(100,p));
+  let s='<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" role="img" aria-label="'+(label?esc(label):'نسبة')+'">';
+  s+='<circle cx="'+ctr+'" cy="'+ctr+'" r="'+r+'" fill="none" stroke="var(--l)" stroke-width="9"/>';
+  if(v==null){
+    s+='<text x="'+ctr+'" y="'+(ctr+1)+'" text-anchor="middle" dominant-baseline="middle" style="fill:var(--m)" font-size="14" font-weight="700">—</text>';
+  }else{
+    const blue=c*v/100;
+    s+='<circle cx="'+ctr+'" cy="'+ctr+'" r="'+r+'" fill="none" stroke="var(--d)" stroke-width="9"/>';
+    if(blue>0.01)s+='<circle cx="'+ctr+'" cy="'+ctr+'" r="'+r+'" fill="none" stroke="var(--a)" stroke-width="9" stroke-dasharray="'+blue.toFixed(2)+' '+(c-blue).toFixed(2)+'" transform="rotate(-90 '+ctr+' '+ctr+')"/>';
+    s+='<text x="'+ctr+'" y="'+(ctr+1)+'" text-anchor="middle" dominant-baseline="middle" style="fill:var(--t)" font-size="14" font-weight="700">'+Math.round(v)+'%</text>';
+  }
+  return s+'</svg>';
+}
+function homeCardsHtml(D){
+  const cyc=D.cycles||{},c1=cyc[1]||{},c2=cyc[2]||{};
+  const num=v=>(v==null||isNaN(v))?'—':Math.round(v)+'%';
+  const bigPct=v=>(v==null||isNaN(v))?'—':Math.round(v)+'<span class="u">%</span>';
+  const bar=p=>{const w=(p==null||isNaN(p))?0:Math.max(0,Math.min(100,p));return '<span class="hc-bar"><i class="ok" style="width:'+w.toFixed(1)+'%"><\/i><i class="no" style="width:'+(100-w).toFixed(1)+'%"><\/i><\/span>';};
+  const row=(nm,val,extra,p)=>'<div class="hc-row"><span class="nm">'+nm+'</span><b>'+val+'</b>'+(extra?'<span class="u2">'+extra+'</span>':'')+(p==null?'':bar(p))+'</div>';
+  const card=(title,cap,main,side,wide)=>'<div class="card hc"><div class="hc-h"><b>'+title+'</b><span>'+cap+'</span></div><div class="hc-b'+(wide?' wide':'')+'"><div class="hc-main">'+main+'</div><div class="hc-side">'+side+'</div></div></div>';
+  const lv={};D.rows.forEach(r=>{const k=r.level||'بدون مستوى';const o=lv[k]||(lv[k]={ok:0,tot:0});o.ok+=r.ok||0;o.tot+=r.tot||0;});
+  const lvKeys=Object.keys(lv);
+  const lvRows=lvKeys.length?lvKeys.map(k=>{const o=lv[k];const p=o.tot?o.ok/o.tot*100:null;return row(esc(k),num(p),'',p);}).join(''):'<div class="hc-empty">لا نقط فروض بعد</div>';
+  const donuts='<div class="hc-donuts">'
+    +'<div class="hc-donut">'+homeDonut(c1.passPct,'الدورة 1')+'<span>الدورة 1</span></div>'
+    +'<div class="hc-donut">'+homeDonut(c2.passPct,'الدورة 2')+'<span>الدورة 2</span></div>'
+    +'</div><div class="hc-legend"><span><i class="b"><\/i>نجاح</span><span><i class="r"><\/i>رسوب</span></div>';
+  const k1=card('نسبة النجاح','مبيان لكل دورة · المرجع المعدل العام '+PASS+'/20',donuts,lvRows,true);
+  const tot=D.total||0;
+  const ap=n=>tot?(n/tot*100):null;
+  const dAct=(c2.active||0)-(c1.active||0);
+  const k2side=row('الدورة 1',String(c1.active||0),'',ap(c1.active||0))
+    +row('الدورة 2',String(c2.active||0),'',ap(c2.active||0))
+    +'<div class="hc-sep"></div>'
+    +row('غير نشطين',String(Math.max(0,tot-(D.active||0))),'متعلمًا')
+    +row('الفارق',(dAct>0?'+':'')+dAct,'عن الدورة 1');
+  const k2=card('المتعلمون النشطون','نشط في الدورة · مقارنة د1 / د2','<div class="hc-big">'+(D.active||0)+'<small>من أصل '+tot+' متعلمًا</small></div>',tot?k2side:'<div class="hc-empty">لا متعلمين بعد</div>');
+  const k3side=row('الدورة 1',num(c1.actPct),'',c1.actPct)
+    +row('الدورة 2',num(c2.actPct),'',c2.actPct)
+    +'<div class="hc-sep"></div>'
+    +row('معدل الأنشطة',D.actMean==null?'—':D.actMean.toFixed(1),'/ 20')
+    +row('أنشطة مسجّلة',String(D.actsN||0),'نشاطًا');
+  const k3=card('التحصيل في الأنشطة المندمجة','من بلغ المعدل العام · مقارنة د1 / د2','<div class="hc-big">'+bigPct(D.actPct)+'<small>على المعدل العام</small></div>',D.actsN?k3side:'<div class="hc-empty">لا أنشطة مندمجة بعد</div>');
+  const lvC={};D.rows.forEach(r=>{const k=r.level||'بدون مستوى';const o=lvC[k]||(lvC[k]={d1:{ok:0,tot:0},d2:{ok:0,tot:0}});const cc=r.cyc||{};[1,2].forEach(n=>{const s=cc[n]||{};o['d'+n].ok+=s.ok||0;o['d'+n].tot+=s.tot||0;});});
+  const pp=o=>o.tot?o.ok/o.tot*100:null;
+  let tbody=Object.keys(lvC).filter(k=>lvC[k].d1.tot+lvC[k].d2.tot>0).map(k=>{const o=lvC[k];const a1=pp(o.d1),a2=pp(o.d2);const d=(a1==null||a2==null)?null:Math.round(a2-a1);
+    return '<tr><td>'+esc(k)+'</td><td>'+num(a1)+'</td><td>'+num(a2)+'</td><td class="'+(d==null?'':(d>0?'hc-up':(d<0?'hc-down':'')))+'">'+(d==null?'—':(d>0?'+':'')+d)+'</td></tr>';}).join('');
+  const dm=(c1.passPct==null||c2.passPct==null)?null:Math.round(c2.passPct-c1.passPct);
+  if(tbody)tbody+='<tr><td>المعدل</td><td>'+num(c1.passPct)+'</td><td>'+num(c2.passPct)+'</td><td class="'+(dm==null?'':(dm>0?'hc-up':(dm<0?'hc-down':'')))+'">'+(dm==null?'—':(dm>0?'+':'')+dm)+'</td></tr>';
+  const t4=tbody?('<table class="hc-t"><thead><tr><th>المستوى</th><th>د1</th><th>د2</th><th>الفارق</th></tr></thead><tbody>'+tbody+'</tbody></table>'):'<div class="hc-empty">لا نقط فروض بعد</div>';
+  const k4=card('التحصيل على المعدل في الفروض','حسب المستوى والدورة · العتبة '+PASS+'/20','<div class="hc-big">'+bigPct(D.passPct)+'<small>الإجمالي</small></div>',t4);
+  return '<div class="home-cards">'+k1+k2+k3+k4+'</div>';
 }
 function anDashHtml(D,opt){
   window._anDashD=D;
@@ -2355,7 +2421,7 @@ function anDashHtml(D,opt){
   const rowsHtml=D.rows.map(r=>'<tr><td><b>'+esc(r.name)+'</b>'+(r.level?' <span class="muted" style="font-size:11.5px">· '+esc(r.level)+'</span>':'')+'</td><td>'+r.students+'</td><td><b>'+(r.passPct==null?'—':Math.round(r.passPct)+'%')+'</b></td><td>'+(r.failPct==null?'—':Math.round(r.failPct)+'%')+'</td><td>'+(r.partPct==null?'—':Math.round(r.partPct)+'%')+'</td><td>'+mini(r)+'</td><td style="white-space:nowrap"><button class="btn" data-dashcls="'+r.id+'">تفاصيل القسم</button> <button class="btn" data-dashsup="'+r.id+'">خطة دعم</button></td></tr>').join('');
   const table='<div class="card tablewrap"><div class="actions" style="margin:0;padding:0 0 6px;align-items:center"><b>الأقسام — نظرة مقارنة</b><span style="flex:1"></span><span class="muted" style="font-size:11.5px">التوزيع: ممتاز / متوسط / ضعيف</span></div><table class="table"><thead><tr><th>القسم</th><th>المتعلمون</th><th>نسبة النجاح</th><th>نسبة الرسوب</th><th>المشاركة</th><th>التوزيع</th><th>إجراءات</th></tr></thead><tbody>'+(rowsHtml||'<tr><td colspan="7" class="muted">لا توجد أقسام بها متعلمون</td></tr>')+'</tbody></table></div>';
   const kpisRow='<div class="dash-kpis">'+kActive+kMean+kPass+kPart+'</div>';
-  if(opt&&opt.home)return head+kpisRow+'<div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
+  if(opt&&opt.home)return head+homeCardsHtml(D)+'<div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
   return head+kpisRow+'<div class="dash-grid2"><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>النجاح والرسوب لكل قسم</b><span style="flex:1"></span><small class="muted">% من نقط الفروض</small></div>'+bars+'</div><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>المشاركة في الأنشطة المندمجة</b><span style="flex:1"></span><small class="muted">% من متعلمي القسم</small></div>'+trend+'</div></div>'+table;
 }
 /* =====================================================================
@@ -12135,5 +12201,44 @@ html[data-layout="smart"] .page.active>.sec-group,html[data-layout="smart"] .pag
   .btn:hover:not(:disabled){transform:none}
 }
 }
+/* ---- بطاقات الرئيسية الأربع: معطى رئيسي على اليمين وتفصيل أصغر على اليسار ---- */
+.home-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-cards .hc{display:flex;flex-direction:column;gap:8px;min-width:0}
+.hc-h b{display:block;font-size:13px;font-weight:700}
+.hc-h span{display:block;font-size:10.5px;font-weight:400;color:var(--m);margin-top:2px;line-height:1.45}
+.hc-b{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:stretch;flex:1;margin-top:6px}
+.hc-b.wide{grid-template-columns:auto minmax(0,1fr)}
+.hc-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.hc-big{font-size:clamp(26px,2.1vw,32px);font-weight:800;line-height:1.05;letter-spacing:-.5px;font-variant-numeric:tabular-nums;text-align:center}
+.hc-big .u{font-size:.5em;font-weight:700;color:var(--m);margin-inline-start:1px}
+.hc-big small{display:block;font-size:10.5px;font-weight:600;color:var(--m);margin-top:3px;line-height:1.35;max-width:104px}
+.hc-side{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;border-inline-start:1px dashed var(--l);padding-inline-start:10px}
+.hc-row{display:flex;align-items:center;gap:5px;min-width:0;font-size:10.5px;color:var(--m)}
+.hc-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-row b{font-size:12px;font-weight:700;color:var(--t);font-variant-numeric:tabular-nums}
+.hc-row .u2{font-size:9.5px;color:var(--m);white-space:nowrap}
+.hc-bar{flex:0 0 26px;height:5px;border-radius:99px;background:var(--l);overflow:hidden;display:flex}
+.hc-bar i{display:block;height:100%}
+.hc-bar .ok{background:var(--a)}
+.hc-bar .no{background:var(--d)}
+.hc-sep{height:1px;background:var(--l);margin:2px 0}
+.hc-donuts{display:flex;gap:7px;align-items:flex-end}
+.hc-donut{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hc-donut>span{font-size:10px;font-weight:600;color:var(--m)}
+.hc-legend{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;font-size:10px;color:var(--m)}
+.hc-legend i{display:inline-block;width:7px;height:7px;border-radius:99px;margin-inline-end:3px}
+.hc-legend i.b{background:var(--a)}
+.hc-legend i.r{background:var(--d)}
+.hc-t{width:100%;margin:0;border-collapse:collapse;font-size:10px}
+.hc-t th{font-size:9.5px;font-weight:600;color:var(--m);text-align:center;padding:0 0 3px}
+.hc-t th:first-child,.hc-t td:first-child{text-align:start}
+.hc-t td{padding:2px 0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--t)}
+.hc-t td:first-child{font-weight:600;color:var(--m)}
+.hc-t tr+tr td{border-top:1px solid var(--l)}
+.hc-up{color:var(--s)}
+.hc-down{color:var(--d)}
+.hc-empty{font-size:11px;color:var(--m);line-height:1.5}
+@media (max-width:1180px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.home-cards{grid-template-columns:1fr}}
 </style>
 </body></html>
