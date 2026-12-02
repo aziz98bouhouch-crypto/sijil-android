@@ -2312,23 +2312,26 @@ function areaTrendSvg(points){
 async function anDashData(cycle,classId){
   try{await loadTrackingPoints()}catch(_){}
   try{await refreshActivityFeeds()}catch(_){}
-  const [students,classes,levels,assessments,scores,participation]=await Promise.all([DB.all('students'),DB.all('classes'),DB.all('levels'),DB.all('assessments'),DB.all('scores'),DB.all('participation')]);
+  const [students,classes,levels,assessments,scores,participation,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('classes'),DB.all('levels'),DB.all('assessments'),DB.all('scores'),DB.all('participation'),DB.all('attendance'),DB.all('behaviorRecords')]);
   await instScope({classes,students});
   const lvName={};(levels||[]).forEach(l=>{lvName[l.id]=l.name;});
   const active=students.filter(s=>s.status!=='archived');
+  const att=attendance||[],beh=behavior||[];
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
   const cyc=a=>!cycle||Number(a.cycle)===Number(cycle);
+  const cycN=Number(cycle)||0;
   const exams=assessments.filter(a=>a&&a.type==='exam'&&cyc(a));
   const acts=assessments.filter(a=>a&&a.type==='activity'&&cyc(a));
   const partHit={},partCyc={};(participation||[]).forEach(p=>{if(!p||p.studentId==null||p.marked===false)return;if(cycle&&p.cycle&&Number(p.cycle)!==Number(cycle))return;partHit[p.studentId]=1;const _pk=Number(p.cycle)||0;if(_pk)(partCyc[p.studentId]||(partCyc[p.studentId]={}))[_pk]=1;});
   const byClass={};for(const st of active){(byClass[st.classId]||(byClass[st.classId]=[])).push(st);}
-  const rows=[];let gOk=0,gTot=0,gSum=0,gCnt=0,partTot=0,partOk=0,gActOk=0,gActTot=0,gActSum=0,gActN=0;
+  const rows=[];let gOk=0,gTot=0,gSum=0,gCnt=0,partTot=0,partOk=0,gActOk=0,gActTot=0,gActSum=0;
   const gCyc={1:{ok:0,tot:0,actOk:0,actTot:0,active:0},2:{ok:0,tot:0,actOk:0,actTot:0,active:0}};
   for(const cl of classes){
     if(classId&&String(cl.id)!==String(classId))continue;
     const cs=byClass[cl.id]||[];if(!cs.length)continue;
     const myEx=exams.filter(a=>a.classId===cl.id);
     const myAct=acts.filter(a=>a.classId===cl.id);
+    const myActC={1:myAct.filter(a=>Number(a.cycle)===1),2:myAct.filter(a=>Number(a.cycle)===2)};
     let ok=0,tot=0,sum=0,cnt=0,hit=0;const shares={hi:0,mid:0,low:0};
     const cEx={},cActOk={},cActTot={},cLive={};
     for(const st of cs){
@@ -2336,10 +2339,16 @@ async function anDashData(cycle,classId){
       const live={};
       for(const a of myEx){const raw=scoreMap[st.id+'_'+a.id];if(raw==null)continue;const v=Number(raw);if(!isFinite(v))continue;const mx=Number(a.maxScore)||20;const v20=Math.max(0,Math.min(20,v/mx*20));tot++;sum+=v20;cnt++;if(v20>=PASS)ok++;ss+=v20;sc++;const k=Number(a.cycle)||0;if(k){live[k]=1;const e=cEx[k]||(cEx[k]={ok:0,tot:0});e.tot++;if(v20>=PASS)e.ok++;}}
       if(sc){const av=ss/sc;if(av>=15)shares.hi++;else if(av>=PASS)shares.mid++;else shares.low++;}
-      let aS=0,aT=0;const aSum={},aN={};
-      for(const a of myAct){const raw=scoreMap[st.id+'_'+a.id];if(raw==null)continue;const v=Number(raw);if(!isFinite(v))continue;const mx=Number(a.maxScore)||20;const v20=Math.max(0,Math.min(20,v/mx*20));aS+=v20;aT++;gActSum+=v20;gActN++;const k=Number(a.cycle)||0;aSum[k]=(aSum[k]||0)+v20;aN[k]=(aN[k]||0)+1;if(k)live[k]=1;}
-      if(aT){gActTot++;if(aS/aT>=PASS)gActOk++;}
-      for(const k in aN){if(k==='0')continue;cActTot[k]=(cActTot[k]||0)+1;if(aSum[k]/aN[k]>=PASS)cActOk[k]=(cActOk[k]||0)+1;}
+      /* نقطة الأنشطة المندمجة لكل متعلم = actSum20 (سجلات الأنشطة + مشاركة/دفتر/واجبات/حضور/سلوك)، لا متوسط السجلات الخام */
+      const aAll=actSum20(myAct,scoreMap,att,beh,st.id,cycN);
+      if(aAll!=null){gActTot++;gActSum+=aAll;if(aAll>=PASS)gActOk++;}
+      for(const k of [1,2]){
+        if(cycN&&cycN!==k)continue;
+        if(myActC[k].some(a=>scoreMap[st.id+'_'+a.id]!=null))live[k]=1;
+        const av=actSum20(myActC[k],scoreMap,att,beh,st.id,k);
+        if(av==null)continue;
+        cActTot[k]=(cActTot[k]||0)+1;if(av>=PASS)cActOk[k]=(cActOk[k]||0)+1;
+      }
       const pc=partCyc[st.id];if(pc)for(const k in pc)live[k]=1;
       for(const k in live)cLive[k]=(cLive[k]||0)+1;
       if(partHit[st.id]||acts.some(a=>a.classId===cl.id&&scoreMap[st.id+'_'+a.id]!=null))hit++;
@@ -2350,7 +2359,7 @@ async function anDashData(cycle,classId){
     rows.push({id:cl.id,name:cl.name||'قسم',level:(cl.levelId&&lvName[cl.levelId])||'',students:cs.length,ok:ok,tot:tot,passPct:passPct,failPct:passPct==null?null:100-passPct,partPct:cs.length?hit/cs.length*100:null,avg:cnt?sum/cnt:null,shares:shares,cyc:{1:{ok:(cEx[1]||{}).ok||0,tot:(cEx[1]||{}).tot||0},2:{ok:(cEx[2]||{}).ok||0,tot:(cEx[2]||{}).tot||0}}});
   }
   rows.sort((a,b)=>String(a.level).localeCompare(String(b.level),'ar')||String(a.name).localeCompare(String(b.name),'ar'));
-  return {cycle:Number(cycle)||0,classId:classId||'',active:active.length,total:students.length,classesCount:rows.length,mean:gCnt?gSum/gCnt:null,passPct:gTot?gOk/gTot*100:null,ok:gOk,tot:gTot,partPct:partTot?partOk/partTot*100:null,partOk:partOk,partTot:partTot,actsN:acts.length,actOk:gActOk,actTot:gActTot,actMean:gActN?gActSum/gActN:null,actPct:gActTot?gActOk/gActTot*100:null,cycles:{1:{ok:gCyc[1].ok,tot:gCyc[1].tot,passPct:gCyc[1].tot?gCyc[1].ok/gCyc[1].tot*100:null,actOk:gCyc[1].actOk,actTot:gCyc[1].actTot,actPct:gCyc[1].actTot?gCyc[1].actOk/gCyc[1].actTot*100:null,active:gCyc[1].active},2:{ok:gCyc[2].ok,tot:gCyc[2].tot,passPct:gCyc[2].tot?gCyc[2].ok/gCyc[2].tot*100:null,actOk:gCyc[2].actOk,actTot:gCyc[2].actTot,actPct:gCyc[2].actTot?gCyc[2].actOk/gCyc[2].actTot*100:null,active:gCyc[2].active}},rows:rows};
+  return {cycle:Number(cycle)||0,classId:classId||'',active:active.length,total:students.length,classesCount:rows.length,mean:gCnt?gSum/gCnt:null,passPct:gTot?gOk/gTot*100:null,ok:gOk,tot:gTot,partPct:partTot?partOk/partTot*100:null,partOk:partOk,partTot:partTot,actsN:acts.length,actOk:gActOk,actTot:gActTot,actMean:gActTot?gActSum/gActTot:null,actPct:gActTot?gActOk/gActTot*100:null,cycles:{1:{ok:gCyc[1].ok,tot:gCyc[1].tot,passPct:gCyc[1].tot?gCyc[1].ok/gCyc[1].tot*100:null,actOk:gCyc[1].actOk,actTot:gCyc[1].actTot,actPct:gCyc[1].actTot?gCyc[1].actOk/gCyc[1].actTot*100:null,active:gCyc[1].active},2:{ok:gCyc[2].ok,tot:gCyc[2].tot,passPct:gCyc[2].tot?gCyc[2].ok/gCyc[2].tot*100:null,actOk:gCyc[2].actOk,actTot:gCyc[2].actTot,actPct:gCyc[2].actTot?gCyc[2].actOk/gCyc[2].actTot*100:null,active:gCyc[2].active}},rows:rows};
 }
 function homeDonut(p,label){
   const size=64,ctr=size/2,r=25,c=2*Math.PI*r;
@@ -2411,9 +2420,9 @@ function homeCardsHtml(D,S,failed){
   const k3side=row('الدورة 1',num(c1.actPct),'',c1.actPct)
     +row('الدورة 2',num(c2.actPct),'',c2.actPct)
     +'<div class="hc-sep"></div>'
-    +row('معدل الأنشطة',D.actMean==null?'—':D.actMean.toFixed(1),'/ 20')
+    +row('معدل نقطة الأنشطة',D.actMean==null?'—':D.actMean.toFixed(1),'/ 20')
     +row('أنشطة مسجّلة',String(D.actsN||0),'نشاطًا');
-  const k3=card('التحصيل في الأنشطة المندمجة','من بلغ المعدل العام · مقارنة د1 / د2','<div class="hc-big">'+bigPct(D.actPct)+'<small>على المعدل العام</small></div>',D.actsN?k3side:'<div class="hc-empty">لا أنشطة مندمجة بعد</div>');
+  const k3=card('التحصيل في الأنشطة المندمجة','من بلغ العتبة '+PASS+'/20 · مقارنة د1 / د2','<div class="hc-big">'+bigPct(D.actPct)+'<small>على نقطة الأنشطة</small></div>',D.actsN?k3side:'<div class="hc-empty">لا أنشطة مندمجة بعد</div>');
   const lvC={};D.rows.forEach(r=>{const k=r.level||'بدون مستوى';const o=lvC[k]||(lvC[k]={d1:{ok:0,tot:0},d2:{ok:0,tot:0}});const cc=r.cyc||{};[1,2].forEach(n=>{const s=cc[n]||{};o['d'+n].ok+=s.ok||0;o['d'+n].tot+=s.tot||0;});});
   const pp=o=>o.tot?o.ok/o.tot*100:null;
   let tbody=Object.keys(lvC).filter(k=>lvC[k].d1.tot+lvC[k].d2.tot>0).map(k=>{const o=lvC[k];const a1=pp(o.d1),a2=pp(o.d2);const d=(a1==null||a2==null)?null:Math.round(a2-a1);
