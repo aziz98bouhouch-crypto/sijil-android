@@ -2367,21 +2367,34 @@ function homeDonut(p,label){
   }
   return s+'</svg>';
 }
-function homeCardsHtml(D){
+function homeCardsHtml(D,S){
   const cyc=D.cycles||{},c1=cyc[1]||{},c2=cyc[2]||{};
+  const rate=o=>(o&&o.tot)?o.ok/o.tot*100:null;
+  const G=(S&&S[1]&&S[1].overall&&S[2]&&S[2].overall)?S:null;
   const num=v=>(v==null||isNaN(v))?'—':Math.round(v)+'%';
   const bigPct=v=>(v==null||isNaN(v))?'—':Math.round(v)+'<span class="u">%</span>';
   const bar=p=>{const w=(p==null||isNaN(p))?0:Math.max(0,Math.min(100,p));return '<span class="hc-bar"><i class="ok" style="width:'+w.toFixed(1)+'%"><\/i><i class="no" style="width:'+(100-w).toFixed(1)+'%"><\/i><\/span>';};
   const row=(nm,val,extra,p)=>'<div class="hc-row"><span class="nm">'+nm+'</span><b>'+val+'</b>'+(extra?'<span class="u2">'+extra+'</span>':'')+(p==null?'':bar(p))+'</div>';
   const card=(title,cap,main,side,wide)=>'<div class="card hc"><div class="hc-h"><b>'+title+'</b><span>'+cap+'</span></div><div class="hc-b'+(wide?' wide':'')+'"><div class="hc-main">'+main+'</div><div class="hc-side">'+side+'</div></div></div>';
-  const lv={};D.rows.forEach(r=>{const k=r.level||'بدون مستوى';const o=lv[k]||(lv[k]={ok:0,tot:0});o.ok+=r.ok||0;o.tot+=r.tot||0;});
-  const lvKeys=Object.keys(lv);
-  const lvRows=lvKeys.length?lvKeys.map(k=>{const o=lv[k];const p=o.tot?o.ok/o.tot*100:null;return row(esc(k),num(p),'',p);}).join(''):'<div class="hc-empty">لا نقط فروض بعد</div>';
+  const p1=G?(G[1].overall.passPct==null?null:G[1].overall.passPct):c1.passPct;
+  const p2=G?(G[2].overall.passPct==null?null:G[2].overall.passPct):c2.passPct;
+  const lvOf={};D.rows.forEach(r=>{lvOf[String(r.id)]=r.level||'بدون مستوى';});
+  const lagg={};
+  const bump=(k,n,ok,tot)=>{const o=lagg[k]||(lagg[k]={d1:{ok:0,tot:0},d2:{ok:0,tot:0}});o['d'+n].ok+=ok||0;o['d'+n].tot+=tot||0;};
+  if(G){
+    [1,2].forEach(n=>{((G[n].overall&&G[n].overall.items)||[]).forEach(x=>{bump(lvOf[String(x.classId)]||'بدون مستوى',n,x.ok,x.tot);});});
+  }else{
+    D.rows.forEach(r=>{const cc=r.cyc||{};[1,2].forEach(n=>{const s=cc[n]||{};bump(r.level||'بدون مستوى',n,s.ok,s.tot);});});
+  }
+  const lvKeys=Object.keys(lagg).filter(k=>lagg[k].d1.tot+lagg[k].d2.tot>0);
+  const lvRows=lvKeys.length?'<table class="hc-t"><thead><tr><th>المستوى</th><th>د1</th><th>د2</th></tr></thead><tbody>'
+    +lvKeys.map(k=>'<tr><td>'+esc(k)+'</td><td>'+num(rate(lagg[k].d1))+'</td><td>'+num(rate(lagg[k].d2))+'</td></tr>').join('')
+    +'</tbody></table>':'<div class="hc-empty">لا معدلات عامة بعد</div>';
   const donuts='<div class="hc-donuts">'
-    +'<div class="hc-donut">'+homeDonut(c1.passPct,'الدورة 1')+'<span>الدورة 1</span></div>'
-    +'<div class="hc-donut">'+homeDonut(c2.passPct,'الدورة 2')+'<span>الدورة 2</span></div>'
+    +'<div class="hc-donut">'+homeDonut(p1,'الدورة 1')+'<span>الدورة 1</span></div>'
+    +'<div class="hc-donut">'+homeDonut(p2,'الدورة 2')+'<span>الدورة 2</span></div>'
     +'</div><div class="hc-legend"><span><i class="b"><\/i>نجاح</span><span><i class="r"><\/i>رسوب</span></div>';
-  const k1=card('نسبة النجاح','مبيان لكل دورة · المرجع المعدل العام '+PASS+'/20',donuts,lvRows,true);
+  const k1=card('نسبة النجاح','مبيان لكل دورة · المعدل العام (فروض + أنشطة) · العتبة '+PASS+'/20',donuts,lvRows,true);
   const tot=D.total||0;
   const ap=n=>tot?(n/tot*100):null;
   const dAct=(c2.active||0)-(c1.active||0);
@@ -2404,7 +2417,7 @@ function homeCardsHtml(D){
   const dm=(c1.passPct==null||c2.passPct==null)?null:Math.round(c2.passPct-c1.passPct);
   if(tbody)tbody+='<tr><td>المعدل</td><td>'+num(c1.passPct)+'</td><td>'+num(c2.passPct)+'</td><td class="'+(dm==null?'':(dm>0?'hc-up':(dm<0?'hc-down':'')))+'">'+(dm==null?'—':(dm>0?'+':'')+dm)+'</td></tr>';
   const t4=tbody?('<table class="hc-t"><thead><tr><th>المستوى</th><th>د1</th><th>د2</th><th>الفارق</th></tr></thead><tbody>'+tbody+'</tbody></table>'):'<div class="hc-empty">لا نقط فروض بعد</div>';
-  const k4=card('التحصيل على المعدل في الفروض','حسب المستوى والدورة · العتبة '+PASS+'/20','<div class="hc-big">'+bigPct(D.passPct)+'<small>الإجمالي</small></div>',t4);
+  const k4=card('التحصيل على المعدل في الفروض','نقط الفروض · المستوى والدورة · العتبة '+PASS+'/20','<div class="hc-big">'+bigPct(D.passPct)+'<small>الإجمالي</small></div>',t4);
   return '<div class="home-cards">'+k1+k2+k3+k4+'</div>';
 }
 function anDashHtml(D,opt){
@@ -2421,7 +2434,7 @@ function anDashHtml(D,opt){
   const rowsHtml=D.rows.map(r=>'<tr><td><b>'+esc(r.name)+'</b>'+(r.level?' <span class="muted" style="font-size:11.5px">· '+esc(r.level)+'</span>':'')+'</td><td>'+r.students+'</td><td><b>'+(r.passPct==null?'—':Math.round(r.passPct)+'%')+'</b></td><td>'+(r.failPct==null?'—':Math.round(r.failPct)+'%')+'</td><td>'+(r.partPct==null?'—':Math.round(r.partPct)+'%')+'</td><td>'+mini(r)+'</td><td style="white-space:nowrap"><button class="btn" data-dashcls="'+r.id+'">تفاصيل القسم</button> <button class="btn" data-dashsup="'+r.id+'">خطة دعم</button></td></tr>').join('');
   const table='<div class="card tablewrap"><div class="actions" style="margin:0;padding:0 0 6px;align-items:center"><b>الأقسام — نظرة مقارنة</b><span style="flex:1"></span><span class="muted" style="font-size:11.5px">التوزيع: ممتاز / متوسط / ضعيف</span></div><table class="table"><thead><tr><th>القسم</th><th>المتعلمون</th><th>نسبة النجاح</th><th>نسبة الرسوب</th><th>المشاركة</th><th>التوزيع</th><th>إجراءات</th></tr></thead><tbody>'+(rowsHtml||'<tr><td colspan="7" class="muted">لا توجد أقسام بها متعلمون</td></tr>')+'</tbody></table></div>';
   const kpisRow='<div class="dash-kpis">'+kActive+kMean+kPass+kPart+'</div>';
-  if(opt&&opt.home)return head+homeCardsHtml(D)+'<div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
+  if(opt&&opt.home)return head+homeCardsHtml(D,(opt&&opt.gen)||null)+'<div id="homeCycleStats">'+(_homeStats.html||'<div class="card"><div class="muted">جارٍ حساب إحصاءات الدورات…</div></div>')+'</div>'+table;
   return head+kpisRow+'<div class="dash-grid2"><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>النجاح والرسوب لكل قسم</b><span style="flex:1"></span><small class="muted">% من نقط الفروض</small></div>'+bars+'</div><div class="card"><div class="actions" style="margin:0;padding:0 0 6px"><b>المشاركة في الأنشطة المندمجة</b><span style="flex:1"></span><small class="muted">% من متعلمي القسم</small></div>'+trend+'</div></div>'+table;
 }
 /* =====================================================================
@@ -2580,7 +2593,7 @@ async function _homeStatsCompute(){
         if(wSum){const av=wAvg/wSum;n++;sum+=av;if(passFn(av))passN++;}
         if(aN){pTot+=aSum/aN;pN++;}
       }
-      if(n){const p=passN/n*100;oItems.push({label:cl.name,a:p,b:100-p,ok:passN,tot:n});oPass+=passN;oN+=n;oSum+=sum;}
+      if(n){const p=passN/n*100;oItems.push({label:cl.name,classId:cl.id,a:p,b:100-p,ok:passN,tot:n});oPass+=passN;oN+=n;oSum+=sum;}
       pItems.push({label:cl.name,value:pN?Math.round(pTot/pN*100)/100:null});
       if(pN){pSum+=pTot/pN;pCnt+=pN;}
     }
@@ -3365,7 +3378,7 @@ function refreshOpenReports(){try{clearTimeout(__rptRefreshT);}catch(e){} __rptR
 
 // Home
 async function renderHome(force){
-  try{const _D=await anDashData(0,'');if($('homeDash')){$('homeDash').innerHTML=anDashHtml(_D,{home:true});anDashWire($('homeDash'),()=>renderHome(true));renderHomeCycleSections(force===true);}}catch(_e){console.error(_e);}
+  try{const _D=await anDashData(0,'');let _GS=null;try{_GS=await getHomeCycleStats();}catch(_){_GS=null;}if($('homeDash')){$('homeDash').innerHTML=anDashHtml(_D,{home:true,gen:_GS});anDashWire($('homeDash'),()=>renderHome(true));renderHomeCycleSections(force===true);}}catch(_e){console.error(_e);}
   let supportPlans=[],classes=[],students=[];
   try{
     const r=await Promise.all([DB.all('supportPlans'),DB.all('classes'),DB.all('students')]);
