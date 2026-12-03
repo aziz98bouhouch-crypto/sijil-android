@@ -173,6 +173,17 @@ html.dark .lad-hint{background:#134e4a;border-color:#115e59;color:#5eead4}
 .beh b{display:block;font-size:19px;color:#dc2626}
 .beh b.pos{color:#15803d}
 .beh span{font-size:10.5px;color:#475569}
+.wcard{border-radius:14px;padding:12px 14px;margin-bottom:12px;border:1px solid #fde68a;background:linear-gradient(180deg,#fffbeb,#fef3c7);color:#78350f}
+.wcard.t2{border-color:#fecaca;background:linear-gradient(180deg,#fff1f2,#fee2e2);color:#7f1d1d}
+.wtitle{font-weight:800;font-size:14px;margin-bottom:6px}
+.wmsg{font-size:13px;line-height:1.75}
+.ww{font-size:12px;margin-top:7px;opacity:.88;font-weight:600}
+.wstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.wstats div{background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.05);border-radius:10px;padding:7px 4px;text-align:center}
+.wstats b{display:block;font-size:16px}
+.wstats b.neg{color:#dc2626}
+.wstats span{font-size:10px}
+.wsteps{margin:8px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.9}
 .suprow{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:7px}
 .suprow .ty{font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;flex-shrink:0}
 .suprow .ty.sp{background:#ccfbf1;color:#0f766e}
@@ -274,6 +285,9 @@ html.dark .slotrow.next{background:#422006}
 html.dark .sub1 .sr{background:#0f172a;border-color:#334155}
 html.dark .beh div{background:#0f172a;border-color:#334155}
 html.dark .beh span{color:#94a3b8}
+html.dark .wcard{background:linear-gradient(180deg,#451a03,#451a03);border-color:#92400e;color:#fcd34d}
+html.dark .wcard.t2{background:linear-gradient(180deg,#450a0a,#450a0a);border-color:#991b1b;color:#fca5a5}
+html.dark .wstats div{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
 html.dark .suprow{border-color:#334155}
 html.dark .suprow small{color:#94a3b8}
 html.dark .lesson{background:#0f172a;border-color:#334155;color:#e2e8f0}
@@ -329,6 +343,7 @@ a{color:#000!important;text-decoration:none}
   <div class="card note" id="vnote" style="display:none"></div>
   <div class="page on" id="pg-grades">
     <div id="printHead"></div>
+    <div id="vwarn"></div>
     <div class="card">
       <div class="kpis"><div class="kpi"><b id="vavg">—</b><span>المعدل العام</span></div><div class="kpi"><b id="vres">—</b><span>النتيجة</span></div><div class="kpi"><b id="vgrade">—</b><span>التقدير</span></div></div>
       <div class="rankline" id="vrank" style="display:none"></div>
@@ -348,7 +363,7 @@ a{color:#000!important;text-decoration:none}
   <div class="page" id="pg-game"><div class="card" id="ladderCard"></div>
   <div class="card"><h3>تحدي المفاهيم</h3><div class="game-head"><div class="game-lv" id="gLevels"></div><span class="game-clock" id="gClock">0:00</span></div><div class="game-tip">اختر مفهومًا من العمود الأيمن، ثم انقر تعريفه المطابق في العمود الأيسر. بعد كل مطابقة صحيحة يظهر لك تذكير قصير يثبّت المعلومة.</div><div class="game-cols"><div class="gcol"><h4>المفاهيم</h4><div id="gColC"></div></div><div class="gcol"><h4>التعريفات</h4><div id="gColD"></div></div></div><div class="game-fb" id="gFb">اختر مفهومًا للبدء…</div><div id="gRes"></div></div></div>
   <div class="page" id="pg-lessons"><div class="card"><h3>الدروس والموارد</h3><div id="vlessons"></div></div></div>
-  <div class="page" id="pg-contact"><div class="card"><h3>التواصل مع الأستاذ</h3><div id="contactHint" style="font-size:12px;color:#64748b;margin-bottom:10px"></div><div id="contactForm"><label style="font-size:12px;color:#334155">نص رسالتك</label><textarea id="msgBody" placeholder="اكتب سؤالك أو طلبك للأستاذ هنا…" style="width:100%;min-height:120px;margin:6px 0 12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;font-size:14px;line-height:1.6;resize:vertical;box-sizing:border-box"></textarea><button onclick="S.sendMsg()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>إرسال عبر واتساب</button><div style="font-size:11px;color:#94a3b8;margin-top:10px;text-align:center">ستُفتح رسالة واتساب لدى أستاذك تتضمّن اسمك ورقم مسارك وقسمك مع نص رسالتك.</div></div></div></div>
+  <div class="page" id="pg-contact"><div class="card"><h3>التواصل مع الأستاذ</h3><div id="contactHint" style="font-size:12px;color:#64748b;margin-bottom:10px"></div><div id="contactForm"><label style="font-size:12px;color:#334155">نص رسالتك</label><textarea id="msgBody" placeholder="اكتب سؤالك أو طلبك للأستاذ هنا…" style="width:100%;min-height:120px;margin:6px 0 12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;font:inherit;font-size:14px;line-height:1.6;resize:vertical;box-sizing:border-box"></textarea><button onclick="S.sendMsg()"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>إرسال عبر واتساب</button><div style="font-size:11px;color:#94a3b8;margin-top:10px;text-align:center">ستُفتح رسالة واتساب لدى أستاذك تتضمّن اسمك ورقم مسارك وقسمك مع نص رسالتك.</div></div><div id="installApp"></div></div></div>
 </div>
 <div style="text-align:center;margin:6px 0"><span class="lock" style="color:#64748b"><svg viewBox="0 0 24 24" style="stroke:#64748b"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>تطبيق محمي — عرض بياناتك أنت فقط</span></div>
 <div id="diagBox" style="display:none"></div>
@@ -418,7 +433,7 @@ function paintLandHint(){try{var el=$x("landHint");if(!el)return;var t="";
   else if(!lanBase())t="لم يُضبط الربط بعد: امسح رمز QR الذي أعطاك إياه الأستاذ.";
   if(t){el.innerHTML=t;el.style.display="block"}else{el.innerHTML="";el.style.display="none"}}catch(e){}}
 function nowIso(){return new Date().toISOString()}
-function sig(d){if(!d)return "";return [d.avg,d.g,(d.subs||[]).length,(d.hw||[]).filter(function(h){return !h.sub}).length,(d.lessons||[]).length,(d.evo||[]).map(function(e){return e.c+":"+e.a}).join("|"),(d.beh?((+d.beh.neg||0)+"/"+((+d.beh.pos||0))):"-"),(d.tr||[]).map(function(x){return x.d+":"+x.v}).join("|"),(d.sup||[]).length,(d.subs||[]).map(function(x){return (x&&x.eaPoints?x.eaPoints:[]).map(function(e){return (e&&e.v!=null?e.v:"-")+"/"+(e&&e.mx?e.mx:20)}).join(",")}).join("|")].join("_")}
+function sig(d){if(!d)return "";return [d.avg,d.g,(d.subs||[]).length,(d.hw||[]).filter(function(h){return !h.sub}).length,(d.lessons||[]).length,(d.evo||[]).map(function(e){return e.c+":"+e.a}).join("|"),(d.beh?((+d.beh.neg||0)+"/"+((+d.beh.pos||0))):"-"),(d.tr||[]).map(function(x){return x.d+":"+x.v}).join("|"),(d.sup||[]).length,(d.warn?(d.warn.t+"/"+(+d.warn.a||0)):"-"),(d.subs||[]).map(function(x){return (x&&x.eaPoints?x.eaPoints:[]).map(function(e){return (e&&e.v!=null?e.v:"-")+"/"+(e&&e.mx?e.mx:20)}).join(",")}).join("|")].join("_")}
 function readCache(code){var k=String(code).toLowerCase(),r=null;try{var m=JSON.parse(localStorage.getItem(LSD)||"{}");r=m[k]||null}catch(e){}return r||_mem[k]||null}
 function writeCache(code,obj){var k=String(code).toLowerCase();_mem[k]=obj;try{var m=JSON.parse(localStorage.getItem(LSD)||"{}");m[k]=obj;localStorage.setItem(LSD,JSON.stringify(m))}catch(e){}}
 /* لوحات المفاتيح العربية تكتب ٤٨٢٩ و۴۸۲۹ وfullwidth مع علامات اتجاه مخفية: تُطبَّع الخانتان
@@ -716,6 +731,33 @@ function renderAtt(){
   var sess=absSess===0?"":" ("+(absSess===1?"حصة واحدة":(absSess===2?"حصتان":arCount(absSess,"حصة","حصص")))+")";
   nt.textContent="خط لآخر "+arCount(tr.length,"يوم","أيام")+" مسجّلة: "+day+sess+(ab?(". مجموع حصص الغياب في المدة: "+arCount(ab,"حصة","حصص")):"");
 }
+function renderWarn(){
+  var el=$x("vwarn");if(!el)return;
+  var w=D&&D.warn;
+  if(!w||!w.t){el.innerHTML="";el.style.display="none";return}
+  var nm=esc(String(D.name||"").trim().split(/\s+/)[0]||"");
+  var pend=(D.hw||[]).filter(function(h){return !h.sub}).length;
+  var att=D.att||{},ab=+(att.ab)||0,la=+(att.la)||0,ex=+(att.ex)||0;
+  var beh=D.beh||{},bn=+(beh.neg)||0,bp=+(beh.pos)||0;
+  var weak=[];
+  if(pend)weak.push("واجبات لم تُسلَّم: "+pend);
+  if(ab)weak.push("حصص غياب: "+ab);
+  if(la)weak.push("تأخر: "+la);
+  var wn=+(w.n)||0;
+  if(wn)weak.push("نقاط سلبية: "+wn);
+  var aTxt=(w.a!=null?Number(w.a).toFixed(1):"—");
+  var msg,stats="",steps="";
+  if(w.t===2){
+    msg="أهلاً "+nm+"، نؤمن بقدراتك أكثر مما تتصور، ونتطلع أن نراك في مستوى التميز الذي تستحقه. مجموع أنشطتك المندمجة "+aTxt+"/20 وسُجّلت عليك سلوكيات سلبية مجموعها "+wn+"، تحتاج إلى بذل جهد يومي مضاعف: خصص وقتًا ثابتًا للمراجعة، لا تُسقط واجبًا، التزم بالحصة احترامًا لنفسك وزملائك، وتحدث مع أستاذك عن أي صعوبة — فهو هنا لمساعدتك.";
+    steps="<ul class='wsteps'><li>خصص 30 دقيقة يوميًا لمراجعة ما درسناه.</li><li>سلّم واجبك ولو متأخرًا — كل تسليم يُحسب لك.</li><li>احترم وقت الحصة ونفسك: الحضور والالتزام نصف النجاح.</li><li>اسأل أستاذك عن أي نقطة لم تفهمها — السؤال بداية الفهم.</li></ul>";
+    var hwTot=(D.hw||[]).length,hwDone=hwTot-pend;
+    stats="<div class='wstats'><div><b class='neg'>"+aTxt+"</b><span>أنشطة /20</span></div><div><b class='neg'>"+bn+"</b><span>سلوك سلبي</span></div><div><b class='pos'>"+bp+"</b><span>سلوك إيجابي</span></div><div><b>"+ab+"</b><span>غياب</span></div><div><b>"+la+"</b><span>تأخر</span></div><div><b>"+ex+"</b><span>مبرر</span></div><div><b>"+hwDone+"/"+hwTot+"</b><span>واجب مسلّم</span></div></div>";
+  }else{
+    msg="أهلاً "+nm+"، ملاحظاتنا مبنية على بيانات موضوعية: مجموع أنشطتك المندمجة "+aTxt+"/20 وسُجّلت عليك سلوكيات سلبية مجموعها "+wn+". أنت قادر على الأفضل — خطط لمراجعة دروسك وإنجاز واجباتك والالتزام بقواعد القسم، فكل جهد تبذله اليوم يبني مستقبلك غدًا.";
+  }
+  el.innerHTML="<div class='wcard t"+w.t+"'><div class='wtitle'>"+(w.t===2?"⚠️ إنذار تربوي — تستدعي المتابعة":"✉️ رسالة من أستاذك — دافع للتميز")+"</div><div class='wmsg'>"+msg+"</div>"+(weak.length?"<div class='ww'>مواطن تحتاج انتباهك: "+weak.join(" · ")+"</div>":"")+stats+steps+"</div>";
+  el.style.display="block";
+}
 function paintMeta(){$x("vmeta").textContent=((D.cls||"")+((D.br||D.lv)?(" — "+(D.br||"")+((D.lv?(" / "+D.lv):""))):""))+(META&&META.updatedAt?(" · حُدِّثت "+fmt16(META.updatedAt)):"");renderFresh();paintNote()}
 S.login=function(){cleanFields();var c=$x("code").value.trim();if(!c){showErr(WHY.nocode);return}
   if(!$x("pin").value.trim()){showErr(WHY.nosec);return}
@@ -765,7 +807,7 @@ function show(changed,prev){
   $x("auth").style.display="none";$x("appWrap").style.display="block";$x("tabs").style.display="flex";
   $x("vname").textContent=D.name||"متعلم";
   paintMeta();
-  renderGrades();renderHw();renderSched();renderSup();renderEvo();renderLessons();renderContact();renderGame();
+  renderGrades();renderWarn();renderHw();renderSched();renderSup();renderEvo();renderLessons();renderContact();renderGame();
   if(changed){var nhw=(D.hw||[]).filter(function(h){return !h.sub}).length;notify("مستجدات في بوابة نقطتي","علامات أو واجبات جديدة — الواجبات المعلّقة: "+nhw);paintHwDot()}
   startPoll();
 }
@@ -1107,6 +1149,8 @@ function renderContact(){
   var w=META&&META.whats?String(META.whats).replace(/[^0-9]/g,""):"";
   if(w){hint.textContent="أستاذك يستقبل رسائلك عبر واتساب. اكتب رسالتك بالأسفل ثم اضغط «إرسال عبر واتساب».";hint.style.color="#0f766e"}
   else{hint.textContent="لم يُفعّل الأستاذ بعدُ التواصل عبر واتساب — لن تُرسَل أي رسالة حتى يضيف رقمه.";hint.style.color="#94a3b8"}
+  var ia=$x("installApp");
+  if(ia){ia.innerHTML=(window.Capacitor)?"":"<div style='border-top:1px dashed #e2e8f0;margin-top:12px;padding-top:12px'><a href='https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/student-latest/mawakibati-release.apk' download='mawakibati.apk' style='display:inline-flex;align-items:center;gap:8px;background:#0f766e;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:13px;text-decoration:none'><svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><polyline points='7 10 12 15 17 10'/><line x1='12' y1='15' x2='12' y2='3'/></svg>تحميل تطبيق «مواكبتي» وتثبيته على الهاتف</a><div style='font-size:11px;color:#94a3b8;margin-top:8px'>التثبيت يوفّر إشعارات فورية وتحديثًا تلقائيًا — بعد التثبيت امسح رمز QR الخاص بك ليُربط حسابك تلقائيًا.</div></div>"}
 }
 S.sendMsg=function(){
   var w=META&&META.whats?String(META.whats).replace(/[^0-9]/g,""):"";
