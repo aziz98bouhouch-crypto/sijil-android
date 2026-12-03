@@ -103,11 +103,15 @@ ipcMain.handle('print-pdf', async (event, html, name, opts)=>{
 });
 
 ipcMain.handle('print-doc', async (event, html)=>{
-  let w=null;
+  let w=null,tmp=null;
   try{
     w=new BrowserWindow({show:false,width:900,height:1200,webPreferences:{sandbox:true,contextIsolation:true}});
-    await w.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(String(html||'')));
-    await new Promise(r=>setTimeout(r,400));
+    // ملف مؤقت بدل data: URL: الوثائق الكبيرة (تقارير/كشوف) تتجاوز حدود عنوان data: فتفشل الطباعة
+    tmp=path.join(app.getPath('temp'),'sijil-printdoc-'+Date.now()+'.html');
+    fs.writeFileSync(tmp,String(html||''),'utf8');
+    await w.loadFile(tmp);
+    // مهلة قصيرة لالتقاط الخطوط والصور قبل.snapshot الطباعة
+    await new Promise(r=>setTimeout(r,600));
     const result=await new Promise(resolve=>{
       w.webContents.print({silent:false,printBackground:true,pageSize:'A4'},(ok,reason)=>resolve({ok,reason}));
     });
@@ -115,6 +119,7 @@ ipcMain.handle('print-doc', async (event, html)=>{
   }catch(e){
     return {ok:false,error:String((e&&e.message)||e)};
   }finally{
+    if(tmp){try{fs.unlinkSync(tmp)}catch(e){}}
     try{if(w)setTimeout(()=>{try{w.destroy()}catch(e){}},800);}catch(e){}
   }
 });

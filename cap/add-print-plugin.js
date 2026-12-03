@@ -9,15 +9,20 @@ const srcRoot = path.join(__dirname, 'android', 'app', 'src', 'main', 'java', PK
 
 const PLUGIN_JAVA = `package com.sijil.taqyim.pro;
 
+import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -40,22 +45,44 @@ public class SijilPrintPlugin extends Plugin {
         main.post(new Runnable() {
             @Override
             public void run() {
+                WebView wv = null;
+                FrameLayout holder = null;
                 try {
+                    final Activity activity = getActivity();
                     final Context ctx = getContext();
-                    final WebView wv = new WebView(ctx);
+                    // WebView must be ATTACHED to a window: a detached WebView
+                    // produces a blank print preview on most devices.
+                    ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+                    holder = new FrameLayout(ctx);
+                    holder.setClickable(false);
+                    holder.setFocusable(false);
+                    FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT);
+                    hp.gravity = Gravity.TOP | Gravity.START;
+                    decor.addView(holder, hp);
+
+                    wv = new WebView(ctx);
+                    wv.setBackgroundColor(Color.WHITE);
+                    wv.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
                     wv.getSettings().setJavaScriptEnabled(false);
                     wv.getSettings().setUseWideViewPort(true);
                     wv.getSettings().setLoadWithOverviewMode(true);
                     wv.getSettings().setSupportZoom(false);
-                    float density = ctx.getResources().getDisplayMetrics().density;
-                    int w = Math.max(1, (int) (794 * density));
-                    wv.measure(
-                        View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-                    wv.layout(0, 0, w, Math.max(1, wv.getMeasuredHeight()));
+                    wv.getSettings().setBuiltInZoomControls(false);
+                    wv.getSettings().setDisplayZoomControls(false);
+                    // keep it invisible but laid out
+                    wv.setAlpha(0f);
+                    FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT);
+                    holder.addView(wv, lp);
+                    wv.onResume();
+                    final WebView view = wv;
                     wv.setWebViewClient(new WebViewClient() {
                         @Override
-                        public void onPageFinished(WebView view, String url) {
+                        public void onPageFinished(WebView v, String url) {
+                            // wait for layout/fonts/images to settle
                             main.postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
@@ -68,11 +95,12 @@ public class SijilPrintPlugin extends Plugin {
                                         call.reject("تعذّر الطباعة: " + e.getMessage());
                                     }
                                 }
-                            }, 550);
+                            }, 700);
                         }
                     });
                     wv.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
                 } catch (Exception e) {
+                    try { if (holder != null) ((ViewGroup) holder.getParent()).removeView(holder); } catch (Throwable t) {}
                     call.reject("خطأ في تجهيز الطباعة: " + e.getMessage());
                 }
             }

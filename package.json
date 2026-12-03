@@ -1,13 +1,15 @@
 {
   "name": "sijil-taqyim-pro",
   "productName": "المواكبة التربوية الذكية",
-  "version": "1.0.116",
+  "version": "1.0.117",
   "description": "سجل التقويم والتشخيص والدعم التربوي — مسار ذكي يرافق المتعلم من التقويم إلى النجاح",
   "main": "main.js",
   "author": "Sijil Taqyim",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "prepack": "node cap/stamp-version.js",
+    "predist": "node cap/stamp-version.js",
     "pack": "electron-builder --win dir",
     "dist": "electron-builder --win nsis portable"
   },

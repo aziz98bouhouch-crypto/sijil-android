@@ -7,7 +7,9 @@
     "copy:web": "node copy-web.js",
     "build:android": "npm run copy:web && cap add android || true",
     "sync": "npm run copy:web && cap sync android",
-    "open:android": "cap open android"
+    "open:android": "cap open android",
+    "apk": "node build-apk.js",
+    "apk:build": "node build-apk.js --build"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

@@ -14,7 +14,7 @@ console.log('copied web app ->', dst, '(' + fs.statSync(dst).size + ' bytes)');
 try {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   let html = fs.readFileSync(dst, 'utf8');
-  html = html.split('__APP_VERSION_TOKEN__').join(pkg.version);
+  html = html.replace(/window\.__APP_VERSION__='[^']*'/, "window.__APP_VERSION__='" + pkg.version + "'");
   fs.writeFileSync(dst, html);
   console.log('injected app version ->', pkg.version);
 } catch (e) {

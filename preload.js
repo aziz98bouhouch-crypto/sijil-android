@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('sijilAPI',{
+  isElectron:true,
   printPdf:(html,name,opts)=>ipcRenderer.invoke('print-pdf',html,name||'نموذج_امتحان.pdf',opts||null),
   printDoc:(html)=>ipcRenderer.invoke('print-doc',String(html||'')),
   pickBackupDir:()=>ipcRenderer.invoke('pick-backup-dir'),
