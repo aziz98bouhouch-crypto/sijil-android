@@ -1,5 +1,5 @@
 {
-  "version": "1.0.121",
+  "version": "1.0.122",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.121 — تعريب شامل لواجهة الأستاذ (FR/EN): محرك i18n بقاموس ~3900 مفتاحًا، مبدّل لغة في الإعدادات، قلب الاتجاه RTL/LTR، ترجمة النصوص والسمات والخيارات عبر كل الصفحات، وتطبيق مواكبتي."
+  "notes": "إصدار 1.0.122 — استكمال التعريب: ترجمة سمات data-ask/placeholder المركّبة (تأكيدات الحذف)، وتغطية صفحات المزامنة والنسخ الاحتياطي ومنشئ الامتحانات والإعدادات."
 }
