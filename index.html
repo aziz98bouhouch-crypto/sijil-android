@@ -1690,7 +1690,7 @@ return{now:now,recv:recv,cmp:cmp,valid:s=>!!dec(s),wall:s=>{const m=dec(s);retur
    هنا: نتخلّص من الاتصال فور إغلاقه، ونعيد الفتح مرة واحدة تلقائيًا عند أول عملية فاشلة. */
 const DB=(()=>{
   let db=null,opening=null,useLocal=false;
-  const LK='SJX_'+CORE.db+'_',VERSION=10;
+  const LK='SJX_'+CORE.db+'_',VERSION=11;
   /* stores ضخمة (أرشيف النسخ التلقائية والسلة) لا تُخزَّن في الذاكرة */
   const NO_CACHE={appMeta:1,trash:1,hwPhotos:1};
   const cache=new Map();
@@ -12653,6 +12653,8 @@ var $=function(x){return document.getElementById(x)};
 var uid=function(p){return p+'_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));};
 var now=function(){return new Date().toISOString();};
 var today=function(){return new Date().toISOString().split('T')[0];};
+var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
+
 var Bus=(window.SijilTaqyimCore&&window.SijilTaqyimCore.Bus)||{on:function(){},emit:function(){}};
 var CS_TARGET=20;
 function csLevelTypeOfCycle(c){return c==='college'?'college':'lycee';}
@@ -13044,6 +13046,8 @@ var $=function(x){return document.getElementById(x)};
 var uid=function(p){return p+'_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));};
 var now=function(){return new Date().toISOString();};
 var today=function(){return new Date().toISOString().split('T')[0];};
+var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
+
 var Bus=(window.SijilTaqyimCore&&window.SijilTaqyimCore.Bus)||{on:function(){},emit:function(){}};
 function cdLt(c){return c==='college'?'college':'lycee';}
 function cdLTypeLabel(t){return t==='college'?'السلك الإعدادي':'السلك التأهيلي';}
@@ -13164,6 +13168,8 @@ var $=function(x){return document.getElementById(x)};
 var uid=function(p){return p+'_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));};
 var now=function(){return new Date().toISOString();};
 var today=function(){return new Date().toISOString().split('T')[0];};
+var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
+
 var Bus=(window.SijilTaqyimCore&&window.SijilTaqyimCore.Bus)||{on:function(){},emit:function(){}};
 var DG={levelId:'',classId:'',subjectId:'',cycle:0,schema:null,comps:[],students:[],results:[],plans:[],reassess:[],assess:[],scores:[],att:[],beh:[],scoreMap:{},exams:[],subjects:[],classes:[],levels:[],tab:'studio',latest:{},actMap:{},frawdMap:{},ready:false};
 
@@ -14032,16 +14038,22 @@ return{set:setLang,get:function(){return LANG},tr:tr};
 </style>
 <script>
 /* ===== لائحة العطل والمناسبات + فقاعة التنبيه الرئيسية ===== */
+var $=function(x){return document.getElementById(x)};
+var uid=function(p){return p+'_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));};
+var now=function(){return new Date().toISOString();};
+var today=function(){return new Date().toISOString().split('T')[0];};
+var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
+
 let editHoliId=null;
 function holiDs(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function holiAddDays(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return holiDs(d);}
 async function holiAll(){try{return await DB.all('holidays')||[];}catch(e){return[];}}
-function holiOn(h,ds){return h&&h.start&&h.end&&ds>=h.start&&ds<=h.end;}
+function holiOn(h,ds){if(!h||!h.start)return false;const e=h.end||h.start;return ds>=h.start&&ds<=e;}
 function holiFind(hols,ds){for(const h of hols||[])if(holiOn(h,ds))return h;return null;}
 async function holiApply(id){
  const hols=await holiAll();const h=hols.find(x=>x.id===id);const sessions=await DB.all('scheduleSessions');
  for(const s of sessions){
-  if(h&&s.date&&s.date>=h.start&&s.date<=h.end){
+  if(h&&s.date&&s.date>=h.start&&s.date<=(h.end||h.start)){
    if(s.status==='missed'&&!s.compensated){const r=Object.assign({},s,{status:'holiday',holidayId:h.id,note:'عطلة: '+h.title,updatedAt:now()});await DB.put('scheduleSessions',r);}
   }else if(s.status==='holiday'&&s.holidayId===id){
    const r=Object.assign({},s,{status:'missed',note:'تلقائي: لم يُسجَّل حضور أو غياب',updatedAt:now()});delete r.holidayId;await DB.put('scheduleSessions',r);
@@ -14117,6 +14129,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </style>
 <script>
 /* ===== التوزيع السنوي (Annual Plan) + تنبيهات الرئيسية ===== */
+var $=function(x){return document.getElementById(x)};
+var uid=function(p){return p+'_'+((window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));};
+var now=function(){return new Date().toISOString();};
+var today=function(){return new Date().toISOString().split('T')[0];};
+var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
+
 const AP_TYPES=[['lesson','درس'],['practical','نشاط تطبيقي'],['assessment','فرض / تقويم'],['remediation','دعم / معالجة'],['grading','تصحيح'],['holiday','عطلة'],['buffer','فائض / استدراك']];
 const AP_STATUS=[['','—'],['planned','مخطط'],['in_progress','قيد التنفيذ'],['completed','منجز'],['delayed','متأخر']];
 const AP_ALERT_TYPES=['lesson','practical','assessment','remediation','grading'];
@@ -14150,14 +14168,16 @@ async function apRegenerate(){
  const s1=p.sem1.start,e2=p.sem2.end;if(!s1||!e2)return 0;
  const list=[];const d=new Date(s1+'T00:00:00');const end=new Date(e2+'T00:00:00');
  while(d<=end&&list.length<70){const ws=holiDs(d),we=holiDs(new Date(d.getTime()+6*864e5));const autoH=apWeekHoliday(hols,ws,we);const o=old[ws];let en;
-  if(o&&!(o.autoH&&!autoH)){en=Object.assign({},o,{ws:ws,we:we,sem:apSemOf(p,ws),week:list.length+1});}
+  const untouched=o&&(o.type==='lesson'||o.type==='holiday')&&!o.title&&!o.lessonId&&!String(o.note||'').trim()&&(!o.status||o.status==='planned')&&(o.type==='holiday'||o.hours===(p.weeklyHours||2));
+  if(autoH&&( !o||o.autoH||untouched||o.type==='holiday')){en=Object.assign({},o||{id:uid('ape')},{ws:ws,we:we,sem:apSemOf(p,ws),week:list.length+1,type:'holiday',title:(o&&o.title)||'',hours:0,status:(o&&o.status)||'planned',note:(o&&o.note)||'',lessonId:(o&&o.lessonId)||null,autoH:true});}
+  else if(o&&!(o.autoH&&!autoH)){en=Object.assign({},o,{ws:ws,we:we,sem:apSemOf(p,ws),week:list.length+1});}
   else{en={id:uid('ape'),ws:ws,we:we,sem:apSemOf(p,ws),week:list.length+1,type:autoH?'holiday':'lesson',title:'',hours:autoH?0:(p.weeklyHours||2),status:'planned',note:'',lessonId:null,autoH:!!autoH};}
   list.push(en);d.setDate(d.getDate()+7);}
  p.entries=list;return list.length;
 }
 async function apLoadSelectors(){
  const [subs,levs,ctx]=await Promise.all([DB.all('subjects'),DB.all('levels'),DB.get('appMeta','context').catch(()=>null)]);
- const ss=$('apSubject');if(ss)ss.innerHTML='<option value="">'+esc(tr('اختر المادة'))+'</option>'+(subs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+ const ss=$('apSubject');if(ss){const curS=ss.value;ss.innerHTML='<option value="">'+esc(tr('اختر المادة'))+'</option>'+(subs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(curS)ss.value=curS;}
  const sl=$('apLevel');if(sl){const cur=sl.value;sl.innerHTML='<option value="">— '+esc(tr('عام'))+' —</option>'+(levs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(cur)sl.value=cur;}
  if(ctx&&ctx.value&&ctx.value.ay){const y=$('apYear');if(y&&!y.value)y.value=ctx.value.ay;}
 }
@@ -14236,7 +14256,7 @@ async function renderAnnualPlan(){
    $('apGen').dataset.wired='1';
    $('apGen').onclick=apSavePlan;$('apNew').onclick=()=>{AP=null;apShowSetup();};
    $('apSave').onclick=async()=>{apCollect();AP.updatedAt=now();await DB.put('annualPlans',AP);await apShowPlan();renderHomeAlerts();toast('حُفظ التوزيع السنوي');};
-   $('apRegen').onclick=async()=>{if(!confirm('إعادة توليد الأسابيع من التواريخ؟ ستُحفظ تعديلاتك على الأسابيع الموجودة.'))return;const n=await apRegenerate();apCollect();AP.updatedAt=now();await DB.put('annualPlans',AP);await apShowPlan();toast('وُلِّد '+n+' أسبوعًا');};
+   $('apRegen').onclick=async()=>{if(!confirm('إعادة توليد الأسابيع من التواريخ؟ ستُحفظ تعديلاتك على الأسابيع الموجودة.'))return;apCollect();const n=await apRegenerate();AP.updatedAt=now();await DB.put('annualPlans',AP);await apShowPlan();toast('وُلِّد '+n+' أسبوعًا');};
    $('apJson').onclick=()=>{const blob=new Blob([JSON.stringify(AP,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='annual-plan-'+(AP.subjectId||'')+'.json';a.click();};
    $('apImp').onclick=()=>$('apFile').click();
    $('apFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.entries)throw 0;j.id=apId(j.subjectId,j.levelId,j.year,j.comp||'');await DB.put('annualPlans',j);AP=j;apFillForm();await apShowPlan();renderHomeAlerts();toast('استُوردت الخطة');}catch(e){toast('ملف غير صالح');}ev.target.value='';};
@@ -14291,7 +14311,7 @@ async function renderHomeAlerts(){
   const gb=$('haGo');if(gb)gb.onclick=()=>{try{Router.go('schedule')}catch(e){}setTimeout(()=>{const b=document.querySelector('[data-ztab="annual"]');if(b)b.click();},60);};
  }catch(e){}
 }
-try{const _rhHome=renderHome;renderHome=async function(f){const r=await _rhHome(f);try{renderHomeAlerts()}catch(e){}return r;};}catch(e){}
+try{if(window.Router&&Router.go&&!Router.__haW){var _ga=Router.go;Router.go=function(p){var r=_ga.apply(Router,arguments);if(p==='home')setTimeout(()=>{try{renderHomeAlerts()}catch(e){}},300);return r;};Router.__haW=1;}}catch(e){}
 setInterval(()=>{try{renderHomeAlerts()}catch(e){}},300000);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setTimeout(()=>{try{renderHomeAlerts()}catch(e){}},800);});else setTimeout(()=>{try{renderHomeAlerts()}catch(e){}},800);
 </script>
