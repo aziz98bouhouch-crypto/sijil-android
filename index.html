@@ -13930,7 +13930,25 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "فائض / استدراك":["Marge / rattrapage","Buffer / catch-up"],
 "الأسدوس":["Semestre","Semester"],
 "الدرس / النشاط":["Leçon / activité","Lesson / activity"],
-"ساعات":["Heures","Hours"],};
+"ساعات":["Heures","Hours"],
+"بدأ":["Commencé","Started"],
+"لم يبدأ":["Pas commencé","Not started"],
+"وضعه قيد الإنجاز والدرس السابق منجز":["Le passer en cours — la leçon précédente devient réalisée","Mark in-progress — previous lesson becomes done"],
+"تسجيل أنه لم يبدأ — إن كان متأخرًا يُقترح تعويض":["Noter qu'il n'a pas commencé — un rattrapage est suggéré s'il est en retard","Mark as not started — make-up suggested if late"],
+"سُجّل بدء الإنجاز — الدرس السابق اعتُبر منجزًا":["Début enregistré — la leçon précédente considérée réalisée","Start recorded — previous lesson marked done"],
+"سُجّل «لم يبدأ» — الدرس متأخر، اقترح حصة تعويضية":["«Pas commencé» enregistré — leçon en retard, séance de rattrapage suggérée","«Not started» recorded — lesson late, make-up session suggested"],
+"سُجّل «لم يبدأ»":["«Pas commencé» enregistré","«Not started» recorded"],
+"الأسدوس الأول يوشك على الانتهاء":["Le 1er semestre touche à sa fin","1st semester is ending soon"],
+"اقترح حصص تعويض في الأسودوس الثاني":["Suggérer des séances de rattrapage au 2e semestre","Suggest make-up sessions in 2nd semester"],
+"تبقّى":["Il reste","Remaining"],
+"على نهاية السنة":["avant la fin de l'année","before year end"],
+"البرنامج غير مكتمل":["le programme est incomplet","the plan is incomplete"],
+"اقترح حصص تعويض":["Suggérer des séances de rattrapage","Suggest make-up sessions"],
+"الأسابيع المتبقية":["Semaines restantes","Weeks left"],
+"البرنامج لن يكتمل":["Le programme ne sera pas terminé","The plan won't be completed"],
+"مدّد السنة أو زد الحصص":["Prolongez l'année ou augmentez les séances","Extend the year or add sessions"],
+"حصص الأسبوع:":["Séances/semaine :","Sessions/week:"],
+};
 var LANG='ar';
 function rd(){try{var s=JSON.parse(localStorage.getItem('coreSettings')||'{}')||{};var l=s.lang;return(l==='fr'||l==='en')?l:'ar'}catch(e){return'ar'}}
 function applyAll(){try{scan(document.body)}catch(e){}}
@@ -14118,6 +14136,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #homeAlerts .ha-item .ha-tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #homeAlerts .ha-item .ha-sub{font-size:11px;color:var(--m)}
 #homeAlerts .ha-warn{display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:11px;background:var(--w);background:color-mix(in srgb,var(--w) 14%,transparent);border:1px solid color-mix(in srgb,var(--w) 40%,var(--l));font-size:12.5px;font-weight:700;color:var(--t);margin-bottom:8px;flex-wrap:wrap}
+#homeAlerts .ha-acts{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}
+#homeAlerts .ha-act{border:1px solid var(--a);background:var(--a15);color:var(--a2);border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
+#homeAlerts .ha-act.ghost{border-color:var(--l);background:transparent;color:var(--m)}
+#homeAlerts .ha-act:active{transform:scale(.94)}
 .ap-table td{padding:6px 8px;vertical-align:middle}
 .ap-table select,.ap-table input{padding:5px 7px;font-size:12px;min-height:32px;width:100%}
 .ap-table input[type=number]{width:60px}
@@ -14139,7 +14161,7 @@ const AP_TYPES=[['lesson','درس'],['practical','نشاط تطبيقي'],['asse
 const AP_STATUS=[['','—'],['planned','مخطط'],['in_progress','قيد التنفيذ'],['completed','منجز'],['delayed','متأخر']];
 const AP_ALERT_TYPES=['lesson','practical','assessment','remediation','grading'];
 const AP_ICONS={lesson:'📖',practical:'🧪',assessment:'📝',remediation:'🩹',grading:'✏️',holiday:'📅',buffer:'➕'};
-let AP=null,AP_LESSONS=[],AP_RLINKS=[],AP_COMP='',AP_COMPS=[];
+let AP=null,AP_LESSONS=[],AP_RLINKS=[],AP_COMP='',AP_COMPS=[],AP_SIB=[],AP_TOTH=0;
 const _apCompCache={};
 function apId(sub,lv,yr,comp){return 'ap_'+sub+'_'+(lv||'any')+(comp?'_'+String(comp).replace(/\s+/g,'_'):'')+'_'+String(yr||'gen').replace(/\s+/g,'_');}
 async function apCompsFor(subId){
@@ -14158,7 +14180,7 @@ function apCompOptions(sel){return [['',tr('المادة كاملة')]].concat((
 function apSyncCompUI(){
  const sel=$('apCompSetup');if(sel){sel.innerHTML=apCompOptions(AP_COMP);const f=$('apCompF');if(f)f.style.display=AP_COMPS.length?'':'none';}
  const bar=$('apCompBar');
- if(bar){if(AP&&AP_COMPS.length){bar.style.display='';bar.innerHTML='<span class="muted" style="font-size:12px">'+esc(tr('المكون:'))+'</span> '+[['',tr('المادة كاملة')]].concat(AP_COMPS.map(c=>[c,c])).map(o=>'<button type="button" class="btn'+(String(AP_COMP||'')===String(o[0])?' primary':'')+'" data-apc="'+esc(o[0])+'" style="padding:3px 12px;font-size:12px">'+esc(o[1])+'</button>').join(' ');}else bar.style.display='none';}
+ if(bar){if(AP&&AP_COMPS.length){bar.style.display='';bar.innerHTML=(AP_TOTH?'<span class="muted" style="font-size:11px">'+esc(tr('حصص الأسبوع:'))+' '+AP_TOTH+'</span> ':'')+'<span class="muted" style="font-size:12px">'+esc(tr('المكون:'))+'</span> '+[['',tr('المادة كاملة')]].concat(AP_COMPS.map(c=>[c,c])).map(o=>'<button type="button" class="btn'+(String(AP_COMP||'')===String(o[0])?' primary':'')+'" data-apc="'+esc(o[0])+'" style="padding:3px 12px;font-size:12px">'+esc(o[1])+'</button>').join(' ');}else bar.style.display='none';}
 }
 function apSemOf(p,ws){return ws<(p.sem2&&p.sem2.start)?1:2;}
 function apWeekHoliday(hols,ws,we){let cov=0;const a=new Date(ws+'T00:00:00'),b=new Date(we+'T00:00:00');for(const h of hols||[]){const s=new Date(h.start+'T00:00:00'),e=new Date((h.end||h.start)+'T00:00:00');const lo=a>s?a:s,hi=b<e?b:e;if(lo<=hi)cov+=Math.round((hi-lo)/864e5)+1;}return cov>=4;}
@@ -14200,14 +14222,24 @@ async function apShowPlan(){
  const rate=planned?Math.round(done/planned*100):0;
  const curIdx=es.findIndex(e=>e.ws<=t&&e.we>=t);
  let lastDone=-1;es.forEach((e,i)=>{if(e.status==='completed'&&e.type!=='holiday')lastDone=i;});
- let behind=-1;if(curIdx>0){if(lastDone<0)behind=curIdx;else if(curIdx-lastDone>1)behind=curIdx-lastDone-1;}
+ let behind=-1;if(curIdx>0){behind=lastDone<0?curIdx:Math.max(0,curIdx-lastDone-1);}
+ const fut=es.filter(e=>e.we>=t&&e.type!=='holiday');
+ const remH=fut.reduce((a,e)=>a+(+e.hours||0),0);
+ const capW=fut.length*(AP.weeklyHours||2);
+ const deficit=remH>capW+0.01;
  const semLbl=n=>(AP['sem'+n]&&AP['sem'+n].label)||('الأسدوس '+n);
  $('apKpis').innerHTML=
   '<div class="card stat"><span class="muted">'+esc(tr('الأسابيع'))+'</span><strong>'+es.length+'</strong></div>'+
   '<div class="card stat"><span class="muted">'+esc(tr('الساعات المبرمجة'))+'</span><strong>'+planned+'</strong></div>'+
   '<div class="card stat"><span class="muted">'+esc(tr('الساعات المنجزة'))+'</span><strong>'+done+'</strong></div>'+
   '<div class="card stat"><span class="muted">'+esc(tr('نسبة الإنجاز'))+'</span><strong>'+rate+'%</strong></div>'+
-  '<div class="card stat"><span class="muted">'+esc(tr('حالة السير'))+'</span><strong style="font-size:15px;line-height:1.4">'+(behind>0?'<span class="fail">'+esc(tr('متأخر'))+' ~'+behind+' '+esc(tr('أسبوع'))+'</span>':curIdx>=0?'<span class="pass">'+esc(tr('على المسار'))+'</span>':'<span class="muted">—</span>')+'</strong></div>';
+  '<div class="card stat"><span class="muted">'+esc(tr('الأسابيع المتبقية'))+'</span><strong>'+fut.length+'</strong></div>'+
+  '<div class="card stat"><span class="muted">'+esc(tr('حالة السير'))+'</span><strong style="font-size:15px;line-height:1.4">'+(behind>0?'<span class="fail">'+esc(tr('متأخر'))+' ~'+behind+' '+esc(tr('أسبوع'))+'</span>':curIdx>=0?'<span class="pass">'+esc(tr('على المسار'))+'</span>':'<span class="muted">—</span>')+'</strong></div>'+
+  (deficit?'<div class="card stat" style="border-color:var(--w)"><span class="muted">'+esc(tr('تنبيه'))+'</span><strong style="font-size:13px;line-height:1.4"><span class="fail">'+esc(tr('البرنامج لن يكتمل'))+' — '+esc(tr('مدّد السنة أو زد الحصص'))+'</span></strong></div>':'');
+ try{AP_SIB=(await DB.all('annualPlans').catch(()=>[]))||[];}catch(_){AP_SIB=[];}
+ const sibPlans=(AP_SIB||[]).filter(x=>x&&x.subjectId===AP.subjectId);
+ const totH=sibPlans.length?sibPlans.reduce((a,x)=>a+(x.weeklyHours||0),0):(AP.weeklyHours||2);
+ AP_TOTH=totH;
  const lessons=AP_LESSONS.filter(l=>!AP.subjectId||String(l.subjectId)===String(AP.subjectId));
  const t2=t;
  $('apRows').innerHTML=es.map(e=>{
@@ -14279,6 +14311,28 @@ async function apSavePlan(){
  await apRegenerate();await DB.put('annualPlans',AP);await apShowPlan();renderHomeAlerts();
  toast('وُلِّد التوزيع السنوي — '+AP.entries.length+' أسبوعًا');
 }
+/* ===== إجراءات سريعة على بنود التنبيه: بدأ / لم يبدأ ===== */
+async function apQuickAct(pid,ws,act){
+ try{
+  const p=await DB.get('annualPlans',pid);if(!p)return;
+  const es=p.entries||[];const e=es.find(x=>x.ws===ws);if(!e)return;
+  const t=today();
+  if(act==='start'){
+   e.status='in_progress';
+   const idx=es.indexOf(e);
+   for(let i=idx-1;i>=0;i--){const q=es[i];if(q.type==='holiday'||q.type==='buffer')continue;if(q.status!=='completed')q.status='completed';break;}
+   p.updatedAt=now();await DB.put('annualPlans',p);
+   if(AP&&AP.id===pid){AP=p;try{await apShowPlan()}catch(_){}}
+   toast(tr('سُجّل بدء الإنجاز — الدرس السابق اعتُبر منجزًا'));
+  }else{
+   e.status=(e.we&&e.we<t)?'delayed':'planned';
+   p.updatedAt=now();await DB.put('annualPlans',p);
+   if(AP&&AP.id===pid){AP=p;try{await apShowPlan()}catch(_){}}
+   toast(e.status==='delayed'?tr('سُجّل «لم يبدأ» — الدرس متأخر، اقترح حصة تعويضية'):tr('سُجّل «لم يبدأ»'));
+  }
+  renderHomeAlerts();
+ }catch(e){toast('تعذّر تسجيل الإجراء');}
+}
 /* ===== تنبيهات الرئيسية: دروس/فروض/تصحيح قادمة + تأخر البرنامج ===== */
 async function renderHomeAlerts(){
  try{
@@ -14295,13 +14349,20 @@ async function renderHomeAlerts(){
    let lastDone=-1;es.forEach((e,i)=>{if(e.status==='completed'&&e.type!=='holiday')lastDone=i;});
    let behind=0;if(curIdx>0){behind=lastDone<0?curIdx:Math.max(0,curIdx-lastDone-1);}
    if(behind>1)warns.push('<div class="ha-warn">⚠️ '+pname+': '+esc(tr('متأخر'))+' ~'+behind+' '+esc(tr('أسبوع'))+' '+esc(tr('عن الجدول'))+'</div>');
+   const _sd=n=>es.filter(e=>e.sem===n&&e.type!=='holiday');
+   const _sh=n=>_sd(n).reduce((a,e)=>a+(+e.hours||0),0);
+   const _sdn=n=>_sd(n).filter(e=>e.status==='completed').reduce((a,e)=>a+(+e.hours||0),0);
+   const _dL=ds=>Math.round((new Date(ds+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);
+   if(p.sem1&&p.sem1.end){const dl=_dL(p.sem1.end);if(dl>0&&dl<=21){const pl=_sh(1);if(pl&&_sdn(1)/pl<0.95)warns.push('<div class="ha-warn">📅 '+pname+': '+esc(tr('الأسدوس الأول يوشك على الانتهاء'))+' ('+dl+' '+esc(tr('يوم'))+') — '+esc(tr('الإنجاز'))+' '+Math.round(_sdn(1)/pl*100)+'% — '+esc(tr('اقترح حصص تعويض في الأسودوس الثاني'))+'</div>');}}
+   if(p.sem2&&p.sem2.end){const dl=_dL(p.sem2.end);if(dl>0&&dl<=62){const pl=_sh(1)+_sh(2),dn=_sdn(1)+_sdn(2);if(pl&&dn<pl)warns.push('<div class="ha-warn">⏳ '+pname+': '+esc(tr('تبقّى'))+' ~'+Math.ceil(dl/30)+' '+esc(tr('شهر'))+' '+esc(tr('على نهاية السنة'))+' — '+esc(tr('البرنامج غير مكتمل'))+' ('+Math.round(dn/pl*100)+'%) — '+esc(tr('اقترح حصص تعويض'))+'</div>');}}
    es.forEach(e=>{
     if(!AP_ALERT_TYPES.includes(e.type))return;
     if(e.we<t||e.ws>horizon)return;
     const rc=e.lessonId?rlinks.filter(r=>r.lessonId===e.lessonId).length:0;
     const lnk=e.lessonId&&lesName[e.lessonId]?(' · '+esc(lesName[e.lessonId])):'';
     const rcN=rc?' <span title="'+rc+' '+esc(tr('موارد مرتبطة'))+'">📎'+rc+'</span>':'';
-    items.push({d:e.ws,p:p,e:e,html:'<div class="ha-item"><span class="ha-ic">'+(AP_ICONS[e.type]||'📌')+'</span><span class="ha-tx"><b>'+esc(e.title||lesName[e.lessonId]||tr('حصة بدون عنوان'))+'</b><span class="ha-sub">'+esc(e.ws)+' · '+pname+(e.sem?' · '+esc(tr('الأسدوس'))+' '+e.sem:'')+lnk+'</span></span><span class="pill '+(e.type==='assessment'?'warn':e.type==='grading'?'purple':'info')+'">'+esc(tr((AP_TYPES.find(x=>x[0]===e.type)||['','—'])[1]))+'</span>'+rcN+'</div>'});
+    const acts=(e.type==='lesson'||e.type==='practical')?'<span class="ha-acts"><button class="ha-act" data-apact="start" data-pid="'+esc(p.id)+'" data-ws="'+e.ws+'" title="'+esc(tr('وضعه قيد الإنجاز والدرس السابق منجز'))+'">'+esc(tr('بدأ'))+'</button><button class="ha-act ghost" data-apact="nostart" data-pid="'+esc(p.id)+'" data-ws="'+e.ws+'" title="'+esc(tr('تسجيل أنه لم يبدأ — إن كان متأخرًا يُقترح تعويض'))+'">'+esc(tr('لم يبدأ'))+'</button></span>':'';
+    items.push({d:e.ws,p:p,e:e,html:'<div class="ha-item"><span class="ha-ic">'+(AP_ICONS[e.type]||'📌')+'</span><span class="ha-tx"><b>'+esc(e.title||lesName[e.lessonId]||tr('حصة بدون عنوان'))+'</b><span class="ha-sub">'+esc(e.ws)+' · '+pname+(e.sem?' · '+esc(tr('الأسدوس'))+' '+e.sem:'')+lnk+'</span></span><span class="pill '+(e.type==='assessment'?'warn':e.type==='grading'?'purple':'info')+'">'+esc(tr((AP_TYPES.find(x=>x[0]===e.type)||['','—'])[1]))+'</span>'+acts+rcN+'</div>'});
    });
   }
   items.sort((a,b)=>a.d.localeCompare(b.d));
@@ -14309,6 +14370,7 @@ async function renderHomeAlerts(){
   if(!top.length&&!warns.length){box.innerHTML='';return;}
   box.innerHTML='<div class="card" style="border-inline-start:3px solid var(--a)"><div class="section-title"><h2>📋 '+esc(tr('تنبيهات البرنامج القادمة'))+'</h2></div>'+warns.join('')+(top.length?top.map(x=>x.html).join(''):'<p class="muted">'+esc(tr('لا توجد حصص أو فروض قادمة في الأسبوعين المقبلين'))+'</p>')+'<div class="actions"><button class="btn" id="haGo">'+esc(tr('فتح التوزيع السنوي'))+'</button></div></div>';
   const gb=$('haGo');if(gb)gb.onclick=()=>{try{Router.go('schedule')}catch(e){}setTimeout(()=>{const b=document.querySelector('[data-ztab="annual"]');if(b)b.click();},60);};
+  box.onclick=ev=>{const b=ev.target.closest('.ha-act');if(b)apQuickAct(b.dataset.pid,b.dataset.ws,b.dataset.apact);};
  }catch(e){}
 }
 try{if(window.Router&&Router.go&&!Router.__haW){var _ga=Router.go;Router.go=function(p){var r=_ga.apply(Router,arguments);if(p==='home')setTimeout(()=>{try{renderHomeAlerts()}catch(e){}},300);return r;};Router.__haW=1;}}catch(e){}
