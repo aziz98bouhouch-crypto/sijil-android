@@ -1,5 +1,5 @@
 {
-  "version": "1.0.126",
+  "version": "1.0.127",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.126 — إصلاح خلط الفرنسية داخل الإنجليزية: إعادة بناء ذاكرة الترجمة الجزئية عند كل تبديل لغة."
+  "notes": "إصدار 1.0.127 — تتبع الحصص تلقائي: المنجزة تُسجَّل عند مناداة الحضور، وغير المنجزة تلقائيًا بعد مرور اليوم دون تسجيل، مع إمكانية التعديل."
 }
