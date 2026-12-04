@@ -12094,7 +12094,7 @@ html[data-shell="split"] .app.side-collapsed .appbar .brand{margin-bottom:0}
    function center(){var r=logoEl.getBoundingClientRect();D.cx=r.left+r.width/2;D.cy=r.top+r.height/2;D.dir=(D.cx>window.innerWidth/2)?-1:1;D.R=Math.max(60,Math.min(96,(D.dir<0?D.cx-30:window.innerWidth-D.cx-30)));}
    function open(){cancelAnimationFrame(spinRaf);vel=0;center();dial.classList.remove('out');dial.classList.add('on');logoEl.style.position='relative';logoEl.style.zIndex='960';build();}
    var closeTimer=0;
-   function close(){if(!dial.classList.contains('on'))return;dial.classList.add('out');clearTimeout(closeTimer);closeTimer=setTimeout(function(){dial.classList.remove('on','out');logoEl.style.zIndex='';},230);}
+   function close(){D.open=false;if(!dial.classList.contains('on'))return;dial.classList.add('out');clearTimeout(closeTimer);closeTimer=setTimeout(function(){dial.classList.remove('on','out');logoEl.style.zIndex='';},230);}
    brandEl.style.cursor='pointer';brandEl.title='القائمة السريعة — اسحب للتدوير';
    brandEl.addEventListener('click',function(ev){ev.stopPropagation();if(D.open){close();D.open=false;}else{D.open=true;open();}});
    document.addEventListener('click',function(ev){if(D.open&&!dial.contains(ev.target)&&!brandEl.contains(ev.target)){close();D.open=false;}});
