@@ -1,5 +1,5 @@
 {
-  "version": "1.0.125",
+  "version": "1.0.126",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.125 — زر تغيير اللغة المباشر في الشريط العلوي (دورة عربي/فرنسي/إنجليزي بنقرة واحدة) مع أيقونة كرة أرضية."
+  "notes": "إصدار 1.0.126 — إصلاح خلط الفرنسية داخل الإنجليزية: إعادة بناء ذاكرة الترجمة الجزئية عند كل تبديل لغة."
 }
