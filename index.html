@@ -14161,6 +14161,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #homeAlerts .ha-act{border:1px solid var(--a);background:var(--a15);color:var(--a2);border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
 #homeAlerts .ha-act.ghost{border-color:var(--l);background:transparent;color:var(--m)}
 #homeAlerts .ha-act:active{transform:scale(.94)}
+.ap-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.ap-kpis .card.stat{padding:10px 12px}
+@media(max-width:520px){.ap-kpis{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.ap-kpis .card.stat{padding:8px 10px}}
 .ap-table td{padding:6px 8px;vertical-align:middle}
 .ap-table select,.ap-table input{padding:5px 7px;font-size:12px;min-height:32px;width:100%}
 .ap-table input[type=number]{width:60px}
