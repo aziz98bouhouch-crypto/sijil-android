@@ -864,8 +864,8 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="section-title"><h2>إضافة حصة دعم</h2></div><div class="card"><div class="form three"><div class="field"><label>القسم</label><select id="sgClass"></select></div><div class="field"><label>المادة</label><select id="sgSubject"></select></div><div class="field"><label>اليوم</label><select id="sgDay"></select></div><div class="field"><label>الفترة</label><input id="sgPeriod" type="number" min="1" max="12" value="1"></div><div class="field"><label>ملاحظة</label><input id="sgNote" placeholder="اختياري"></div></div><div class="actions"><button class="btn primary" id="sgAddBtn">تسجيل حصة دعم</button></div></div></div>
 <div id="ztab-ccatch" class="ztab-content" style="display:none"><div class="section-title"><h2>زمان حصص التعويض والدعم</h2></div><div class="card"><div class="form three"><div class="field"><label>القسم</label><select id="ccClass"></select></div><div class="field"><label>إصدار الوثيقة</label><div style="display:flex;gap:8px;align-items:center"><button class="btn primary" id="ccPdf">تصدير PDF</button><button class="btn" id="ccPrint">طباعة</button></div></div></div></div><div id="ccView"></div></div>
 <div id="ztab-holi" class="ztab-content" style="display:none"><div class="section-title"><h2>لائحة العطل والمناسبات</h2></div><div class="card"><p class="muted" style="margin-bottom:10px">سجّل العطل البينية والأيام الوطنية والدولية والأعياد وغيرها — تُلغى الحصص الواقعة فيها تلقائيًا (لا تُحتسب «غير منجزة» ولا تدخل في مقترحات التعويض)، وتظهر فقاعة تنبيه في الرئيسية قبل الموعد بالأيام المحددة وتختفي اليوم الموالي لانتهائه.</p><div class="form three"><div class="field"><label>اسم العطلة / المناسبة</label><input id="hlTitle" placeholder="مثال: العطلة البينية لفصل الربيع"></div><div class="field"><label>النوع</label><select id="hlType"><option value="بينية">عطلة بينية</option><option value="وطنية">يوم وطني</option><option value="دولية">يوم دولي</option><option value="دينية">عيد ديني</option><option value="مدرسية">مناسبة مدرسية</option><option value="أخرى">أخرى</option></select></div><div class="field"><label>من تاريخ</label><input id="hlStart" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="hlEnd" type="date"></div><div class="field"><label>التنبيه قبل (أيام)</label><input id="hlDays" type="number" min="0" max="60" value="5"></div><div class="field" style="display:flex;align-items:flex-end;gap:8px"><button class="btn primary" id="hlSave">حفظ في اللائحة</button><button class="btn" id="hlReset">مسح</button></div></div></div><div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>العطلة / المناسبة</th><th>النوع</th><th>التاريخ</th><th>التنبيه قبل</th><th>الحالة</th><th></th></tr></thead><tbody id="hlRows"></tbody></table></div></div></div><div id="ztab-annual" class="ztab-content" style="display:none"><div class="section-title"><h2>التوزيع السنوي للمادة</h2></div>
-<div class="card" id="apSetup"><p class="muted" style="margin-bottom:10px">خطط توزيع حصص المادة على مدار السنة: أسبوعية تُولَّد تلقائيًا من تاريخي الأسودوسين، تُوسم أسابيع العطل من «لائحة العطل» ولا تُحتسب في الساعات، ويمكن ربط كل أسبوع بدرس من دروس المادة فتظهر موارده المرتبطة في تنبيهات الرئيسية.</p><div class="form three"><div class="field"><label>المادة</label><select id="apSubject"></select></div><div class="field" id="apCompF" style="display:none"><label>المكون</label><select id="apCompSetup"></select></div><div class="field"><label>المستوى (اختياري)</label><select id="apLevel"></select></div><div class="field"><label>السنة الدراسية</label><input id="apYear" placeholder="2026-2027"></div><div class="field"><label>حصص المادة الأسبوعية</label><input id="apHours" type="number" min="1" max="12" value="2"></div><div class="field"><label>الأسدوس الأول — من</label><input id="apS1" type="date"></div><div class="field"><label>إلى</label><input id="apS1e" type="date"></div><div class="field"><label>الأسدوس الثاني — من</label><input id="apS2" type="date"></div><div class="field"><label>إلى</label><input id="apS2e" type="date"></div><div class="field"><label>تسمية الأول</label><input id="apS1l" placeholder="الأسدوس الأول"></div><div class="field"><label>تسمية الثاني</label><input id="apS2l" placeholder="الأسدوس الثاني"></div></div><div class="actions ap-noprint"><button class="btn primary" id="apGen">توليد / حفظ الخطة</button><button class="btn" id="apNew">خطة جديدة</button></div></div>
-<div id="apView" style="display:none"><div class="ap-kpis" id="apKpis"></div><div id="apCompBar" style="display:none;margin-bottom:10px"></div><div class="card"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label>تصفية: الأسدوس</label><select id="apFSem"><option value="">الكل</option><option value="1">الأول</option><option value="2">الثاني</option></select></div><div class="field"><label>النوع</label><select id="apFType"><option value="">الكل</option><option value="lesson">درس</option><option value="practical">نشاط تطبيقي</option><option value="assessment">فرض / تقويم</option><option value="remediation">دعم / معالجة</option><option value="grading">تصحيح</option><option value="holiday">عطلة</option><option value="buffer">فائض / استدراك</option></select></div><div class="field"><label>الحالة</label><select id="apFStat"><option value="">الكل</option><option value="planned">مخطط</option><option value="in_progress">قيد التنفيذ</option><option value="completed">منجز</option><option value="delayed">متأخر</option></select></div><div class="field" style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap" class="ap-noprint"><button class="btn primary ap-noprint" id="apSave">💾 حفظ</button><button class="btn ap-noprint" id="apRegen">🔄 إعادة التوليد</button><button class="btn ap-noprint" id="apJson">⬇ تصدير JSON</button><button class="btn ap-noprint" id="apImp">⬆ استيراد</button><button class="btn ap-noprint" id="apPrint">🖨 طباعة</button><input type="file" id="apFile" accept=".json" style="display:none"></div></div><div class="tablewrap"><table class="table ap-table"><thead><tr><th>أسبوع</th><th>من</th><th>إلى</th><th>النوع</th><th>الدرس / النشاط</th><th>ساعات</th><th>الحالة</th><th>ملاحظة</th><th>درس مرتبط</th></tr></thead><tbody id="apRows"></tbody></table></div></div></div></div>
+<div class="card" id="apSetup"><p class="muted" style="margin-bottom:10px">خطط توزيع حصص المادة على مدار السنة: أسبوعية تُولَّد تلقائيًا من تاريخي الأسودوسين، تُوسم أسابيع العطل من «لائحة العطل» ولا تُحتسب في الساعات، ويمكن ربط كل أسبوع بدرس من دروس المادة فتظهر موارده المرتبطة في تنبيهات الرئيسية.</p><div class="form three"><div class="field"><label>المادة</label><select id="apSubject"></select></div><div class="field" id="apCompF" style="display:none"><label>المكون</label><select id="apCompSetup"></select></div><div class="field"><label>المستوى (اختياري)</label><select id="apLevel"></select></div><div class="field"><label>المسار (مستوى/شعبة/مسلك)</label><select id="apPath"></select></div><div class="field"><label>السنة الدراسية</label><input id="apYear" placeholder="2026-2027"></div><div class="field"><label>حصص المادة الأسبوعية</label><input id="apHours" type="number" min="1" max="12" value="2"></div><div class="field"><label>الأسدوس الأول — من</label><input id="apS1" type="date"></div><div class="field"><label>إلى</label><input id="apS1e" type="date"></div><div class="field"><label>الأسدوس الثاني — من</label><input id="apS2" type="date"></div><div class="field"><label>إلى</label><input id="apS2e" type="date"></div><div class="field"><label>تسمية الأول</label><input id="apS1l" placeholder="الأسدوس الأول"></div><div class="field"><label>تسمية الثاني</label><input id="apS2l" placeholder="الأسدوس الثاني"></div></div><div class="actions ap-noprint"><button class="btn primary" id="apGen">توليد / حفظ الخطة</button><button class="btn" id="apNew">خطة جديدة</button></div></div>
+<div id="apView" style="display:none"><div class="ap-kpis" id="apKpis"></div><div id="apCompBar" style="display:none;margin-bottom:10px"></div><div class="card"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label>تصفية: الأسدوس</label><select id="apFSem"><option value="">الكل</option><option value="1">الأول</option><option value="2">الثاني</option></select></div><div class="field"><label>النوع</label><select id="apFType"><option value="">الكل</option><option value="lesson">درس</option><option value="practical">نشاط تطبيقي</option><option value="assessment">فرض / تقويم</option><option value="remediation">دعم / معالجة</option><option value="grading">تصحيح</option><option value="holiday">عطلة</option><option value="buffer">فائض / استدراك</option></select></div><div class="field"><label>الحالة</label><select id="apFStat"><option value="">الكل</option><option value="planned">مخطط</option><option value="in_progress">قيد التنفيذ</option><option value="completed">منجز</option><option value="delayed">متأخر</option></select></div><div class="field" style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap" class="ap-noprint"><button class="btn primary ap-noprint" id="apSave">💾 حفظ</button><button class="btn ap-noprint" id="apRegen">🔄 إعادة التوليد</button><button class="btn ap-noprint" id="apJson">⬇ تصدير JSON</button><button class="btn ap-noprint" id="apImp">⬆ استيراد</button><button class="btn ap-noprint" id="apPrint">🖨 طباعة</button><button class="btn ap-noprint" id="apEdit">✏️ إعدادات</button><button class="btn danger ap-noprint" id="apDel">🗑 حذف</button><input type="file" id="apFile" accept=".json" style="display:none"></div></div><div class="tablewrap"><table class="table ap-table"><thead><tr><th>أسبوع</th><th>من</th><th>إلى</th><th>النوع</th><th>الدرس / النشاط</th><th>ساعات</th><th>الحالة</th><th>ملاحظة</th><th>درس مرتبط</th></tr></thead><tbody id="apRows"></tbody></table></div></div></div></div>
 </div>
 
 <!-- DIAGNOSIS -->
@@ -13948,6 +13948,10 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "البرنامج لن يكتمل":["Le programme ne sera pas terminé","The plan won't be completed"],
 "مدّد السنة أو زد الحصص":["Prolongez l'année ou augmentez les séances","Extend the year or add sessions"],
 "حصص الأسبوع:":["Séances/semaine :","Sessions/week:"],
+"كل المسارات":["Tous les parcours","All tracks"],
+"عدّل الإعدادات ثم «توليد / حفظ» — تُحفظ تقدمات الأسابيع":["Modifiez les réglages puis «Générer / Enregistrer» — l'avancement des semaines est conservé","Edit the settings then «Generate / Save» — week progress is kept"],
+"حذف هذه الخطة نهائيًا؟":["Supprimer définitivement ce plan ?","Delete this plan permanently?"],
+"مدمجة":["Intégrée","Built-in"],
 };
 var LANG='ar';
 function rd(){try{var s=JSON.parse(localStorage.getItem('coreSettings')||'{}')||{};var l=s.lang;return(l==='fr'||l==='en')?l:'ar'}catch(e){return'ar'}}
@@ -14063,9 +14067,26 @@ var today=function(){return new Date().toISOString().split('T')[0];};
 var tr=function(ar){try{if(window.SIJIL_I18N&&SIJIL_I18N.tr)return SIJIL_I18N.tr(ar);}catch(e){}return ar};
 
 let editHoliId=null;
+const HOLI_FIXED=[
+ {id:'fx_uqda',title:'عيد الوحدة',type:'وطنية',start:'2026-10-31',end:'2026-10-31',notifyDays:5},
+ {id:'fx_masira',title:'ذكرى المسيرة الخضراء',type:'وطنية',start:'2026-11-06',end:'2026-11-06',notifyDays:5},
+ {id:'fx_istiqlal',title:'عيد الاستقلال',type:'وطنية',start:'2026-11-18',end:'2026-11-18',notifyDays:5},
+ {id:'fx_fateh_miladi',title:'فاتح السنة الميلادية',type:'دولية',start:'2027-01-01',end:'2027-01-01',notifyDays:5},
+ {id:'fx_wathiqa',title:'ذكرى تقديم وثيقة الاستقلال',type:'وطنية',start:'2027-01-11',end:'2027-01-11',notifyDays:5},
+ {id:'fx_amazigh',title:'فاتح السنة الأمازيغية',type:'وطنية',start:'2027-01-14',end:'2027-01-14',notifyDays:5},
+ {id:'fx_choghl',title:'عيد الشغل',type:'وطنية',start:'2027-05-01',end:'2027-05-01',notifyDays:5}
+];
 function holiDs(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function holiAddDays(ds,n){const d=new Date(ds+'T00:00:00');d.setDate(d.getDate()+n);return holiDs(d);}
-async function holiAll(){try{return await DB.all('holidays')||[];}catch(e){return[];}}
+async function holiAll(){
+ try{
+  const rows=(await DB.all('holidays'))||[];const fxIds={};HOLI_FIXED.forEach(f=>{fxIds[f.id]=1;});
+  const have={};rows.forEach(r=>{have[r.id]=1;if(fxIds[r.id])r.builtin=true;});
+  const extra=[];
+  for(const f of HOLI_FIXED){if(have[f.id])continue;let del=false;try{del=!!localStorage.getItem('holiDel_'+f.id)}catch(e){}if(!del)extra.push(Object.assign({builtin:true},f));}
+  return rows.concat(extra);
+ }catch(e){return HOLI_FIXED.map(f=>Object.assign({builtin:true},f));}
+}
 function holiOn(h,ds){if(!h||!h.start)return false;const e=h.end||h.start;return ds>=h.start&&ds<=e;}
 function holiFind(hols,ds){for(const h of hols||[])if(holiOn(h,ds))return h;return null;}
 async function holiApply(id){
@@ -14085,10 +14106,10 @@ async function renderHolidays(){
  rows.innerHTML=hols.length?hols.map(h=>{
   const span=h.end&&h.end!==h.start?(h.start+' ← '+h.end):h.start;
   const st=(h.start===t)?'<span class="pass">اليوم</span>':(h.end&&h.end<t)?'<span class="muted">منتهٍ</span>':'<span class="pill info">جارٍ / قادم</span>';
-  return '<tr><td><b>'+esc(h.title)+'</b></td><td>'+esc(h.type||'أخرى')+'</td><td>'+esc(span||'—')+'</td><td>'+(h.notifyDays!=null?h.notifyDays:5)+' '+tr('أيام')+'</td><td>'+st+'</td><td><button class="btn" data-hl-edit="'+esc(h.id)+'">تعديل</button> <button class="btn danger" data-hl-del="'+esc(h.id)+'">حذف</button></td></tr>';
+  return '<tr><td><b>'+esc(h.title)+'</b>'+(h.builtin?' <span class="pill" style="font-size:9px;padding:2px 7px">مدمجة</span>':'')+'</td><td>'+esc(h.type||'أخرى')+'</td><td>'+esc(span||'—')+'</td><td>'+(h.notifyDays!=null?h.notifyDays:5)+' '+tr('أيام')+'</td><td>'+st+'</td><td><button class="btn" data-hl-edit="'+esc(h.id)+'">تعديل</button> <button class="btn danger" data-hl-del="'+esc(h.id)+'">حذف</button></td></tr>';
  }).join(''):'<tr><td colspan="6" class="muted">لا توجد أعطال أو مناسبات مسجلة — أضف أول عطلة من النموذج أعلاه.</td></tr>';
  document.querySelectorAll('[data-hl-edit]').forEach(b=>b.onclick=()=>{const h=hols.find(x=>x.id===b.dataset.hlEdit);if(!h)return;editHoliId=h.id;$('hlTitle').value=h.title||'';$('hlType').value=h.type||'أخرى';$('hlStart').value=h.start||'';$('hlEnd').value=h.end||h.start||'';$('hlDays').value=h.notifyDays!=null?h.notifyDays:5;$('hlTitle').focus();});
- document.querySelectorAll('[data-hl-del]').forEach(b=>b.onclick=async()=>{const h=hols.find(x=>x.id===b.dataset.hlDel);if(!h)return;if(!confirm('حذف «'+h.title+'» من اللائحة؟ ستعود حصصها إلى «غير منجزة» إن كانت ملغاة.'))return;await DB.remove('holidays',h.id);await holiApply(h.id);renderHolidays();try{renderSessions()}catch(e){}try{renderTrack()}catch(e){}renderHoliBubble();toast('حُذفت العطلة');});
+ document.querySelectorAll('[data-hl-del]').forEach(b=>b.onclick=async()=>{const h=hols.find(x=>x.id===b.dataset.hlDel);if(!h)return;if(!confirm('حذف «'+h.title+'» من اللائحة؟'+(h.builtin?' (عطلة مدمجة — لن تظهر مجددًا)':'')+' ستعود حصصها إلى «غير منجزة» إن كانت ملغاة.'))return;if(/^fx_/.test(h.id||'')){try{localStorage.setItem('holiDel_'+h.id,'1')}catch(e){}}await DB.remove('holidays',h.id);await holiApply(h.id);renderHolidays();try{renderSessions()}catch(e){}try{renderTrack()}catch(e){}renderHoliBubble();toast('حُذفت العطلة');});
 }
 async function saveHoliday(){
  const title=($('hlTitle').value||'').trim(),type=$('hlType').value,s=$('hlStart').value,e=$('hlEnd').value||s,nd=parseInt($('hlDays').value,10);
@@ -14162,25 +14183,70 @@ const AP_STATUS=[['','—'],['planned','مخطط'],['in_progress','قيد الت
 const AP_ALERT_TYPES=['lesson','practical','assessment','remediation','grading'];
 const AP_ICONS={lesson:'📖',practical:'🧪',assessment:'📝',remediation:'🩹',grading:'✏️',holiday:'📅',buffer:'➕'};
 let AP=null,AP_LESSONS=[],AP_RLINKS=[],AP_COMP='',AP_COMPS=[],AP_SIB=[],AP_TOTH=0;
+let _apSubjTouched=false,_apPathTouched=false;
 const _apCompCache={};
-function apId(sub,lv,yr,comp){return 'ap_'+sub+'_'+(lv||'any')+(comp?'_'+String(comp).replace(/\s+/g,'_'):'')+'_'+String(yr||'gen').replace(/\s+/g,'_');}
-async function apCompsFor(subId){
+function apId(sub,lv,yr,comp,ctxStr){const san=s=>String(s||'').replace(/\s+/g,'_');return 'ap_'+sub+'_'+(lv||'any')+(ctxStr?'_'+san(ctxStr):'')+(comp?'_'+san(comp):'')+'_'+san(yr||'gen');}
+function apCtxParse(s){const p=String(s||'').split('|');return{cycle:p[0]||'',level:p[1]||'',branch:p[2]||'',track:p[3]||''};}
+function apCtxStr(c){return [c.cycle,c.level,c.branch,c.track].map(x=>String(x||'')).join('|');}
+function apCtxLabel(s){const c=apCtxParse(s);return [c.cycle==='college'?'إعدادي':c.cycle==='qualifying'?'تأهيلي':'',c.level,c.branch,c.track].filter(Boolean).join(' · ');}
+async function apCurriculumDoc(){try{return await DB.get('curriculum','main')||null;}catch(e){return null;}}
+function apCycleRoot(doc,key){const roots=(doc&&doc.roots)||[];if(!roots.length)return null;const want=key==='college';return roots.find(r=>want?/إعدادي/.test(r.name||''):/تأهيلي/.test(r.name||''))||roots[want?0:roots.length-1]||roots[0];}
+function apFindChild(node,name,kind){if(!node||!name)return null;const cs=(node.children||[]).filter(c=>c.kind===kind);const n=String(name).trim();return cs.find(c=>String(c.name||'').trim()===n)||cs.find(c=>String(c.name||'').trim().includes(n))||null;}
+async function apCompsFor(subId,ctxStr){
  if(!subId)return[];
- if(_apCompCache[subId])return _apCompCache[subId];
+ const ck=subId+'|'+(ctxStr||'');if(_apCompCache[ck])return _apCompCache[ck];
  let out=[];
  try{
   const subs=await DB.all('subjects');const s=(subs||[]).find(x=>x.id===subId);const name=s?String(s.name||'').trim():'';
-  if(name){const doc=await DB.get('curriculum','main');const seen=new Set();
-   const walk=arr=>{for(const nd of arr||[]){if(nd.kind==='subject'&&String(nd.name||'').trim()===name){(nd.topics||[]).forEach(t=>{t=String(t||'').trim();if(t&&!seen.has(t)){seen.add(t);out.push(t);}});}if(nd.children&&nd.children.length)walk(nd.children);}};
-   if(doc&&doc.roots)walk(doc.roots);}
+  if(name){
+   const doc=await apCurriculumDoc();const ctx=apCtxParse(ctxStr);
+   if(doc&&ctx.level){
+    const lv=apFindChild(apCycleRoot(doc,ctx.cycle),ctx.level,'level');
+    const br=ctx.branch?apFindChild(lv,ctx.branch,'branch'):((lv&&(lv.children||[]).find(c=>c.kind==='branch'))||null);
+    const tr=ctx.track&&br?apFindChild(br,ctx.track,'track'):((br&&(br.children||[]).find(c=>c.kind==='track'))||null);
+    const seen=new Set();
+    for(const node of [tr,br,lv]){
+     const hit=((node&&node.children)||[]).find(c=>c.kind==='subject'&&String(c.name||'').trim()===name);
+     if(hit&&(hit.topics||[]).length){(hit.topics||[]).forEach(t=>{t=String(t||'').trim();if(t&&!seen.has(t)){seen.add(t);out.push(t);}});break;}
+    }
+   }else if(doc){
+    const seen=new Set();
+    const walk=arr=>{for(const nd of arr||[]){if(nd.kind==='subject'&&String(nd.name||'').trim()===name){(nd.topics||[]).forEach(t=>{t=String(t||'').trim();if(t&&!seen.has(t)){seen.add(t);out.push(t);}});}if(nd.children&&nd.children.length)walk(nd.children);}};
+    walk(doc.roots||[]);
+   }
+  }
  }catch(e){}
- return _apCompCache[subId]=out;
+ return _apCompCache[ck]=out;
+}
+async function apLoadPaths(){
+ const sel=$('apPath');if(!sel)return;
+ const cur=sel.value;const doc=await apCurriculumDoc();const opts=[['','— '+esc(tr('كل المسارات'))+' —']];const seen=new Set();
+ if(doc&&doc.roots&&doc.roots.length){
+  const walk=(nd,p)=>{
+   const q=Object.assign({},p);
+   if(nd.kind==='level')q.level=nd.name;else if(nd.kind==='branch')q.branch=nd.name;else if(nd.kind==='track')q.track=nd.name;
+   if(((nd.children)||[]).some(c=>c.kind==='subject')){const cs=apCtxStr(q);if(!seen.has(cs)){seen.add(cs);opts.push([cs,[q.cycle==='college'?'إعدادي':'تأهيلي',q.level,q.branch,q.track].filter(Boolean).join(' · ')]);}}
+   for(const ch of nd.children||[])if(ch.kind!=='subject')walk(ch,q);
+  };
+  for(const root of doc.roots){const cyc=/إعدادي/.test(root.name||'')?'college':'qualifying';for(const ch of root.children||[])walk(ch,{cycle:cyc,level:'',branch:'',track:''});}
+ }
+ sel.innerHTML=opts.map(o=>'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>').join('');
+ if(cur&&[...sel.options].some(o=>o.value===cur)){sel.value=cur;return;}
+ if(!_apPathTouched){
+  try{const sub=$('apSubject')?$('apSubject').value:'',yr=$('apYear')?$('apYear').value.trim():'';
+   if(sub&&yr){const plans=await DB.all('annualPlans');const hit=(plans||[]).find(p=>p&&p.subjectId===sub&&String(p.year||'')===yr&&p.ctxStr&&[...sel.options].some(o=>o.value===p.ctxStr));if(hit){sel.value=hit.ctxStr;return;}}
+  }catch(e){}
+  try{const cx=(await DB.get('appMeta','context'))||{};const cv=(cx&&cx.value)||{};const wantC=cv.cycle==='college'?'college':'qualifying';
+   const match=opts.slice(1).map(o=>({o,c:apCtxParse(o[0])})).filter(x=>x.c.level===(cv.level||'')&&(x.c.cycle===wantC||!cv.cycle)&&(!cv.branch||x.c.branch===cv.branch)&&(!cv.track||x.c.track===cv.track));
+   const best=match.find(x=>x.c.branch===(cv.branch||'')&&x.c.track===(cv.track||''))||match[0];
+   if(best)sel.value=best.o[0];
+ }catch(e){}}
 }
 function apCompOptions(sel){return [['',tr('المادة كاملة')]].concat((AP_COMPS||[]).map(c=>[c,c])).map(o=>'<option value="'+esc(o[0])+'"'+(String(sel||'')===String(o[0])?' selected':'')+'>'+esc(o[1])+'</option>').join('');}
 function apSyncCompUI(){
  const sel=$('apCompSetup');if(sel){sel.innerHTML=apCompOptions(AP_COMP);const f=$('apCompF');if(f)f.style.display=AP_COMPS.length?'':'none';}
  const bar=$('apCompBar');
- if(bar){if(AP&&AP_COMPS.length){bar.style.display='';bar.innerHTML=(AP_TOTH?'<span class="muted" style="font-size:11px">'+esc(tr('حصص الأسبوع:'))+' '+AP_TOTH+'</span> ':'')+'<span class="muted" style="font-size:12px">'+esc(tr('المكون:'))+'</span> '+[['',tr('المادة كاملة')]].concat(AP_COMPS.map(c=>[c,c])).map(o=>'<button type="button" class="btn'+(String(AP_COMP||'')===String(o[0])?' primary':'')+'" data-apc="'+esc(o[0])+'" style="padding:3px 12px;font-size:12px">'+esc(o[1])+'</button>').join(' ');}else bar.style.display='none';}
+ if(bar){if(AP&&AP_COMPS.length){const pl=AP.ctxStr?apCtxLabel(AP.ctxStr):'';bar.style.display='';bar.innerHTML=(pl?'<span class="muted" style="font-size:11px">🧭 '+esc(pl)+'</span> ':'')+(AP_TOTH?'<span class="muted" style="font-size:11px">'+esc(tr('حصص الأسبوع:'))+' '+AP_TOTH+'</span> ':'')+'<span class="muted" style="font-size:12px">'+esc(tr('المكون:'))+'</span> '+[['',tr('المادة كاملة')]].concat(AP_COMPS.map(c=>[c,c])).map(o=>'<button type="button" class="btn'+(String(AP_COMP||'')===String(o[0])?' primary':'')+'" data-apc="'+esc(o[0])+'" style="padding:3px 12px;font-size:12px">'+esc(o[1])+'</button>').join(' ');}else bar.style.display='none';}
 }
 function apSemOf(p,ws){return ws<(p.sem2&&p.sem2.start)?1:2;}
 function apWeekHoliday(hols,ws,we){let cov=0;const a=new Date(ws+'T00:00:00'),b=new Date(we+'T00:00:00');for(const h of hols||[]){const s=new Date(h.start+'T00:00:00'),e=new Date((h.end||h.start)+'T00:00:00');const lo=a>s?a:s,hi=b<e?b:e;if(lo<=hi)cov+=Math.round((hi-lo)/864e5)+1;}return cov>=4;}
@@ -14199,14 +14265,19 @@ async function apRegenerate(){
 }
 async function apLoadSelectors(){
  const [subs,levs,ctx]=await Promise.all([DB.all('subjects'),DB.all('levels'),DB.get('appMeta','context').catch(()=>null)]);
- const ss=$('apSubject');if(ss){const curS=ss.value;ss.innerHTML='<option value="">'+esc(tr('اختر المادة'))+'</option>'+(subs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(curS)ss.value=curS;}
- const sl=$('apLevel');if(sl){const cur=sl.value;sl.innerHTML='<option value="">— '+esc(tr('عام'))+' —</option>'+(levs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(cur)sl.value=cur;}
+ const cv=(ctx&&ctx.value)||{};
+ const ss=$('apSubject');if(ss){const curS=ss.value;ss.innerHTML='<option value="">'+esc(tr('اختر المادة'))+'</option>'+(subs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(curS)ss.value=curS;
+  if(!ss.value&&!_apSubjTouched){try{const ts=await DB.get('appMeta','teacherSubject');const act=ts&&ts.value&&ts.value.activeId;if(act&&[...ss.options].some(o=>o.value===act))ss.value=act;}catch(e){}}}
+ const sl=$('apLevel');if(sl){const cur=sl.value;sl.innerHTML='<option value="">— '+esc(tr('عام'))+' —</option>'+(levs||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(cur)sl.value=cur;
+  if(!sl.value&&cv.level){const m=(levs||[]).find(x=>String(x.name||'').trim()===String(cv.level).trim()&&(!cv.cycle||x.cycle===cv.cycle));if(m)sl.value=m.id;}}
+ await apLoadPaths();
  if(ctx&&ctx.value&&ctx.value.ay){const y=$('apYear');if(y&&!y.value)y.value=ctx.value.ay;}
 }
 function apFillForm(){
  if(!AP)return;const p=AP;
  $('apSubject').value=p.subjectId||'';$('apLevel').value=p.levelId||'';$('apYear').value=p.year||'';
- if($('apCompSetup'))$('apCompSetup').value=p.comp||'';
+ if($('apPath'))$('apPath').value=p.ctxStr||'';
+ if($('apCompSetup')){AP_COMP=p.comp||'';$('apCompSetup').value=p.comp||'';}
  $('apHours').value=p.weeklyHours||2;
  $('apS1').value=(p.sem1&&p.sem1.start)||'';$('apS1e').value=(p.sem1&&p.sem1.end)||'';
  $('apS2').value=(p.sem2&&p.sem2.start)||'';$('apS2e').value=(p.sem2&&p.sem2.end)||'';
@@ -14237,7 +14308,7 @@ async function apShowPlan(){
   '<div class="card stat"><span class="muted">'+esc(tr('حالة السير'))+'</span><strong style="font-size:15px;line-height:1.4">'+(behind>0?'<span class="fail">'+esc(tr('متأخر'))+' ~'+behind+' '+esc(tr('أسبوع'))+'</span>':curIdx>=0?'<span class="pass">'+esc(tr('على المسار'))+'</span>':'<span class="muted">—</span>')+'</strong></div>'+
   (deficit?'<div class="card stat" style="border-color:var(--w)"><span class="muted">'+esc(tr('تنبيه'))+'</span><strong style="font-size:13px;line-height:1.4"><span class="fail">'+esc(tr('البرنامج لن يكتمل'))+' — '+esc(tr('مدّد السنة أو زد الحصص'))+'</span></strong></div>':'');
  try{AP_SIB=(await DB.all('annualPlans').catch(()=>[]))||[];}catch(_){AP_SIB=[];}
- const sibPlans=(AP_SIB||[]).filter(x=>x&&x.subjectId===AP.subjectId);
+ const sibPlans=(AP_SIB||[]).filter(x=>x&&x.subjectId===AP.subjectId&&(x.ctxStr||'')===(AP.ctxStr||''));
  const totH=sibPlans.length?sibPlans.reduce((a,x)=>a+(x.weeklyHours||0),0):(AP.weeklyHours||2);
  AP_TOTH=totH;
  const lessons=AP_LESSONS.filter(l=>!AP.subjectId||String(l.subjectId)===String(AP.subjectId));
@@ -14279,24 +14350,29 @@ async function renderAnnualPlan(){
  try{
   await apLoadSelectors();
   const sub=$('apSubject')?$('apSubject').value:'',lv=$('apLevel')?$('apLevel').value:'',yr=$('apYear')?$('apYear').value.trim():'';
-  AP_COMPS=await apCompsFor(sub);if(AP_COMP&&!AP_COMPS.includes(AP_COMP))AP_COMP='';apSyncCompUI();
-  AP=(sub&&yr)?await DB.get('annualPlans',apId(sub,lv,yr,AP_COMP)):null;
+  const path=$('apPath')?$('apPath').value:'';
+  AP_COMPS=await apCompsFor(sub,path);if(AP_COMP&&!AP_COMPS.includes(AP_COMP))AP_COMP='';apSyncCompUI();
+  AP=(sub&&yr)?await DB.get('annualPlans',apId(sub,lv,yr,AP_COMP,path)):null;
   if(AP&&AP.entries&&AP.entries.length){apFillForm();await apShowPlan();}
   else{AP=null;apShowSetup();}
   // wire once
   if(!$('apGen').dataset.wired){
    $('apGen').dataset.wired='1';
-   $('apGen').onclick=apSavePlan;$('apNew').onclick=()=>{AP=null;apShowSetup();};
+   $('apGen').onclick=apSavePlan;$('apNew').onclick=()=>{AP=null;_apSubjTouched=_apPathTouched=false;AP_COMP='';apShowSetup();};
    $('apSave').onclick=async()=>{apCollect();AP.updatedAt=now();await DB.put('annualPlans',AP);await apShowPlan();renderHomeAlerts();toast('حُفظ التوزيع السنوي');};
    $('apRegen').onclick=async()=>{if(!confirm('إعادة توليد الأسابيع من التواريخ؟ ستُحفظ تعديلاتك على الأسابيع الموجودة.'))return;apCollect();const n=await apRegenerate();AP.updatedAt=now();await DB.put('annualPlans',AP);await apShowPlan();toast('وُلِّد '+n+' أسبوعًا');};
    $('apJson').onclick=()=>{const blob=new Blob([JSON.stringify(AP,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='annual-plan-'+(AP.subjectId||'')+'.json';a.click();};
    $('apImp').onclick=()=>$('apFile').click();
-   $('apFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.entries)throw 0;j.id=apId(j.subjectId,j.levelId,j.year,j.comp||'');await DB.put('annualPlans',j);AP=j;apFillForm();await apShowPlan();renderHomeAlerts();toast('استُوردت الخطة');}catch(e){toast('ملف غير صالح');}ev.target.value='';};
+   $('apFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||!j.entries)throw 0;j.id=apId(j.subjectId,j.levelId,j.year,j.comp||'',j.ctxStr||'');await DB.put('annualPlans',j);AP=j;apFillForm();await apShowPlan();renderHomeAlerts();toast('استُوردت الخطة');}catch(e){toast('ملف غير صالح');}ev.target.value='';};
    $('apPrint').onclick=()=>window.print();
    ['apFSem','apFType','apFStat'].forEach(id=>{const el=$(id);if(el)el.onchange=apApplyFilters;});
-   ['apSubject','apLevel','apYear'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{clearTimeout(el._t);el._t=setTimeout(renderAnnualPlan,400);};});
+   ['apSubject','apLevel','apYear','apPath'].forEach(id=>{const el=$(id);if(el)el.onchange=()=>{clearTimeout(el._t);el._t=setTimeout(renderAnnualPlan,400);};});
    const cs=$('apCompSetup');if(cs)cs.onchange=()=>{AP_COMP=cs.value;renderAnnualPlan();};
    const cb=$('apCompBar');if(cb)cb.onclick=ev=>{const b=ev.target.closest('[data-apc]');if(b){AP_COMP=b.dataset.apc;renderAnnualPlan();}};
+   if($('apSubject'))$('apSubject').addEventListener('change',()=>{_apSubjTouched=true;});
+   if($('apPath'))$('apPath').addEventListener('change',()=>{_apPathTouched=true;});
+   if($('apEdit'))$('apEdit').onclick=async()=>{try{apCollect();if(AP){AP.updatedAt=now();await DB.put('annualPlans',AP);}}catch(e){}apFillForm();apShowSetup();toast(tr('عدّل الإعدادات ثم «توليد / حفظ» — تُحفظ تقدمات الأسابيع'));};
+   if($('apDel'))$('apDel').onclick=async()=>{if(!AP)return;if(!confirm(tr('حذف هذه الخطة نهائيًا؟')))return;await DB.remove('annualPlans',AP.id);AP=null;apShowSetup();renderHomeAlerts();toast(tr('حُذفت الخطة'));};
   }
  }catch(e){console.error(e);}
 }
@@ -14307,7 +14383,10 @@ async function apSavePlan(){
  if(!s1||!e1||!s2||!e2)return toast('حدد تاريخي الأسودوسين');
  if(!(s1<e1&&s2<e2))return toast('تواريخ غير منطقية');
  const _lv=lv?await DB.get('levels',lv):null;const lvName=_lv?_lv.name:'';
- AP={id:apId(sub,lv,yr,AP_COMP),subjectId:sub,levelId:lv||null,levelName:lvName,year:yr,comp:AP_COMP||'',compName:AP_COMP||'',weeklyHours:parseInt($('apHours').value)||2,sem1:{start:s1,end:e1,label:$('apS1l').value||'الأسدوس الأول'},sem2:{start:s2,end:e2,label:$('apS2l').value||'الأسدوس الثاني'},entries:[],createdAt:now(),updatedAt:now()};
+ const path=$('apPath')?$('apPath').value:'';const ctx=apCtxParse(path);
+ const id=apId(sub,lv,yr,AP_COMP,path);
+ const old=await DB.get('annualPlans',id).catch(()=>null);
+ AP={id:id,subjectId:sub,levelId:lv||null,levelName:lvName,year:yr,ctxStr:path,ctx:ctx,ctxLabel:apCtxLabel(path),comp:AP_COMP||'',compName:AP_COMP||'',weeklyHours:parseInt($('apHours').value)||2,sem1:{start:s1,end:e1,label:$('apS1l').value||'الأسدوس الأول'},sem2:{start:s2,end:e2,label:$('apS2l').value||'الأسدوس الثاني'},entries:(old&&old.entries&&old.entries.length)?old.entries:[],createdAt:(old&&old.createdAt)||now(),updatedAt:now()};
  await apRegenerate();await DB.put('annualPlans',AP);await apShowPlan();renderHomeAlerts();
  toast('وُلِّد التوزيع السنوي — '+AP.entries.length+' أسبوعًا');
 }
