@@ -984,7 +984,8 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
         <div class="field"><label>الكفاءة المرتبطة</label><select id="lessonCompetency"><option value="">غير مرتبط</option></select></div>
         <div class="field"><label>الترتيب</label><input id="lessonOrder" type="number" value="1" min="1"></div>
         <div class="field"><label>حصص/أسبوع <small class="muted">(كل حصة = ساعة)</small></label><input id="lessonHours" type="number" value="1" min="0" max="10" step="0.5"></div>
-        <div class="field"><label>المستوى/الشعبة <small class="muted">(اختياري — يقيّد الدرس في التوزيع الذكي)</small></label><input id="lessonScope" placeholder="مثال: جذع مشترك علمي"></div>
+        <div class="field"><label>المستوى/الشعبة <small class="muted">(اختياري — يقيّد الدرس في التوزيع الذكي)</small></label><input id="lessonScope" placeholder="مثال: تأهيلي · جذع مشترك"></div>
+        <div class="field"><label>المكوّن <small class="muted">(تاريخ / جغرافيا…)</small></label><input id="lessonComp" placeholder="مثال: تاريخ"></div>
         <div class="field"><label>الوصف</label><textarea id="lessonDesc" rows="3" placeholder="وصف الدرس"></textarea></div>
       </div>
       <div class="actions"><button class="btn primary" id="addLesson">إضافة درس</button></div>
@@ -992,7 +993,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 
     <div class="section-title"><h2>قائمة الدروس</h2></div>
     <div class="card tablewrap">
-      <table class="table"><thead><tr><th>الدرس</th><th>المادة</th><th>المستوى</th><th>الكفاءة</th><th>الترتيب</th><th>حصص/أسبوع</th><th>النطاق</th><th>إجراءات</th></tr></thead><tbody id="lessonRows"></tbody></table>
+      <table class="table"><thead><tr><th>الدرس</th><th>المادة</th><th>المستوى</th><th>الكفاءة</th><th>الترتيب</th><th>حصص/أسبوع</th><th>المكوّن</th><th>النطاق</th><th>إجراءات</th></tr></thead><tbody id="lessonRows"></tbody></table>
     </div>
   </div>
 
@@ -3215,8 +3216,8 @@ async function renderLessons(){
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
   const compMap=Object.fromEntries(competencies.map(c=>[c.id,c.name]));
   const rows=lessons.sort((a,b)=>a.order-b.order);
-  $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.scope||'—')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="8">لا توجد دروس مسجلة</td></tr>';
-  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonDesc').value=l.description||'';$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.comp||'—')+'</td><td>'+esc(l.scope||'—')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="9">لا توجد دروس مسجلة</td></tr>';
+  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonComp').value=l.comp||'';$('lessonDesc').value=l.description||'';$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
   document.querySelectorAll('[data-del-lesson]').forEach(b=>b.onclick=async()=>{await DB.remove('lessons',b.dataset.delLesson);renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;toast('تم الحذف')});
 }
 let editLessonId=null;
@@ -3264,11 +3265,11 @@ async function addResource(){
 async function addLesson(){
   const title=$('lessonTitle').value.trim(),subjectId=$('lessonSubject').value,level=parseInt($('lessonLevel').value);
   const competencyId=$('lessonCompetency').value,order=parseInt($('lessonOrder').value)||1,description=$('lessonDesc').value.trim();
-  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,scope=($('lessonScope')?$('lessonScope').value.trim():'');
+  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,scope=($('lessonScope')?$('lessonScope').value.trim():''),comp=($('lessonComp')?$('lessonComp').value.trim():'');
   if(!title||!subjectId)return toast('أدخل عنوان الدرس والمادة');
-  if(editLessonId){const old=await DB.get('lessons',editLessonId);if(old){await DB.put('lessons',{...old,title,subjectId,level,competencyId:competencyId||null,order,hours,scope,description,updatedAt:now()});editLessonId=null;$('addLesson').textContent='إضافة درس';$('lessonTitle').value='';$('lessonDesc').value='';toast('تم تعديل الدرس');renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;return;}}
-  await DB.put('lessons',{id:uid('lesson'),title,subjectId,level,competencyId:competencyId||null,order,hours,scope,description,createdAt:now()});
-  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';
+  if(editLessonId){const old=await DB.get('lessons',editLessonId);if(old){await DB.put('lessons',{...old,title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,description,updatedAt:now()});editLessonId=null;$('addLesson').textContent='إضافة درس';$('lessonTitle').value='';$('lessonDesc').value='';toast('تم تعديل الدرس');renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;return;}}
+  await DB.put('lessons',{id:uid('lesson'),title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,description,createdAt:now()});
+  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';if($('lessonComp'))$('lessonComp').value='';
   toast('تمت إضافة الدرس');
   renderLessons();
   $('rLessonCount').textContent=(await DB.all('lessons')).length;
@@ -12256,7 +12257,7 @@ html[data-layout="smart"] .page.active>.sec-group:has(#exPreview) .ex-svgbox{max
 @media(max-width:640px){.exh-logos{grid-template-columns:1fr}}
 </style>
 <!-- __RENDERSYNC_INJECTED_2026__ -->
-<script>window.__APP_VERSION__='1.0.132';</script>
+<script>window.__APP_VERSION__='1.0.131';</script>
 <style>#updBanner{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6000;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--p);border:1px solid var(--l);box-shadow:0 10px 30px rgba(2,6,23,.25);font-size:13px;font-weight:700;max-width:92vw}#updBanner.show{display:flex}</style>
 <script>
 (function(){try{var MANIFEST='https://raw.githubusercontent.com/aziz98bouhouch-crypto/sijil-android/main/android-update.json';var isCap=!!window.Capacitor;var api=window.sijilAPI;var hasElectronUpdater=api&&typeof api.updaterState==='function';var banner=document.createElement('div');banner.id='updBanner';document.body.appendChild(banner);function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}function render(s){s=s||{};var st=s.status;if(!st||st==='idle'){banner.classList.remove('show');return;}var html='';if(st==='checking')html='🔄 جارٍ التحقق من التحديثات…';else if(st==='available')html='⬇️ توفّر تحديث '+(esc(s.version))+' — جارٍ التنزيل…';else if(st==='downloading')html='⬇️ تنزيل التحديث… '+(s.percent||0)+'%';else if(st==='downloaded')html='✅ التحديث '+(esc(s.version))+' جاهز — <button class="btn primary" id="updAct">إعادة التشغيل الآن</button> <button class="btn" id="updDismiss">لاحقًا</button>';else if(st==='up-to-date')html='✔️ أنت على أحدث إصدار';else if(st==='error')html='⚠️ تعذّر التحقق من التحديث';else if(st==='phone-available')html='⬆️ تحديث متاح '+(esc(s.version))+' — <button class="btn primary" id="updAct">تحديث الآن</button> <button class="btn" id="updDismiss">لاحقًا</button>';else if(st==='phone-downloading')html='⬇️ جارٍ تنزيل التحديث داخل التطبيق… '+(s.percent||0)+'%';else if(st==='phone-ready')html='✅ اكتمل تنزيل التحديث — أكمل التثبيت من نافذة النظام <button class="btn" id="updDismiss">إغلاق</button>';else if(st==='phone-error')html='⚠️ '+esc(s.message||'تعذّر تنزيل التحديث')+' <button class="btn" id="updAct">إعادة المحاولة</button>';banner.innerHTML=html;banner.classList.add('show');var act=document.getElementById('updAct');if(act)act.onclick=function(){if(st==='downloaded'&&hasElectronUpdater){try{api.updaterInstall();}catch(e){}}else if((st==='phone-available'||st==='phone-error')&&s.url){startPhoneUpdate(s);}};var dis=document.getElementById('updDismiss');if(dis)dis.onclick=function(){banner.classList.remove('show');};if(st==='up-to-date'||st==='error'){setTimeout(function(){if(!banner.querySelector('#updAct'))banner.classList.remove('show');},5000);}}if(hasElectronUpdater){if(api.onUpdaterStatus)api.onUpdaterStatus(render);api.updaterState().then(render).catch(function(){});}function phoneUpdater(){try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ApkUpdater)||null;}catch(e){return null;}}
@@ -14689,8 +14690,10 @@ async function apSmartDistribute(){
  const _norm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A\u0660-\u0669a-z ]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/^ال+/,'').replace(/^و(?=\S{2})/,'')).filter(w=>w.length>1);
  const ctxTxt=[p.ctxStr||'',p.ctxLabel||'',p.levelName||''].join(' ');
  const ctxTok=new Set(_norm(ctxTxt));
- const inScope=l=>{const sc=String(l.scope||'').trim();if(!sc)return true;const toks=_norm(sc);if(!toks.length)return true;const hit=toks.filter(t=>ctxTok.has(t)||[...ctxTok].some(c=>c===t||c.includes(t)||t.includes(c))).length;return hit/toks.length>=0.5;};
- let items=(AP_LESSONS||[]).filter(l=>l&&String(l.subjectId||'')===String(p.subjectId)&&inScope(l)).map(l=>({title:l.title||'',id:l.id||null,hours:+l.hours||0,order:+l.order||999})).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title,'ar'));
+ const CYC={تاهيلي:1,اعدادي:2,ثانوي:3,اعداديه:2};
+ const ctxCyc=[...ctxTok].map(t=>CYC[t]).find(v=>v!=null);
+ const inScope=l=>{const sc=String(l.scope||'').trim();if(!sc)return true;let toks=_norm(sc);if(!toks.length)return true;const scCyc=toks.map(t=>CYC[t]).find(v=>v!=null);if(scCyc!=null&&ctxCyc!=null&&scCyc!==ctxCyc)return false;if(ctxCyc==null)toks=toks.filter(t=>CYC[t]==null);if(!toks.length)return true;const hit=toks.filter(t=>ctxTok.has(t)||[...ctxTok].some(c=>c===t||c.includes(t)||t.includes(c))).length;return hit/toks.length>=0.5;};
+ let items=(AP_LESSONS||[]).filter(l=>l&&String(l.subjectId||'')===String(p.subjectId)&&inScope(l)&&(()=>{const pc=String(p.comp||'').trim();if(!pc)return true;const lc=String(l.comp||'').trim();return !lc||lc===pc||lc.includes(pc)||pc.includes(lc);})()).map(l=>({title:l.title||'',id:l.id||null,hours:+l.hours||0,order:+l.order||999})).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title,'ar'));
  const _seen=new Set();items=items.filter(it=>{const k=String(it.title||'').trim();if(_seen.has(k))return false;_seen.add(k);return true;});
  if(!items.length){
   items=apBulkParse($('apBulkS1')?$('apBulkS1').value:'').concat(apBulkParse($('apBulkS2')?$('apBulkS2').value:''));
