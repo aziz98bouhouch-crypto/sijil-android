@@ -986,7 +986,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
         <div class="field"><label>حصص/أسبوع <small class="muted">(كل حصة = ساعة)</small></label><input id="lessonHours" type="number" value="1" min="0" max="10" step="0.5"></div>
         <div class="field"><label>النطاق الدراسي <small class="muted">(يقيّد الدرس في التوزيع الذكي)</small></label><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="lessonAcLevel" style="flex:1;min-width:100px"><option value="">— المستوى —</option></select><select id="lessonAcBranch" style="flex:1;min-width:100px"><option value="">— الشعبة —</option></select><select id="lessonAcTrack" style="flex:1;min-width:100px"><option value="">— المسلك —</option></select></div></div>
         <div class="field"><label>النطاق النصي <small class="muted">(اختياري — يُشتق تلقائيًا من المحدد أعلاه)</small></label><input id="lessonScope" placeholder="مثال: تأهيلي · جذع مشترك"></div>
-        <div class="field"><label>المكوّن <small class="muted">(تاريخ / جغرافيا…)</small></label><input id="lessonComp" placeholder="مثال: تاريخ"></div>
+        <div class="field"><label>المكوّن <small class="muted">(من مكوّنات المادة في النطاق المصنّف)</small></label><div style="display:flex;gap:6px"><select id="lessonCompSel" style="flex:1;min-width:0"><option value="">— بدون مكوّن —</option></select><input id="lessonCompCustom" placeholder="مكوّن آخر…" style="display:none;flex:1;min-width:0"></div></div>
         <div class="field"><label>الوصف</label><textarea id="lessonDesc" rows="3" placeholder="وصف الدرس"></textarea></div>
       </div>
       <div class="actions"><button class="btn primary" id="addLesson">إضافة درس</button></div>
@@ -1715,7 +1715,12 @@ return{now:now,recv:recv,cmp:cmp,valid:s=>!!dec(s),wall:s=>{const m=dec(s);retur
    «Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing».
    هنا: نتخلّص من الاتصال فور إغلاقه، ونعيد الفتح مرة واحدة تلقائيًا عند أول عملية فاشلة. */
 const DB=(()=>{
-  let db=null,opening=null,useLocal=false;
+  let db=null,opening=null,useLocal=false,_batch=0;const _btouched=new Set();
+  /* put/remove داخل batch() لا تبثّ الأحداث فورًا — تُجمَع وتُبثّ مرة واحدة عند النهاية.
+     بدونها كانت عمليات الحذف المتسلسلة (مئات put/remove) تشغّل كل المشتركين آلاف المرات
+     فتتجمّد الواجهة كاملة حتى إعادة التشغيل. */
+  function emitCh(s,o){if(_batch>0){_btouched.add(s);return;}try{Bus.emit(s+'.changed',o)}catch(e){}}
+  async function batch(fn){_batch++;try{return await fn()}finally{_batch--;if(_batch<=0){const t=[..._btouched];_btouched.clear();t.forEach(s=>{try{Bus.emit(s+'.changed',null)}catch(e){}})}}}
   const LK='SJX_'+CORE.db+'_',VERSION=11;
   /* stores ضخمة (أرشيف النسخ التلقائية والسلة) لا تُخزَّن في الذاكرة */
   const NO_CACHE={appMeta:1,trash:1,hwPhotos:1};
@@ -1827,17 +1832,17 @@ const DB=(()=>{
     o=Object.assign({},o,{id:o.id||uid(s.slice(0,3)),updatedAt:now(),_hlc:HLC.now()});
     if(!useLocal){
       const ok=await write(s,st=>st.put(o));
-      if(ok){forget(s);Bus.emit(s+'.changed',o);return o}
+      if(ok){forget(s);emitCh(s,o);return o}
     }
-    lsPut(s,o);forget(s);Bus.emit(s+'.changed',o);return o;
+    lsPut(s,o);forget(s);emitCh(s,o);return o;
   }
   async function putRaw(s,o){
     o=Object.assign({},o,{id:o.id||uid(s.slice(0,3)),_hlc:(typeof o._hlc==='string'&&HLC.valid(o._hlc))?o._hlc:HLC.now()});
     if(!useLocal){
       const ok=await write(s,st=>st.put(o));
-      if(ok){forget(s);Bus.emit(s+'.changed',o);return o}
+      if(ok){forget(s);emitCh(s,o);return o}
     }
-    lsPut(s,o);forget(s);Bus.emit(s+'.changed',o);return o;
+    lsPut(s,o);forget(s);emitCh(s,o);return o;
   }
   async function remove(s,id,opts){
     const perm=!!(opts&&opts.permanent);
@@ -1846,27 +1851,27 @@ const DB=(()=>{
     }
     if(!useLocal){
       const ok=await write(s,st=>st.delete(id));
-      if(ok){forget(s);Bus.emit(s+'.changed',null);return}
+      if(ok){forget(s);emitCh(s,null);return}
     }
-    lsRemove(s,id);forget(s);Bus.emit(s+'.changed',null);
+    lsRemove(s,id);forget(s);emitCh(s,null);
   }
   async function clear(){
     if(!useLocal){
       const ok=await write(CORE.stores,(st,t)=>{CORE.stores.forEach(n=>t.objectStore(n).clear())});
-      if(ok){CORE.stores.forEach(forget);CORE.stores.forEach(n=>Bus.emit(n+'.changed',null));return}
+      if(ok){CORE.stores.forEach(forget);CORE.stores.forEach(n=>emitCh(n,null));return}
     }
-    lsClear();CORE.stores.forEach(forget);CORE.stores.forEach(n=>Bus.emit(n+'.changed',null));
+    lsClear();CORE.stores.forEach(forget);CORE.stores.forEach(n=>emitCh(n,null));
   }
   async function clearStore(s){
     if(!useLocal){
       const ok=await write(s,st=>st.clear());
-      if(ok){forget(s);Bus.emit(s+'.changed',null);return}
+      if(ok){forget(s);emitCh(s,null);return}
     }
-    try{localStorage.removeItem(LK+s)}catch(e){}forget(s);Bus.emit(s+'.changed',null);
+    try{localStorage.removeItem(LK+s)}catch(e){}forget(s);emitCh(s,null);
   }
   async function counts(){let n=0;for(const s of CORE.stores)n+=(await all(s)).length;return n}
   function mode(){return useLocal?'local':'indexeddb'}
-  return{open,all,get,put,putRaw,remove,clear,clearStore,counts,mode};
+  return{open,all,get,put,putRaw,remove,clear,clearStore,counts,mode,batch};
 })();
 
 const toast=(m,t)=>{const el=$('toast');let tv=t;const s=String(m);if(!tv){tv=/^تم/.test(s)?'ok':/^(تعذ|خطأ|فشل|معرّف مستعمل|القسم غير|لا توجد)/.test(s)?'err':/^(اختر|أكمل|لا )/.test(s)?'warn':'n';}const ic={ok:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',err:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',n:''};el.dataset.t=tv||'n';el.innerHTML='<span class="toast-ico">'+(ic[tv]||'')+'</span><span class="toast-tx">'+esc(s)+'</span><span class="toast-bar"></span>';el.classList.add('show');clearTimeout(toast._h);toast._h=setTimeout(()=>el.classList.remove('show'),3200)};
@@ -3319,7 +3324,7 @@ async function renderLessons(){
   }).sort((a,b)=>a.order-b.order);
   const cnt=$('lfCount');if(cnt)cnt.textContent=rows.length+'/'+lessons.length+' درس';
   $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr'+(isCls(l)?'':' style="opacity:.55"')+'><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.comp||'—')+'</td><td>'+(l.scope?esc(l.scope):'<span style="color:#e67e22;font-size:11px">⚠ غير مصنّف — لن يدخل التوزيع الذكي</span>')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="9">لا توجد دروس مطابقة — صنّف الدرس أو فعّل «إظهار غير المصنّفة»</td></tr>';
-  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonComp').value=l.comp||'';$('lessonDesc').value=l.description||'';try{const la=$('lessonAcLevel');if(la){la.value=l.levelId||'';la.dispatchEvent(new Event('change'));const lb=$('lessonAcBranch');if(lb){lb.value=l.branchId||'';lb.dispatchEvent(new Event('change'));const lt=$('lessonAcTrack');if(lt)lt.value=l.trackId||'';}}}catch(_){}$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonDesc').value=l.description||'';try{const la=$('lessonAcLevel');if(la){la.value=l.levelId||'';la.dispatchEvent(new Event('change'));const lb=$('lessonAcBranch');if(lb){lb.value=l.branchId||'';lb.dispatchEvent(new Event('change'));const lt=$('lessonAcTrack');if(lt)lt.value=l.trackId||'';}}}catch(_){}try{const _lc=l.comp||'';setTimeout(async()=>{try{await lLoadComps();const sel=$('lessonCompSel'),cu=$('lessonCompCustom');if(sel&&_lc){if([...sel.options].some(o=>o.value===_lc))sel.value=_lc;else if(cu){sel.value='__custom';cu.style.display='';cu.value=_lc;}}}catch(_){}},80);}catch(_){}$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
   document.querySelectorAll('[data-del-lesson]').forEach(b=>b.onclick=async()=>{await DB.remove('lessons',b.dataset.delLesson);renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;toast('تم الحذف')});
 }
 let editLessonId=null;
@@ -3367,7 +3372,7 @@ async function addResource(){
 async function addLesson(){
   const title=$('lessonTitle').value.trim(),subjectId=$('lessonSubject').value,level=parseInt($('lessonLevel').value);
   const competencyId=$('lessonCompetency').value,order=parseInt($('lessonOrder').value)||1,description=$('lessonDesc').value.trim();
-  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,comp=($('lessonComp')?$('lessonComp').value.trim():''),_scope0=($('lessonScope')?$('lessonScope').value.trim():'');
+  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,_scope0=($('lessonScope')?$('lessonScope').value.trim():''),_cs=$('lessonCompSel')?$('lessonCompSel').value:'',comp=(_cs==='__custom'?($('lessonCompCustom')?$('lessonCompCustom').value.trim():''):_cs)||'';
   let scope=_scope0,levelId=null,branchId=null,trackId=null;
   const lvId=$('lessonAcLevel')?$('lessonAcLevel').value:'',brId=$('lessonAcBranch')?$('lessonAcBranch').value:'',trId=$('lessonAcTrack')?$('lessonAcTrack').value:'';
   if(lvId||brId||trId){
@@ -3380,7 +3385,7 @@ async function addLesson(){
   if(!title||!subjectId)return toast('أدخل عنوان الدرس والمادة');
   if(editLessonId){const old=await DB.get('lessons',editLessonId);if(old){await DB.put('lessons',{...old,title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,levelId,branchId,trackId,description,updatedAt:now()});editLessonId=null;$('addLesson').textContent='إضافة درس';$('lessonTitle').value='';$('lessonDesc').value='';toast('تم تعديل الدرس');renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;return;}}
   await DB.put('lessons',{id:uid('lesson'),title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,levelId,branchId,trackId,description,createdAt:now()});
-  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';if($('lessonComp'))$('lessonComp').value='';if($('lessonAcLevel')){$('lessonAcLevel').value='';$('lessonAcLevel').dispatchEvent(new Event('change'));}
+  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';if($('lessonCompSel')){$('lessonCompSel').value='';if($('lessonCompCustom')){$('lessonCompCustom').value='';$('lessonCompCustom').style.display='none';}}if($('lessonAcLevel')){$('lessonAcLevel').value='';$('lessonAcLevel').dispatchEvent(new Event('change'));}
   toast('تمت إضافة الدرس');
   renderLessons();
   $('rLessonCount').textContent=(await DB.all('lessons')).length;
@@ -3446,6 +3451,35 @@ async function lbLoadComps(){
 }
 if($('lbCompSel'))$('lbCompSel').onchange=()=>{const cu=$('lbCompCustom');if(cu)cu.style.display=$('lbCompSel').value==='__custom'?'':'none';};
 ['lbSubject','lbAcLevel','lbAcBranch','lbAcTrack'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{lbLoadComps();});});
+
+/* نفس منطق lbLoadComps لكن على بطاقة «إضافة درس» الفردية — المكوّن يُشتق من
+   مكوّنات المادة في النطاق (مستوى/شعبة/مسلك) المختار في تصنيف السجل */
+async function lLoadComps(){
+  const sel=$('lessonCompSel'),cu=$('lessonCompCustom');if(!sel)return;
+  const cur=sel.value,keepCustom=cu?cu.value:'';
+  if(cu){cu.style.display='none';cu.value='';}
+  sel.innerHTML='<option value="">— بدون مكوّن —</option><option value="__custom">✎ مكوّن آخر…</option>';
+  try{
+    const subId=$('lessonSubject')?$('lessonSubject').value:'',lvId=$('lessonAcLevel')?$('lessonAcLevel').value:'',brId=$('lessonAcBranch')?$('lessonAcBranch').value:'',trId=$('lessonAcTrack')?$('lessonAcTrack').value:'';
+    if(subId&&(lvId||brId||trId)){
+      const [levs,brs,trks]=await Promise.all([DB.all('levels'),DB.all('branches'),DB.all('tracks')]);
+      const lv=levs.find(l=>String(l.id)===String(lvId)),br=brs.find(b=>String(b.id)===String(brId)),tr=trks.find(t=>String(t.id)===String(trId));
+      if(lv){
+        const cyc=lv.cycle==='college'?'college':'qualifying';
+        const ctxStr=[cyc,lv.name||'',br?br.name||'':'',tr?tr.name||'':''].join('|');
+        let comps=await apCompsFor(subId,ctxStr);
+        if(!(comps||[]).length)comps=await apCompsFor(subId,'');
+        const seen=new Set();
+        (comps||[]).concat(((await DB.all('lessons').catch(()=>[]))||[]).filter(l=>String(l.subjectId||'')===String(subId)).map(l=>l.comp)).filter(Boolean).forEach(c=>{c=String(c).trim();if(c&&!seen.has(c)){seen.add(c);sel.insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">'+esc(c)+'</option>');}});
+      }
+    }
+  }catch(e){}
+  const want=cur||(keepCustom?'__custom':'');
+  if(want==='__custom'){if([...sel.options].some(o=>o.value==='__custom')){sel.value='__custom';if(cu){cu.style.display='';cu.value=keepCustom;}}}
+  else if(want&&[...sel.options].some(o=>o.value===want))sel.value=want;
+}
+if($('lessonCompSel'))$('lessonCompSel').onchange=()=>{const cu=$('lessonCompCustom');if(cu)cu.style.display=$('lessonCompSel').value==='__custom'?'':'none';};
+['lessonSubject','lessonAcLevel','lessonAcBranch','lessonAcTrack'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{lLoadComps();});});
 
 // ============ RESOURCE LINK CRUD ============
 
@@ -3839,23 +3873,27 @@ async function deleteClassGo(){
 }
 async function removeStudentsCascade(studentIds,classId){
  const sid=new Set(studentIds);let n=0;
- for(const store of CORE.stores){
-  let recs;try{recs=await DB.all(store,{inactive:true});}catch(e){continue}
-  for(const r of recs){if((r.studentId&&sid.has(r.studentId))||(classId&&r.classId===classId)){await DB.remove(store,r.id,{permanent:true});n++;}}
- }
+ await DB.batch(async()=>{
+  for(const store of CORE.stores){
+   let recs;try{recs=await DB.all(store,{inactive:true});}catch(e){continue}
+   for(const r of recs){if((r.studentId&&sid.has(r.studentId))||(classId&&r.classId===classId)){await DB.remove(store,r.id,{permanent:true});n++;}}
+  }
+ });
  return n;
 }
 async function deleteClassCascade(classId){
  let n=0;const classStudents=new Set();
- const allSt=await DB.all('students',{inactive:true});
- allSt.filter(s=>s.classId===classId).forEach(s=>classStudents.add(s.id));
- for(const store of CORE.stores){
-  let recs;try{recs=await DB.all(store,{inactive:true});}catch(e){continue}
-  for(const r of recs){
-   const hit=((store==='classes'&&r.id===classId)||(store!=='classes'&&r.classId===classId)||(r.studentId&&classStudents.has(r.studentId)));
-   if(hit){await DB.remove(store,r.id,{permanent:true});n++;}
+ await DB.batch(async()=>{
+  const allSt=await DB.all('students',{inactive:true});
+  allSt.filter(s=>s.classId===classId).forEach(s=>classStudents.add(s.id));
+  for(const store of CORE.stores){
+   let recs;try{recs=await DB.all(store,{inactive:true});}catch(e){continue}
+   for(const r of recs){
+    const hit=((store==='classes'&&r.id===classId)||(store!=='classes'&&r.classId===classId)||(r.studentId&&classStudents.has(r.studentId)));
+    if(hit){await DB.remove(store,r.id,{permanent:true});n++;}
+   }
   }
- }
+ });
  return n;
 }
 async function restoreClass(classId){
@@ -3895,6 +3933,21 @@ const PALETTE_ACTIONS=[
 let paletteItems=[],paletteIdx=0;
 function openPalette(){$('palette').classList.add('open');$('paletteBack').classList.add('open');$('paletteInput').value='';renderPalette('');$('paletteInput').focus();}
 function closePalette(){$('palette').classList.remove('open');$('paletteBack').classList.remove('open');}
+/* حارس الواجهات العالقة: إن بقيت طبقة تغطية مفتوحة بلا محتواها (خطأ JS أثناء الفتح)
+   تُغلق تلقائيًا — كانت تُبقي «كل الخانات» غير قابلة للنقر حتى إعادة تشغيل التطبيق */
+setInterval(()=>{try{
+ const d=$('drawer'),db=$('drawerBack'),p=$('palette'),pb=$('paletteBack');
+ if(d&&db&&d.classList.contains('open')!==db.classList.contains('open'))closeDrawer();
+ if(p&&pb&&p.classList.contains('open')!==pb.classList.contains('open'))closePalette();
+}catch(e){}},4000);
+/* سجل أخطاء الواجهة: أي استثناء غير معالج يُسجَّل ويُعرض مرة واحدة —
+   لتشخيص «تعطّل الخانات» الذي كان يحدث بصمت بعد الحذف */
+try{
+ window.__uiErrSeen={};
+ const __uiErr=m=>{try{m=String(m||'').slice(0,140);if(!m||window.__uiErrSeen[m])return;window.__uiErrSeen[m]=1;console.warn('[ui]',m);if(typeof toast==='function')toast('⚠️ خطأ في الواجهة: '+m);}catch(e){}};
+ window.addEventListener('error',e=>__uiErr((e&&e.message)||'script error'));
+ window.addEventListener('unhandledrejection',e=>__uiErr((e&&e.reason&&(e.reason.message||e.reason))||'async error'));
+}catch(e){}
 function renderPalette(q){q=(q||'').trim().toLowerCase();const all=PALETTE_PAGES.concat(PALETTE_ACTIONS);paletteItems=all.filter(it=>!q||it.l.toLowerCase().includes(q));paletteIdx=0;const el=$('paletteResults');if(!el)return;el.innerHTML=paletteItems.length?paletteItems.map((it,i)=>'<div class="palette-item" data-i="'+i+'"><b>'+esc(it.l)+'</b><small>'+esc(it.s||'')+'</small><span class="pill">'+(it.s==='نموذج سريع'?'إجراء':'صفحة')+'</span></div>').join(''):'<div class="palette-item"><small class="muted">لا توجد نتائج</small></div>';paintPalette();}
 function paintPalette(){const el=$('paletteResults');if(!el)return;el.querySelectorAll('.palette-item').forEach((x,i)=>x.classList.toggle('active',i===paletteIdx));const cur=el.querySelector('.palette-item.active');if(cur)cur.scrollIntoView({block:'nearest'});}
 function goPalette(){const it=paletteItems[paletteIdx];if(!it)return;closePalette();try{it.g();}catch(e){toast('تعذّر تنفيذ الإجراء');}}
@@ -9433,7 +9486,8 @@ async function ssAutoSweep(){
    const lim=new Date();lim.setDate(lim.getDate()-400);
    const limD=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');
    if(minD<limD)minD=limD;
-   let created=0;
+   let created=0,linkedN=0;
+   await DB.batch(async()=>{
    for(let d=new Date(minD+'T00:00:00');d<=new Date(yest+'T00:00:00');d.setDate(d.getDate()+1)){
     const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     if(holiFind(hols,ds))continue;
@@ -9451,7 +9505,6 @@ async function ssAutoSweep(){
      sessKeys.add(ck);created++;
     }
    }
-   let linkedN=0;
    for(const s of sessions){
     if(!s||s.entryId||s.status==='holiday')continue;
     if(!s.classId||!s.date||!s.subjectId)continue;
@@ -9460,6 +9513,7 @@ async function ssAutoSweep(){
     await DB.put('scheduleSessions',{...s,...lf,updatedAt:now()});
     linkedN++;
    }
+   });
    return created+linkedN;
   }catch(e){return 0;}
  })();
@@ -14837,7 +14891,7 @@ async function apRegenerate(){
   }
   d.setDate(d.getDate()+7);}
  p.entries=list;p.slotMode=1;
- try{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(s&&String(s.planId||'')===String(p.id||'')&&(s.entryId!=null&&s.entryId!=='')){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}}catch(_){}
+ try{const _ek=new Set();Object.values(oldByWs||{}).forEach(g=>(g||[]).forEach(e=>{const k=apEntryKey(e);if(k)_ek.add(k)}));(p.entries||[]).forEach(e=>{const k=apEntryKey(e);if(k)_ek.add(k)});await DB.batch(async()=>{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(!s)continue;const _byPid=String(s.planId||'')===String(p.id||'');const _byEid=s.entryId!=null&&s.entryId!==''&&_ek.has(String(s.entryId));if(_byPid||_byEid){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}});}catch(_){}
  return list.length;
 }
 async function apLoadSelectors(){
@@ -14928,7 +14982,7 @@ async function apShowPlan(){
   const estTip=estat?(' <span class="muted" style="font-size:10px">📊 '+estat.done+'✔'+(estat.catch?'+'+estat.catch+'🔁':'')+(estat.missOpen?' ⚠'+estat.missOpen:'')+'</span>'):'';
   return '<tr data-ws="'+e.ws+'" data-ei="'+ei+'" data-sem="'+e.sem+'" data-type="'+e.type+'" data-status="'+dispStat+'" class="'+(cur?'ap-cur':'')+(susp>0?' ap-holi':'')+'" title="'+(holiTip?esc(tr('فيه عطلة: '))+esc(holiTip):'')+'">'
    +'<td><b>أ'+e.week+'</b>'+(e.slot!=null?' <span class="muted" style="font-size:10px">ح'+(+e.slot+1)+'</span>':'')+(cur?' <span class="pill info">'+esc(tr('الحالي'))+'</span>':'')+(holiTip?' <span class="pill warn" title="'+esc(holiTip)+'">📅</span>':'')+(susp?'<div class="muted" style="font-size:10px">⏸ '+susp+' '+esc(tr('ساعات'))+'</div>':'')+'</td>'
-   +'<td>'+esc(e.ws.slice(5))+'</td><td>'+esc(e.we.slice(5))+'</td>'
+   +'<td>'+esc(String(e.ws||'').slice(5))+'</td><td>'+esc(String(e.we||'').slice(5))+'</td>'
    +'<td><select class="ap-type">'+AP_TYPES.map(tp=>'<option value="'+tp[0]+'"'+(e.type===tp[0]?' selected':'')+'>'+esc(tr(tp[1]))+'</option>').join('')+'</select></td>'
    +'<td><input class="ap-title" value="'+esc(e.title||'')+'" placeholder="'+esc(tr('عنوان الدرس / النشاط'))+'"></td>'
    +'<td><input class="ap-hours" type="number" min="0" max="20" step="0.5" value="'+(e.hours||0)+'">'+(susp?'<div class="muted" style="font-size:10px">⏸ '+susp+'</div>':'')+'</td>'
@@ -14944,9 +14998,10 @@ function apCollect(){
  const es=(AP&&AP.entries)||[];
  document.querySelectorAll('#apRows tr[data-ei]').forEach(trEl=>{
   const en=es[parseInt(trEl.dataset.ei,10)];if(!en)return;
-  en.type=trEl.querySelector('.ap-type').value;en.title=trEl.querySelector('.ap-title').value.trim();
-  en.hours=parseFloat(trEl.querySelector('.ap-hours').value)||0;en.status=trEl.querySelector('.ap-status').value||'planned';
-  en.note=trEl.querySelector('.ap-note').value.trim();en.lessonId=trEl.querySelector('.ap-lesson').value||null;
+  const q=s=>trEl.querySelector(s);const tv=q('.ap-type'),ti=q('.ap-title'),th=q('.ap-hours'),ts=q('.ap-status'),tn=q('.ap-note'),tl=q('.ap-lesson');
+  if(tv)en.type=tv.value;if(ti)en.title=ti.value.trim();
+  if(th)en.hours=parseFloat(th.value)||0;if(ts)en.status=ts.value||'planned';
+  if(tn)en.note=tn.value.trim();if(tl)en.lessonId=tl.value||null;
  });
  return es;
 }
@@ -14992,7 +15047,7 @@ async function apAutoDistribute(){
  if(!its[1].length&&!its[2].length)return toast(tr('أدخل بنودًا في الأقل في أحد الأسودوسين'));
  const lessons=AP_LESSONS||[];
  const linkTitle=t=>{const tt=String(t||'').trim(),base=tt.replace(/\s*—\s*تتمة\s*$/,'').trim();const same=x=>String(x.subjectId||'')===String(p.subjectId||'');const l=lessons.find(x=>same(x)&&(String(x.title||'').trim()===tt||String(x.title||'').trim()===base));return l?l.id:null;};
- const es=p.entries,wh=+(p.weeklyHours||2);
+ const es=p.entries,wh=+(p.weeklyHours||2),sh=AP.slotMode?apSlotHours(p):wh;
  const plan={};let dropped=0;
  for(const sem of [1,2]){
   const items=its[sem]||[];
@@ -15006,10 +15061,10 @@ async function apAutoDistribute(){
  for(let i=0;i<es.length;i++){const e=es[i],pl=plan[e.sem];
   if(!pl||pl.free.indexOf(i)<0){res.push(e);continue;}
   const grp=pl.assigns[pl.free.indexOf(i)]||[];
-  if(!grp.length){e.type='buffer';e.title=e.title||tr('مراجعة / فائض');e.hours=e.hours||wh;e.status='planned';e.lessonId=e.lessonId||null;res.push(e);continue;}
+  if(!grp.length){e.type='buffer';e.title=e.title||tr('مراجعة / فائض');e.hours=AP.slotMode?sh:(e.hours||wh);e.status='planned';e.lessonId=e.lessonId||null;res.push(e);continue;}
   grp.forEach((it,k)=>{
-   if(k===0){e.type=it.type;e.title=it.title;e.hours=wh;e.status='planned';e.lessonId=linkTitle(it.title);e.note='';res.push(e);}
-   else res.push({id:uid('ape'),ws:e.ws,we:e.we,sem:e.sem,week:e.week,type:it.type,title:it.title,hours:wh,status:'planned',note:'',lessonId:linkTitle(it.title),autoH:false,holi:e.holi||[]});
+   if(k===0){e.type=it.type;e.title=it.title;e.hours=AP.slotMode?sh:(e.hours||wh);e.status='planned';e.lessonId=linkTitle(it.title);e.note='';res.push(e);}
+   else res.push({id:uid('ape'),ws:e.ws,we:e.we,sem:e.sem,week:e.week,slot:(e.slot!=null?e.slot:null),type:it.type,title:it.title,hours:sh,status:'planned',note:'',lessonId:linkTitle(it.title),autoH:false,holi:e.holi||[]});
   });
  }
  p.entries=res;AP.updatedAt=now();await DB.put('annualPlans',AP);apLinksClear();
@@ -15184,7 +15239,7 @@ async function renderAnnualPlan(){
    if($('apSubject'))$('apSubject').addEventListener('change',()=>{_apSubjTouched=true;});
    if($('apPath'))$('apPath').addEventListener('change',()=>{_apPathTouched=true;});
    if($('apEdit'))$('apEdit').onclick=async()=>{try{apCollect();if(AP){AP.updatedAt=now();await DB.put('annualPlans',AP);apLinksClear();}}catch(e){}apFillForm();apShowSetup();toast(tr('عدّل الإعدادات ثم «توليد / حفظ» — تُحفظ تقدمات الأسابيع'));};
-   if($('apDel'))$('apDel').onclick=async()=>{if(!AP)return;if(!confirm(tr('حذف هذه الخطة نهائيًا؟')))return;const _pid=AP.id;try{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(s&&String(s.planId||'')===String(_pid)&&(s.entryId!=null&&s.entryId!=='')){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}}catch(_){}await DB.remove('annualPlans',AP.id);AP=null;apLinksClear();try{await apLoadPlans()}catch(_){}apShowSetup();renderHomeAlerts();toast(tr('حُذفت الخطة وفُكّت روابط حصصها'));};
+   if($('apDel'))$('apDel').onclick=async()=>{if(!AP)return;if(!confirm(tr('حذف هذه الخطة نهائيًا؟')))return;const _pid=AP.id;const _ek=new Set(((AP&&AP.entries)||[]).map(apEntryKey).filter(Boolean));await DB.batch(async()=>{try{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(!s)continue;const _byPid=String(s.planId||'')===String(_pid);const _byEid=s.entryId!=null&&s.entryId!==''&&_ek.has(String(s.entryId));if(_byPid||_byEid){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}}catch(_){}await DB.remove('annualPlans',AP.id);});AP=null;apLinksClear();try{await apLoadPlans()}catch(_){}apShowSetup();renderHomeAlerts();toast(tr('حُذفت الخطة وفُكّت روابط حصصها'));};
    if($('apBulkBtn'))$('apBulkBtn').onclick=()=>{const b=$('apBulk');if(b)b.style.display=b.style.display==='none'?'':'none';};
    if($('apBulkHide'))$('apBulkHide').onclick=()=>{const b=$('apBulk');if(b)b.style.display='none';};
    if($('apBulkGo'))$('apBulkGo').onclick=apAutoDistribute;
