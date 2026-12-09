@@ -2,7 +2,7 @@
 <style>
 :root{--bg:#f1f5f9;--p:#fff;--bg2:#f8fafc;--t:#0f172a;--m:#64748b;--l:#e2e8f0;--a:#2563eb;--a2:#1d4ed8;--a15:rgba(37,99,235,.13);--r:16px;--s:#10b981;--d:#ef4444;--w:#f59e0b;--g:#8b5cf6;--o:#f97316;--card-shadow:0 8px 25px rgba(15,23,42,.07);--toast-bg:#0f172a;--toast-fg:#fff;--sd-bg:#0f172a;--sd-t:#cbd5e1;--sd-h:#1e293b;--pill-s-bg:#ecfdf5;--pill-s-fg:#047857;--pill-d-bg:#fef2f2;--pill-d-fg:#b91c1c;--pill-w-bg:#fffbeb;--pill-w-fg:#b45309;--pill-i-bg:#eff6ff;--pill-i-fg:#1d4ed8;--pill-p-bg:#f3e8ff;--pill-p-fg:#6d28d9;--pill-g-bg:#fef3c7;--pill-g-fg:#b45309;--pill-o-bg:#ffedd5;--pill-o-fg:#c2410c;--bdg-bg:#eff6ff;--bdg-fg:#1d4ed8;--sd-m:#94a3b8;--badge-gold-bg:#fef3c7;--badge-gold-fg:#b45309;--badge-silver-bg:#f1f5f9;--badge-silver-fg:#475569;--badge-bronze-bg:#fde68a;--badge-bronze-fg:#92400e;--brand-grad:linear-gradient(135deg,#2563eb,#8b5cf6);--mesh:radial-gradient(1000px 620px at 88% -8%,rgba(37,99,235,.13),transparent 62%),radial-gradient(940px 620px at -8% 34%,rgba(139,92,246,.11),transparent 60%),radial-gradient(820px 700px at 74% 116%,rgba(14,165,233,.09),transparent 60%);--glass:rgba(255,255,255,.74);--glass-bd:rgba(255,255,255,.6);--dot:rgba(15,23,42,.05)}
 [data-theme="dark"]{--bg:#0b1120;--p:#151d31;--bg2:#1a2338;--t:#e6eaf2;--m:#94a3b8;--l:#27324a;--a:#60a5fa;--a2:#93c5fd;--a15:rgba(96,165,250,.16);--r:16px;--s:#34d399;--d:#f87171;--w:#fbbf24;--g:#c4b5fd;--o:#fb923c;--card-shadow:0 10px 30px rgba(2,6,23,.5);--toast-bg:#1e293b;--toast-fg:#f1f5f9;--sd-bg:#090f1d;--sd-t:#94a3b8;--sd-h:#1c2740;--pill-s-bg:#0c3830;--pill-s-fg:#34d399;--pill-d-bg:#3c1a24;--pill-d-fg:#f87171;--pill-w-bg:#3b2c12;--pill-w-fg:#fbbf24;--pill-i-bg:#16284a;--pill-i-fg:#93c5fd;--pill-p-bg:#2b1c4a;--pill-p-fg:#c4b5fd;--pill-g-bg:#3b2c12;--pill-g-fg:#fbbf24;--pill-o-bg:#3b2313;--pill-o-fg:#fb923c;--bdg-bg:#16284a;--bdg-fg:#93c5fd;--sd-m:#94a3b8;--badge-gold-bg:#3b2c12;--badge-gold-fg:#fbbf24;--badge-silver-bg:#2a3346;--badge-silver-fg:#cbd5e1;--badge-bronze-bg:#3b2c12;--badge-bronze-fg:#fcd34d;--brand-grad:linear-gradient(135deg,#3b82f6,#8b5cf6);--mesh:radial-gradient(1000px 620px at 88% -8%,rgba(59,130,246,.17),transparent 62%),radial-gradient(940px 620px at -8% 34%,rgba(139,92,246,.14),transparent 60%),radial-gradient(820px 700px at 74% 116%,rgba(14,165,233,.12),transparent 62%);--glass:rgba(21,29,49,.64);--glass-bd:rgba(96,165,250,.14);--dot:rgba(148,163,184,.05)}*{box-sizing:border-box}body{margin:0;background:var(--mesh),var(--bg);background-attachment:fixed;color:var(--t);font-family:'Segoe UI',Tahoma,'Traditional Arabic','Noto Naskh Arabic',Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .25s ease,color .25s ease;min-height:100vh}::selection{background:var(--a);color:#fff}body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1px);background-size:26px 26px}.app{position:relative;z-index:1}.dash-card,.card,.chart-box,.report-view{background:var(--glass);border-color:var(--glass-bd);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}.top{background:var(--glass);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}.mobile{background:var(--glass);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%)}.nav button .ni{width:18px;height:18px;flex-shrink:0}.nav button.active .ni{color:var(--a)}.rail-toggle{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid rgba(148,163,184,.22);background:transparent;color:var(--sd-t);border-radius:10px;cursor:pointer;margin-bottom:14px;transition:background .18s ease,color .18s ease,transform .18s ease}.rail-toggle:hover{background:var(--sd-h);color:#fff}.rail-toggle svg{transition:transform .28s ease}.app.side-collapsed{--side-w:72px}.app.side-collapsed .side{padding:14px 12px}.app.side-collapsed .brand > span:not(.logo),.app.side-collapsed .brand small,.app.side-collapsed .nav button span{display:none}.app.side-collapsed .brand{justify-content:center;margin-bottom:16px}.app.side-collapsed .nav{gap:6px}.app.side-collapsed .nav button{justify-content:center;padding:13px 4px}.app.side-collapsed .nav button::before{display:none}.app.side-collapsed .rail-toggle svg{transform:rotate(180deg)}.mobile button{display:flex;flex-direction:column;align-items:center;gap:3px}.mobile button .ni{width:18px;height:18px}.dash-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.dash-card:hover,.card:hover{box-shadow:0 14px 34px rgba(15,23,42,.13)}.btn{transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease}.btn:active{transform:scale(.97)}.section-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}.section-title h2::before{content:'';width:6px;height:22px;border-radius:99px;background:var(--brand-grad);display:inline-block;margin-inline-end:9px;flex-shrink:0}.fill{animation:fillGrow .6s ease}.badge{animation:badgePop .45s ease-out both}@keyframes badgePop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.fill{animation:none!important}}h1,h2,h3,h4,h5{line-height:1.4}.app{min-height:100vh;display:grid;grid-template-columns:var(--side-w,260px) 1fr;transition:grid-template-columns .32s cubic-bezier(.4,0,.2,1)}.side{background:var(--sd-bg);color:var(--sd-t);padding:20px;position:sticky;top:0;height:100vh;overflow-y:auto}.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;margin-bottom:25px;flex-wrap:wrap}.brand .logo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;object-fit:contain;flex-shrink:0;background:rgba(255,255,255,.08);box-shadow:0 4px 14px rgba(37,99,235,.35)}.brand small{flex-basis:100%;display:block;color:var(--sd-m);font-size:11px;margin-top:2px;font-weight:500}.nav{display:grid;gap:7px}.nav-freq{background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.18);border-radius:12px;padding:8px;margin-bottom:4px}.nav-freq .nav-sec{color:var(--a);font-size:11px;font-weight:800;display:block;padding:4px 8px 6px;text-transform:uppercase;letter-spacing:.3px}.nav-sec{color:var(--sd-m);font-size:10px;font-weight:700;display:block;padding:6px 8px 4px;text-transform:uppercase;letter-spacing:.5px}.nav button{border:0;background:transparent;color:var(--sd-t);text-align:right;padding:12px;border-radius:11px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:10px;transition:background .18s ease,color .18s ease,transform .18s ease}.nav button.active,.nav button:hover{background:var(--sd-h);color:#fff}.main{min-width:0}.top{height:68px;background:var(--p);border-bottom:1px solid var(--l);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:5;transition:background .25s ease}.content{max-width:1320px;margin:auto;padding:22px 24px}.page{display:none}.page.active{display:block}.hero{margin-bottom:16px}.hero h1{margin:8px 0;font-size:27px}.hero p{color:var(--m);margin:0}.badge{display:inline-block;background:var(--bdg-bg);color:var(--bdg-fg);}.badge.gold{background:var(--badge-gold-bg);color:var(--badge-gold-fg)}.badge.silver{background:var(--badge-silver-bg);color:var(--badge-silver-fg)}.badge.bronze{background:var(--badge-bronze-bg);color:var(--badge-bronze-fg)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card{transition:box-shadow .18s ease,border-color .18s ease;}.stat strong{display:block;font-size:26px;margin:6px 0}.muted{color:var(--m);font-size:13px}.two{display:grid;grid-template-columns:1.3fr .7fr;gap:16px;margin-top:16px}.list{display:grid;gap:8px}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--l);border-radius:11px;align-items:center;flex-wrap:wrap}.pill{background:var(--pill-s-bg);color:var(--pill-s-fg);white-space:nowrap;}.pill.danger{background:#fef2f2;color:#b91c1c}.pill.warn{background:#fffbeb;color:#b45309}.pill.info{background:#eff6ff;color:#1d4ed8}.pill.purple{background:#f3e8ff;color:#6d28d9}.pill.gold{background:#fef3c7;color:#b45309}.pill.orange{background:#ffedd5;color:#c2410c}.section-title{margin:24px 0 12px}.section-title h2{font-size:18px;margin:0}.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form.three{grid-template-columns:1fr 1fr 1fr}.field{display:grid;gap:6px}.field label{font-size:12px;font-weight:700;color:var(--m)}input,select,textarea{padding:11px;border:1px solid var(--l);border-radius:10px;background:var(--p);color:var(--t);font:inherit;width:100%;transition:border-color .15s ease,box-shadow .15s ease,background .25s ease}textarea{resize:vertical;min-height:60px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s ease,box-shadow .15s ease,filter .15s ease,border-color .15s ease;}.btn.primary{color:#fff;}.btn.success{background:var(--s);border-color:var(--s);color:#fff}.btn.danger{background:var(--d);border-color:var(--d);color:#fff}.btn.warning{background:var(--w);border-color:var(--w);color:#fff}.btn.purple{background:var(--g);border-color:var(--g);color:#fff}.btn.gold{background:#d97706;border-color:#d97706;color:#fff}.btn.orange{background:var(--o);border-color:var(--o);color:#fff}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:12px 14px;border-bottom:1px solid var(--l);text-align:right}.table th{color:var(--m);}.table .pass{color:var(--pill-s-fg);font-weight:700}.table .fail{color:var(--pill-d-fg);font-weight:700}.toast{display:none;position:fixed;bottom:20px;left:20px;background:var(--toast-bg);color:var(--toast-fg);padding:12px 20px;border-radius:11px;z-index:999;max-width:400px;box-shadow:0 12px 30px rgba(2,6,23,.35);animation:toastUp .22s ease}.toast.show{display:block}.mobile{display:none}.tab-group{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}.tab-group button{padding:10px 18px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--l);border-radius:8px;background:var(--p);cursor:pointer;font-size:13px}.tab-group button.active{background:var(--a);color:#fff;border-color:var(--a)}.resource-icon{font-size:24px;margin-left:8px}.resource-card{display:grid;grid-template-columns:1fr;gap:10px;padding:16px;border:1px solid var(--l);border-radius:12px;background:var(--bg2)}.resource-card .title{font-weight:700;font-size:16px}.resource-card .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--m)}.resource-card .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.resource-card .tags span{padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--m);font-size:10px}.resource-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.filter-group{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.filter-group select,.filter-group input{padding:9px 12px;min-height:38px;border:1px solid var(--l);border-radius:8px;font-size:13px}
-@media(max-width:800px){.app{display:block}.side{display:none}.top{display:grid!important;height:auto!important;min-height:60px;grid-template-columns:1fr auto;grid-auto-rows:auto;align-items:center;gap:6px 8px;padding:8px 14px}.top>div{display:contents!important}#title{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-chips{grid-column:2;grid-row:1;display:flex;align-items:center;gap:7px;min-width:0}.top-actions{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:7px;justify-content:flex-end;min-width:0}.top .hchip{max-width:42vw;overflow:hidden;text-overflow:ellipsis}.content{padding:17px 13px 82px}.grid{grid-template-columns:1fr 1fr}.dash-grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form.three{grid-template-columns:1fr}.mobile{display:grid;position:fixed;bottom:0;left:0;right:0;grid-template-columns:repeat(5,1fr);background:var(--p);border-top:1px solid var(--l);z-index:10;padding:4px 0 env(safe-area-inset-bottom,0);box-shadow:0 -4px 16px rgba(0,0,0,.08)}.mobile button{border:0;background:none;padding:8px 2px;font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--m);transition:color .15s ease}.mobile button.active{color:var(--a);font-weight:800}.mobile button .ni{width:20px;height:20px}.resource-grid{grid-template-columns:1fr}.card{min-width:0}.row{flex-wrap:wrap}.row>.pill{white-space:normal;overflow-wrap:anywhere;flex-shrink:1;min-width:0;max-width:100%}.list{grid-template-columns:1fr;min-width:0}.list>*{min-width:0}}
+@media(max-width:800px) and (pointer:coarse){.app{display:block}.side{display:none}.top{display:grid!important;height:auto!important;min-height:60px;grid-template-columns:1fr auto;grid-auto-rows:auto;align-items:center;gap:6px 8px;padding:8px 14px}.top>div{display:contents!important}#title{grid-column:1;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-chips{grid-column:2;grid-row:1;display:flex;align-items:center;gap:7px;min-width:0}.top-actions{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:7px;justify-content:flex-end;min-width:0}.top .hchip{max-width:42vw;overflow:hidden;text-overflow:ellipsis}.content{padding:17px 13px 82px}.grid{grid-template-columns:1fr 1fr}.dash-grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form.three{grid-template-columns:1fr}.mobile{display:grid;position:fixed;bottom:0;left:0;right:0;grid-template-columns:repeat(5,1fr);background:var(--p);border-top:1px solid var(--l);z-index:10;padding:4px 0 env(safe-area-inset-bottom,0);box-shadow:0 -4px 16px rgba(0,0,0,.08)}.mobile button{border:0;background:none;padding:8px 2px;font-size:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--m);transition:color .15s ease}.mobile button.active{color:var(--a);font-weight:800}.mobile button .ni{width:20px;height:20px}.resource-grid{grid-template-columns:1fr}.card{min-width:0}.row{flex-wrap:wrap}.row>.pill{white-space:normal;overflow-wrap:anywhere;flex-shrink:1;min-width:0;max-width:100%}.list{grid-template-columns:1fr;min-width:0}.list>*{min-width:0}}
 .report-view{border:2px solid var(--l);border-radius:var(--r);padding:20px 22px;background:var(--p);margin:16px 0;transition:background .25s ease}
 .report-view .r-header{text-align:center;padding-bottom:15px;border-bottom:3px double var(--t);margin-bottom:20px}
 .report-view .r-header h2{margin:0;font-size:20px;color:var(--a)}
@@ -866,7 +866,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div id="ztab-ccatch" class="ztab-content" style="display:none"><div class="section-title"><h2>زمان حصص التعويض والدعم</h2></div><div class="card"><div class="form three"><div class="field"><label>القسم</label><select id="ccClass"></select></div><div class="field"><label>إصدار الوثيقة</label><div style="display:flex;gap:8px;align-items:center"><button class="btn primary" id="ccPdf">تصدير PDF</button><button class="btn" id="ccPrint">طباعة</button></div></div></div></div><div id="ccView"></div></div>
 <div id="ztab-holi" class="ztab-content" style="display:none"><div class="section-title"><h2>لائحة العطل والمناسبات</h2></div><div class="card"><p class="muted" style="margin-bottom:10px">سجّل العطل البينية والأيام الوطنية والدولية والأعياد وغيرها — تُلغى الحصص الواقعة فيها تلقائيًا (لا تُحتسب «غير منجزة» ولا تدخل في مقترحات التعويض)، وتظهر فقاعة تنبيه في الرئيسية قبل الموعد بالأيام المحددة وتختفي اليوم الموالي لانتهائه.</p><div class="form three"><div class="field"><label>اسم العطلة / المناسبة</label><input id="hlTitle" placeholder="مثال: العطلة البينية لفصل الربيع"></div><div class="field"><label>النوع</label><select id="hlType"><option value="بينية">عطلة بينية</option><option value="وطنية">يوم وطني</option><option value="دولية">يوم دولي</option><option value="دينية">عيد ديني</option><option value="مدرسية">مناسبة مدرسية</option><option value="أخرى">أخرى</option></select></div><div class="field"><label>من تاريخ</label><input id="hlStart" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="hlEnd" type="date"></div><div class="field"><label>التنبيه قبل (أيام)</label><input id="hlDays" type="number" min="0" max="60" value="5"></div><div class="field" style="display:flex;align-items:flex-end;gap:8px"><button class="btn primary" id="hlSave">حفظ في اللائحة</button><button class="btn" id="hlReset">مسح</button></div></div></div><div class="card"><div class="tablewrap"><table class="table"><thead><tr><th>العطلة / المناسبة</th><th>النوع</th><th>التاريخ</th><th>التنبيه قبل</th><th>الحالة</th><th></th></tr></thead><tbody id="hlRows"></tbody></table></div></div></div><div id="ztab-annual" class="ztab-content" style="display:none"><div class="section-title"><h2>التوزيع السنوي للمادة</h2></div>
 <div class="card" id="apSetup"><p class="muted" style="margin-bottom:10px">خطط توزيع حصص المادة على مدار السنة: أسبوعية تُولَّد تلقائيًا من تاريخي الأسودوسين، تُوسم أسابيع العطل من «لائحة العطل» ولا تُحتسب في الساعات، ويمكن ربط كل أسبوع بدرس من دروس المادة فتظهر موارده المرتبطة في تنبيهات الرئيسية.</p><div class="form three"><div class="field"><label>الخطط المحفوظة</label><select id="apPlans"></select></div><div class="field"><label>المادة</label><select id="apSubject"></select></div><div class="field" id="apCompF" style="display:none"><label>المكون</label><select id="apCompSetup"></select></div><div class="field"><label>المستوى (اختياري)</label><select id="apLevel"></select></div><div class="field"><label>المسار (مستوى/شعبة/مسلك)</label><select id="apPath"></select></div><div class="field"><label>السنة الدراسية</label><input id="apYear" placeholder="2026-2027"></div><div class="field"><label>حصص المادة الأسبوعية</label><input id="apHours" type="number" min="1" max="12" value="2"></div><div class="field"><label>الأسدوس الأول — من</label><input id="apS1" type="date"></div><div class="field"><label>إلى</label><input id="apS1e" type="date"></div><div class="field"><label>الأسدوس الثاني — من</label><input id="apS2" type="date"></div><div class="field"><label>إلى</label><input id="apS2e" type="date"></div><div class="field"><label>تسمية الأول</label><input id="apS1l" placeholder="الأسدوس الأول"></div><div class="field"><label>تسمية الثاني</label><input id="apS2l" placeholder="الأسدوس الثاني"></div></div><div class="actions ap-noprint"><button class="btn primary" id="apGen">توليد / حفظ الخطة</button><button class="btn" id="apNew">خطة جديدة</button></div></div>
-<div id="apView" style="display:none"><div class="ap-kpis" id="apKpis"></div><div id="apCompBar" style="display:none;margin-bottom:10px"></div><div id="apBulk" class="card" style="display:none;margin-bottom:12px"><div class="section-title" style="margin-top:0"><h2>إدخال جماعي للدروس والمؤسسات</h2></div><p class="muted" style="font-size:12px">سطر لكل بند — بادئة اختيارية في أول السطر: [فرض] أو [تقويم] = فرض/تقويم، [تصحيح] = تصحيح، [نشاط] = نشاط تطبيقي، [دعم] = دعم/معالجة — بدون بادئة = درس. تُوزَّع البنود تلقائيًا على أسابيع كل أسدوس مع الحفاظ على المنجز وأسابيع العطل، ويمكن بعدها تعديل أي بند أو تبديل موعده.</p><div class="form" style="grid-template-columns:1fr 1fr"><div class="field"><label>بنود الأسدوس الأول</label><textarea id="apBulkS1" rows="8" placeholder="مثال:&#10;التيار الكهربائي&#10;[فرض] الفرض المحروس الأول&#10;[تصحيح] تصحيح الفروض&#10;[نشاط] mounting الدارة"></textarea></div><div class="field"><label>بنود الأسدوس الثاني</label><textarea id="apBulkS2" rows="8" placeholder="مثال:&#10;الأتمتة الصناعية&#10;[فرض] الفرض التأهيلي"></textarea></div></div><div class="actions"><button class="btn primary" id="apBulkGo">⚡ توزيع تلقائي</button><button class="btn" id="apSmartGo" title="يوزّع دروس المادة من المكتبة على الخانات الفارغة مع بنية تقييمات دورية وعلاج وهوامش مراجعة — حسب الممارسات المعتمدة في البرمجة السنوية">🧠 توزيع ذكي</button><button class="btn" id="apBulkHide">إغلاق</button><span class="muted" id="apBulkMsg" style="font-size:12px"></span></div></div><div class="card"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label>تصفية: الأسدوس</label><select id="apFSem"><option value="">الكل</option><option value="1">الأول</option><option value="2">الثاني</option></select></div><div class="field"><label>النوع</label><select id="apFType"><option value="">الكل</option><option value="lesson">درس</option><option value="practical">نشاط تطبيقي</option><option value="assessment">فرض / تقويم</option><option value="remediation">دعم / معالجة</option><option value="grading">تصحيح</option><option value="holiday">عطلة</option><option value="buffer">فائض / استدراك</option></select></div><div class="field"><label>الحالة</label><select id="apFStat"><option value="">الكل</option><option value="planned">مخطط</option><option value="in_progress">قيد التنفيذ</option><option value="completed">منجز</option><option value="delayed">متأخر</option></select></div><div class="field" style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap" class="ap-noprint"><button class="btn primary ap-noprint" id="apSave">💾 حفظ</button><button class="btn ap-noprint" id="apRegen">🔄 إعادة التوليد</button><button class="btn ap-noprint" id="apJson">⬇ تصدير JSON</button><button class="btn ap-noprint" id="apImp">⬆ استيراد</button><button class="btn ap-noprint" id="apPrint">🖨 طباعة</button><button class="btn ap-noprint" id="apBulkBtn">📝 إدخال جماعي</button><button class="btn ap-noprint" id="apEdit">✏️ إعدادات</button><button class="btn danger ap-noprint" id="apDel">🗑 حذف</button><input type="file" id="apFile" accept=".json" style="display:none"></div></div><div class="tablewrap"><table class="table ap-table"><thead><tr><th>أسبوع</th><th>من</th><th>إلى</th><th>النوع</th><th>الدرس / النشاط</th><th>ساعات</th><th>الحالة</th><th>ملاحظة</th><th>درس مرتبط</th><th></th></tr></thead><tbody id="apRows"></tbody></table></div></div></div></div>
+<div id="apView" style="display:none"><div class="ap-kpis" id="apKpis"></div><div id="apCompBar" style="display:none;margin-bottom:10px"></div><div id="apBulk" class="card" style="display:none;margin-bottom:12px"><div class="section-title" style="margin-top:0"><h2>إدخال جماعي للدروس والمؤسسات</h2></div><p class="muted" style="font-size:12px">سطر لكل بند — بادئة اختيارية في أول السطر: [فرض] أو [تقويم] = فرض/تقويم، [تصحيح] = تصحيح، [نشاط] = نشاط تطبيقي، [دعم] = دعم/معالجة — بدون بادئة = درس. تُوزَّع البنود تلقائيًا على أسابيع كل أسدوس مع الحفاظ على المنجز وأسابيع العطل، ويمكن بعدها تعديل أي بند أو تبديل موعده.</p><div class="form" style="grid-template-columns:1fr 1fr"><div class="field"><label>بنود الأسدوس الأول</label><textarea id="apBulkS1" rows="8" placeholder="مثال:&#10;التيار الكهربائي&#10;[فرض] الفرض المحروس الأول&#10;[تصحيح] تصحيح الفروض&#10;[نشاط] mounting الدارة"></textarea></div><div class="field"><label>بنود الأسدوس الثاني</label><textarea id="apBulkS2" rows="8" placeholder="مثال:&#10;الأتمتة الصناعية&#10;[فرض] الفرض التأهيلي"></textarea></div></div><div class="actions"><button class="btn primary" id="apBulkGo">⚡ توزيع تلقائي</button><button class="btn" id="apSmartGo" title="يجهّز مسودة الخطة في خانتَي الإدخال الجماعي — دروس المادة من المكتبة مع بنية تقييمات دورية وعلاج وهوامش مراجعة — تراجعها وتعدّلها ثم تضغط «توزيع تلقائي» للاعتماد">🧠 توزيع ذكي</button><button class="btn" id="apBulkHide">إغلاق</button><span class="muted" id="apBulkMsg" style="font-size:12px"></span></div></div><div class="card"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label>تصفية: الأسدوس</label><select id="apFSem"><option value="">الكل</option><option value="1">الأول</option><option value="2">الثاني</option></select></div><div class="field"><label>النوع</label><select id="apFType"><option value="">الكل</option><option value="lesson">درس</option><option value="practical">نشاط تطبيقي</option><option value="assessment">فرض / تقويم</option><option value="remediation">دعم / معالجة</option><option value="grading">تصحيح</option><option value="holiday">عطلة</option><option value="buffer">فائض / استدراك</option></select></div><div class="field"><label>الحالة</label><select id="apFStat"><option value="">الكل</option><option value="planned">مخطط</option><option value="in_progress">قيد التنفيذ</option><option value="completed">منجز</option><option value="delayed">متأخر</option></select></div><div class="field" style="display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap" class="ap-noprint"><button class="btn primary ap-noprint" id="apSave">💾 حفظ</button><button class="btn ap-noprint" id="apRegen">🔄 إعادة التوليد</button><button class="btn ap-noprint" id="apJson">⬇ تصدير JSON</button><button class="btn ap-noprint" id="apImp">⬆ استيراد</button><button class="btn ap-noprint" id="apPrint">🖨 طباعة</button><button class="btn ap-noprint" id="apBulkBtn">📝 إدخال جماعي</button><button class="btn ap-noprint" id="apEdit">✏️ إعدادات</button><button class="btn danger ap-noprint" id="apDel">🗑 حذف</button><input type="file" id="apFile" accept=".json" style="display:none"></div></div><div class="tablewrap"><table class="table ap-table"><thead><tr><th>أسبوع</th><th>من</th><th>إلى</th><th>النوع</th><th>الدرس / النشاط</th><th>ساعات</th><th>الحالة</th><th>ملاحظة</th><th>درس مرتبط</th><th></th></tr></thead><tbody id="apRows"></tbody></table></div></div></div></div>
 </div>
 
 <!-- DIAGNOSIS -->
@@ -984,7 +984,8 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
         <div class="field"><label>الكفاءة المرتبطة</label><select id="lessonCompetency"><option value="">غير مرتبط</option></select></div>
         <div class="field"><label>الترتيب</label><input id="lessonOrder" type="number" value="1" min="1"></div>
         <div class="field"><label>حصص/أسبوع <small class="muted">(كل حصة = ساعة)</small></label><input id="lessonHours" type="number" value="1" min="0" max="10" step="0.5"></div>
-        <div class="field"><label>المستوى/الشعبة <small class="muted">(اختياري — يقيّد الدرس في التوزيع الذكي)</small></label><input id="lessonScope" placeholder="مثال: تأهيلي · جذع مشترك"></div>
+        <div class="field"><label>النطاق الدراسي <small class="muted">(يقيّد الدرس في التوزيع الذكي)</small></label><div style="display:flex;gap:6px;flex-wrap:wrap"><select id="lessonAcLevel" style="flex:1;min-width:100px"><option value="">— المستوى —</option></select><select id="lessonAcBranch" style="flex:1;min-width:100px"><option value="">— الشعبة —</option></select><select id="lessonAcTrack" style="flex:1;min-width:100px"><option value="">— المسلك —</option></select></div></div>
+        <div class="field"><label>النطاق النصي <small class="muted">(اختياري — يُشتق تلقائيًا من المحدد أعلاه)</small></label><input id="lessonScope" placeholder="مثال: تأهيلي · جذع مشترك"></div>
         <div class="field"><label>المكوّن <small class="muted">(تاريخ / جغرافيا…)</small></label><input id="lessonComp" placeholder="مثال: تاريخ"></div>
         <div class="field"><label>الوصف</label><textarea id="lessonDesc" rows="3" placeholder="وصف الدرس"></textarea></div>
       </div>
@@ -1006,6 +1007,13 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
     </div>
 
     <div class="section-title"><h2>قائمة الدروس</h2></div>
+    <div class="filter-group" style="margin-bottom:10px">
+      <select id="lfAcLevel"><option value="">— كل المستويات —</option></select>
+      <select id="lfAcBranch"><option value="">— كل الشعب —</option></select>
+      <select id="lfAcTrack"><option value="">— كل المسالك —</option></select>
+      <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="lfUncl"> إظهار غير المصنّفة</label>
+      <span class="muted" id="lfCount" style="font-size:12px"></span>
+    </div>
     <div class="card tablewrap">
       <table class="table"><thead><tr><th>الدرس</th><th>المادة</th><th>المستوى</th><th>الكفاءة</th><th>الترتيب</th><th>حصص/أسبوع</th><th>المكوّن</th><th>النطاق</th><th>إجراءات</th></tr></thead><tbody id="lessonRows"></tbody></table>
     </div>
@@ -2679,6 +2687,15 @@ try{
       .forEach(s=>Bus.on(s+'.changed',invalidateHomeStats));
   }
 }catch(_){}
+/* إبطال كاشات الخطط/الحصص/المكونات عند أي حذف أو تعديل — كانت تبقى قديمة حتى إعادة فتح التطبيق */
+try{
+  if(typeof Bus!=='undefined'&&Bus.on){
+    const _apInv=()=>{try{if(typeof _apCompCache!=='undefined')Object.keys(_apCompCache).forEach(k=>delete _apCompCache[k]);}catch(e){}try{if(typeof apClearSessCache==='function')apClearSessCache();}catch(e){}try{if(typeof apLinksClear==='function')apLinksClear();}catch(e){}try{if(typeof _cgDoc!=='undefined')_cgDoc=null;}catch(e){}};
+    ['subjects','lessons','annualPlans','curriculum','levels','branches','tracks','classes','schedules','teacherSchedules','scheduleSessions','holidays']
+      .forEach(s=>{try{Bus.on(s+'.changed',_apInv)}catch(e){}});
+    try{Bus.on('lessons.changed',()=>{try{AP_LESSONS=[];}catch(e){}});}catch(e){}
+  }
+}catch(_){}
 async function getHomeCycleStats(){
   if(_homeStats.data&&(Date.now()-_homeStats.at)<HOME_STATS_TTL)return _homeStats.data;
   if(_homeStats.busy)return _homeStats.busy;
@@ -3169,6 +3186,31 @@ async function renderResources(){
     lbFillBr();lbFillTr();
   }
 
+  // Single lesson: academic cascade + derived scope + list filter cascade
+  const lLv=$('lessonAcLevel');
+  if(lLv){
+    const lFillBr=()=>{const lv=lLv.value,el=$('lessonAcBranch');const bs=lv?branches.filter(b=>String(b.levelId)===String(lv)):branches;const v=el.value;el.innerHTML='<option value="">— الشعبة —</option>'+bs.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');if([].some.call(el.options,o=>o.value===v))el.value=v;};
+    const lFillTr=()=>{const br=$('lessonAcBranch').value,el=$('lessonAcTrack');const ts=br?tracks.filter(t=>String(t.branchId)===String(br)):tracks;const v=el.value;el.innerHTML='<option value="">— المسلك —</option>'+ts.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');if([].some.call(el.options,o=>o.value===v))el.value=v;};
+    const lSyncScope=()=>{const sc=$('lessonScope');if(!sc)return;const lv=levels.find(x=>String(x.id)===String(lLv.value)),br=branches.find(x=>String(x.id)===String($('lessonAcBranch').value)),tr=tracks.find(x=>String(x.id)===String($('lessonAcTrack').value));if(!(lv||br||tr)){if(sc.dataset.auto==='1'){sc.value='';sc.dataset.auto='';}return;}sc.value=[lv?(lv.cycle==='college'?'إعدادي':'تأهيلي'):'',lv?lv.name:'',br?br.name:'',tr?tr.name:''].filter(Boolean).join(' · ');sc.dataset.auto='1';};
+    const sc0=$('lessonScope');if(sc0)sc0.addEventListener('input',()=>{sc0.dataset.auto='';});
+    lLv.innerHTML='<option value="">— المستوى —</option>'+levels.map(l=>'<option value="'+l.id+'">'+esc(l.name)+'</option>').join('');
+    lLv.onchange=()=>{lFillBr();lFillTr();lSyncScope();};
+    if($('lessonAcBranch'))$('lessonAcBranch').onchange=()=>{lFillTr();lSyncScope();};
+    if($('lessonAcTrack'))$('lessonAcTrack').onchange=lSyncScope;
+    lFillBr();lFillTr();
+  }
+  const fLv=$('lfAcLevel');
+  if(fLv){
+    const fFillBr=()=>{const lv=fLv.value,el=$('lfAcBranch');const bs=lv?branches.filter(b=>String(b.levelId)===String(lv)):branches;const v=el.value;el.innerHTML='<option value="">— كل الشعب —</option>'+bs.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');if([].some.call(el.options,o=>o.value===v))el.value=v;fillTrF();};
+    const fillTrF=()=>{const br=$('lfAcBranch').value,el=$('lfAcTrack');const ts=br?tracks.filter(t=>String(t.branchId)===String(br)):tracks;const v=el.value;el.innerHTML='<option value="">— كل المسالك —</option>'+ts.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');if([].some.call(el.options,o=>o.value===v))el.value=v;};
+    fLv.innerHTML='<option value="">— كل المستويات —</option>'+levels.map(l=>'<option value="'+l.id+'">'+esc(l.name)+'</option>').join('');
+    fLv.onchange=()=>{fFillBr();renderLessons();};
+    if($('lfAcBranch'))$('lfAcBranch').onchange=()=>{fillTrF();renderLessons();};
+    if($('lfAcTrack'))$('lfAcTrack').onchange=renderLessons;
+    if($('lfUncl'))$('lfUncl').onchange=renderLessons;
+    fFillBr();
+  }
+
   // Resource select for linking
   const resOpts=resources.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('');
   ['linkResource'].forEach(id=>{const el=$(id);if(el) el.innerHTML='<option value="">اختر المورد</option>'+resOpts;});
@@ -3237,12 +3279,47 @@ async function renderResourceGrid(filter={}){
 let editResId=null;
 
 async function renderLessons(){
-  const [lessons,subjects,competencies]=await Promise.all([DB.all('lessons'),DB.all('subjects'),DB.all('competencies')]);
+  const [lessons,subjects,competencies,levels,branches,tracks]=await Promise.all([DB.all('lessons'),DB.all('subjects'),DB.all('competencies'),DB.all('levels'),DB.all('branches'),DB.all('tracks')]);
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
   const compMap=Object.fromEntries(competencies.map(c=>[c.id,c.name]));
-  const rows=lessons.sort((a,b)=>a.order-b.order);
-  $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.comp||'—')+'</td><td>'+esc(l.scope||'—')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="9">لا توجد دروس مسجلة</td></tr>';
-  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonComp').value=l.comp||'';$('lessonDesc').value=l.description||'';$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
+  const lvMap=Object.fromEntries(levels.map(l=>[l.id,l]));
+  const brMap=Object.fromEntries(branches.map(b=>[b.id,b]));
+  const trMap=Object.fromEntries(tracks.map(t=>[t.id,t]));
+  const isCls=l=>!!(String(l.scope||'').trim()||l.levelId||l.branchId||l.trackId);
+  const L_SYN={'بكالوريا':'باك','جذوع':'جذع','بك':'باك'};
+  const lSyn=t=>L_SYN[t]||t;
+  const dimOk=(l,key,id,name)=>{
+    if(!id)return true;
+    if(l[key]!==undefined&&l[key]!==null&&l[key]!=='')return String(l[key])===String(id);
+    const scT=apNormTok(String(l.scope||''));
+    if(!scT.length)return false;
+    const nmT=apNormTok(name||'').filter(t=>t.length>=3);
+    if(!nmT.length||nmT.every(t=>['عام','مشترك','مشتركه','كل'].includes(t)))return true;
+    const tokM=(t,B)=>B.some(s=>{const s2=lSyn(s),s1=lSyn(t);return s===t||s.includes(t)||t.includes(s)||s2===s1||s2.includes(s1)||s1.includes(s2);});
+    const hitA=nmT.filter(t=>tokM(t,scT)).length/nmT.length;
+    const scSig=scT.filter(t=>t.length>=3&&!['تاهيلي','اعدادي','اعداديه','ثانوي','تجاه'].includes(t));
+    const hitB=scSig.length?scSig.filter(t=>tokM(t,nmT)).length/scSig.length:0;
+    return hitA>=0.6||hitB>=0.6;
+  };
+  const lvlOk=(l,lv)=>{
+    if(!lv)return true;
+    if(l.levelId!==undefined&&l.levelId!==null&&l.levelId!=='')return String(l.levelId)===String(lv.id);
+    const sc=String(l.scope||'');if(!sc)return false;
+    const scT=apNormTok(sc),nmT=apNormTok(lv.name||'');
+    const isCol=t=>/اعداد/.test(t);
+    const scCol=scT.some(isCol),lvCol=lv.cycle==='college';
+    if(scCol!==lvCol&&scT.length)return false;
+    const sy=apYearSig(scT),ny=apYearSig(nmT);
+    return !ny||!sy||ny===sy;
+  };
+  const fL=$('lfAcLevel')?$('lfAcLevel').value:'',fB=$('lfAcBranch')?$('lfAcBranch').value:'',fT=$('lfAcTrack')?$('lfAcTrack').value:'',showUncl=$('lfUncl')?$('lfUncl').checked:false;
+  const rows=lessons.filter(l=>{
+    if(!showUncl&&!isCls(l))return false;
+    return lvlOk(l,lvMap[fL])&&dimOk(l,'branchId',fB,brMap[fB]&&brMap[fB].name)&&dimOk(l,'trackId',fT,trMap[fT]&&trMap[fT].name);
+  }).sort((a,b)=>a.order-b.order);
+  const cnt=$('lfCount');if(cnt)cnt.textContent=rows.length+'/'+lessons.length+' درس';
+  $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr'+(isCls(l)?'':' style="opacity:.55"')+'><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.comp||'—')+'</td><td>'+(l.scope?esc(l.scope):'<span style="color:#e67e22;font-size:11px">⚠ غير مصنّف — لن يدخل التوزيع الذكي</span>')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="9">لا توجد دروس مطابقة — صنّف الدرس أو فعّل «إظهار غير المصنّفة»</td></tr>';
+  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonComp').value=l.comp||'';$('lessonDesc').value=l.description||'';try{const la=$('lessonAcLevel');if(la){la.value=l.levelId||'';la.dispatchEvent(new Event('change'));const lb=$('lessonAcBranch');if(lb){lb.value=l.branchId||'';lb.dispatchEvent(new Event('change'));const lt=$('lessonAcTrack');if(lt)lt.value=l.trackId||'';}}}catch(_){}$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
   document.querySelectorAll('[data-del-lesson]').forEach(b=>b.onclick=async()=>{await DB.remove('lessons',b.dataset.delLesson);renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;toast('تم الحذف')});
 }
 let editLessonId=null;
@@ -3290,11 +3367,20 @@ async function addResource(){
 async function addLesson(){
   const title=$('lessonTitle').value.trim(),subjectId=$('lessonSubject').value,level=parseInt($('lessonLevel').value);
   const competencyId=$('lessonCompetency').value,order=parseInt($('lessonOrder').value)||1,description=$('lessonDesc').value.trim();
-  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,scope=($('lessonScope')?$('lessonScope').value.trim():''),comp=($('lessonComp')?$('lessonComp').value.trim():'');
+  const hours=parseFloat($('lessonHours')?$('lessonHours').value:1)||0,comp=($('lessonComp')?$('lessonComp').value.trim():''),_scope0=($('lessonScope')?$('lessonScope').value.trim():'');
+  let scope=_scope0,levelId=null,branchId=null,trackId=null;
+  const lvId=$('lessonAcLevel')?$('lessonAcLevel').value:'',brId=$('lessonAcBranch')?$('lessonAcBranch').value:'',trId=$('lessonAcTrack')?$('lessonAcTrack').value:'';
+  if(lvId||brId||trId){
+    const [levs,brs,trks]=await Promise.all([DB.all('levels'),DB.all('branches'),DB.all('tracks')]);
+    const lv=levs.find(l=>String(l.id)===String(lvId)),br=brs.find(b=>String(b.id)===String(brId)),tr=trks.find(t=>String(t.id)===String(trId));
+    const cyc=lv?(lv.cycle==='college'?'إعدادي':'تأهيلي'):'';
+    scope=[cyc,lv?lv.name:'',br?br.name:'',tr?tr.name:''].filter(Boolean).join(' · ')||_scope0;
+    levelId=lvId||null;branchId=brId||null;trackId=trId||null;
+  }
   if(!title||!subjectId)return toast('أدخل عنوان الدرس والمادة');
-  if(editLessonId){const old=await DB.get('lessons',editLessonId);if(old){await DB.put('lessons',{...old,title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,description,updatedAt:now()});editLessonId=null;$('addLesson').textContent='إضافة درس';$('lessonTitle').value='';$('lessonDesc').value='';toast('تم تعديل الدرس');renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;return;}}
-  await DB.put('lessons',{id:uid('lesson'),title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,description,createdAt:now()});
-  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';if($('lessonComp'))$('lessonComp').value='';
+  if(editLessonId){const old=await DB.get('lessons',editLessonId);if(old){await DB.put('lessons',{...old,title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,levelId,branchId,trackId,description,updatedAt:now()});editLessonId=null;$('addLesson').textContent='إضافة درس';$('lessonTitle').value='';$('lessonDesc').value='';toast('تم تعديل الدرس');renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;return;}}
+  await DB.put('lessons',{id:uid('lesson'),title,subjectId,level,competencyId:competencyId||null,order,hours,scope,comp,levelId,branchId,trackId,description,createdAt:now()});
+  $('lessonTitle').value='';$('lessonDesc').value='';if($('lessonHours'))$('lessonHours').value=1;if($('lessonScope'))$('lessonScope').value='';if($('lessonComp'))$('lessonComp').value='';if($('lessonAcLevel')){$('lessonAcLevel').value='';$('lessonAcLevel').dispatchEvent(new Event('change'));}
   toast('تمت إضافة الدرس');
   renderLessons();
   $('rLessonCount').textContent=(await DB.all('lessons')).length;
@@ -9152,6 +9238,7 @@ function resolveCell(v){if(!v)return{subjectId:'',classId:''};if(typeof v==='str
 async function getTeacherSubject(){const t=await getTeacherSubjects();return t.activeId||'';}
 async function setTeacherSubject(sid){await setActiveSubject(sid||'');}
 let _tClsCache={};let _tClsCacheSubj='';
+try{['subjects','classes','levels','branches','tracks','schedules','teacherSchedules'].forEach(s=>{try{Bus.on(s+'.changed',()=>{_tClsCache={};_tClsCacheSubj='';});}catch(e){}});}catch(_){}
 async function classSubjectsForTeacher(cid){const all=(SCN.subjects||[]);const t=await getTeacherSubjects();const cacheKey=(t.activeId||'')+':'+cid;if(_tClsCacheSubj===t.activeId&&_tClsCache[cacheKey])return _tClsCache[cacheKey];const tSet=new Set(t.ids||[]);const scoped=tSet.size>0;const g=await scGet('schedules',cid);const seen=new Set(),outS=[];for(let d=0;d<7;d++)for(let p=0;p<12;p++){const v=(g[d]||[])[p];if(!v)continue;const id=String((v&&v.id)||v);if(scoped&&!tSet.has(id))continue;if(seen.has(id))continue;seen.add(id);outS.push({id,name:(SCN.subjMap&&SCN.subjMap[id])||(all.find(s=>s.id===id)||{name:'—'}).name});}if(outS.length){_tClsCache[cacheKey]=outS;_tClsCacheSubj=t.activeId||'';return outS;}let subs=[];try{subs=await getClassScopeSubjects(cid,all);}catch(e){subs=[];}const legit=(subs||[]).filter(s=>s&&s.id);if(legit.length){const f=legit.filter(s=>!scoped||tSet.has(s.id));if(f.length){_tClsCache[cacheKey]=f;_tClsCacheSubj=t.activeId||'';return f;}if(!scoped){_tClsCache[cacheKey]=legit;_tClsCacheSubj=t.activeId||'';return legit;}}if(scoped){const f=all.filter(s=>tSet.has(s.id)).map(s=>({id:s.id,name:s.name}));_tClsCache[cacheKey]=f;_tClsCacheSubj=t.activeId||'';return f;}const f=all.map(s=>({id:s.id,name:s.name}));_tClsCache[cacheKey]=f;_tClsCacheSubj=t.activeId||'';return f;}
 async function scTeacherClassOptions(){const out=[];for(const c of (SCN.classes||[])){const subs=await classSubjectsForTeacher(c.id);const t=await getTeacherSubjects();const prim=subs.find(s=>s.id===t.activeId)||subs[0]||{id:'',name:''};out.push({id:c.id,name:c.name,primaryName:prim.name,primaryId:prim.id});}return out;}
 async function scSyncTeacherSubjects(d,p,preferSid){const clsSel=$('gtc_'+d+'_'+p),subjSel=$('gts_'+d+'_'+p);if(!clsSel||!subjSel)return;const cid=clsSel.value;if(!cid){subjSel.style.display='none';subjSel.innerHTML='';return;}subjSel.style.display='block';const subs=await classSubjectsForTeacher(cid);const t=await getTeacherSubjects();const cur=(preferSid&&subs.some(s=>s.id===preferSid))?preferSid:((t.activeId&&subs.some(s=>s.id===t.activeId))?t.activeId:(subs[0]?subs[0].id:''));const extra=(preferSid&&!subs.some(s=>String(s.id)===String(preferSid)))?String(preferSid):'';let h='<option value="">— بدون مادة</option>';let has=false;for(const s of subs){has=true;h+='<option value="'+esc(s.id)+'"'+(cur===s.id?' selected':'')+'>'+esc(s.name)+'</option>';}if(extra)h+='<option value="'+esc(extra)+'">'+esc((SCN.subjMap&&SCN.subjMap[extra])||'?')+' — ليست من موادك المسجّلة</option>';subjSel.innerHTML=h+(has?'':'<option value="" disabled>لا توجد مادة مسجّلة لقسمك — حدّث مواد القسم</option>');subjSel.value=extra||cur;}
@@ -12240,7 +12327,7 @@ html[data-shell="split"] .appbar{display:flex;align-items:center;gap:14px;height
 html[data-shell="split"] .appbar .brand{margin-bottom:0;flex-shrink:0;display:flex;align-items:center}
 html[data-shell="split"] .appbar .brand span,html[data-shell="split"] .appbar .brand small{display:none}
 html[data-shell="split"] .top-shortcuts{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-@media(max-width:800px){html[data-shell="split"] .top-shortcuts{display:none!important}}
+@media(max-width:800px) and (pointer:coarse){html[data-shell="split"] .top-shortcuts{display:none!important}}
 html[data-shell="split"] .top-shortcuts::-webkit-scrollbar{display:none}
 html[data-shell="split"] .top-shortcut{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--glass-bd);background:var(--p);color:var(--t);border-radius:99px;padding:7px 13px;font-size:13px;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
 html[data-shell="split"] .top-shortcut:hover{border-color:var(--a)}
@@ -12253,7 +12340,7 @@ html[data-shell="split"] .appbar #title{display:none}
 html[data-shell="split"] .side{position:sticky;top:var(--appbar-h);height:calc(100vh - var(--appbar-h))}
 html[data-shell="split"] .main>.content{padding-top:18px}
 html[data-shell="split"] .app.side-collapsed .appbar .brand{margin-bottom:0}
-@media(max-width:800px){html[data-shell="split"] .app-body{display:block}html[data-shell="split"] .appbar{height:auto;min-height:52px;flex-wrap:nowrap;padding-block:6px;gap:8px}html[data-shell="split"] .appbar #title{display:none}html[data-shell="split"] .appbar #hCounter{display:none}#backupNow{display:none!important}html[data-shell="split"] .appbar .btn.icon{width:34px;height:34px;padding:0;justify-content:center}html[data-shell="split"] .appbar .theme-btn{width:34px;height:34px}html[data-shell="split"] .appbar .top-shortcut{width:34px;height:34px;padding:7px}html[data-shell="split"] .appbar .brand .logo{width:34px;height:34px;border-radius:9px}html[data-shell="split"] .appbar-right{margin-inline-start:auto;justify-content:flex-end}}
+@media(max-width:800px) and (pointer:coarse){html[data-shell="split"] .app-body{display:block}html[data-shell="split"] .appbar{height:auto;min-height:52px;flex-wrap:nowrap;padding-block:6px;gap:8px}html[data-shell="split"] .appbar #title{display:none}html[data-shell="split"] .appbar #hCounter{display:none}#backupNow{display:none!important}html[data-shell="split"] .appbar .btn.icon{width:34px;height:34px;padding:0;justify-content:center}html[data-shell="split"] .appbar .theme-btn{width:34px;height:34px}html[data-shell="split"] .appbar .top-shortcut{width:34px;height:34px;padding:7px}html[data-shell="split"] .appbar .brand .logo{width:34px;height:34px;border-radius:9px}html[data-shell="split"] .appbar-right{margin-inline-start:auto;justify-content:flex-end}}
 </style>
 <script>
 (function(){
@@ -12423,7 +12510,7 @@ function cmpVer(a,b){a=String(a||'').split('.').map(Number);b=String(b||'').spli
 .nav-back{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;color:var(--t);background:var(--p);border:1px solid var(--glass-bd);border-radius:11px;cursor:pointer;transition:opacity .16s ease,transform .16s ease,border-color .16s ease}
 .nav-back:hover{border-color:var(--a);transform:translateY(-1px)}
 .nav-back.off{opacity:.34}
-@media(max-width:800px){html[data-shell="split"] .nav-back{width:34px;height:34px;border-radius:10px}html[data-shell="split"] .nav-back.off{display:none}}
+@media(max-width:800px) and (pointer:coarse){html[data-shell="split"] .nav-back{width:34px;height:34px;border-radius:10px}html[data-shell="split"] .nav-back.off{display:none}}
 @media print{.nav-back{display:none!important}}
 </style>
 <script>
@@ -14904,7 +14991,7 @@ async function apAutoDistribute(){
  const its={1:apBulkParse($('apBulkS1')?$('apBulkS1').value:''),2:apBulkParse($('apBulkS2')?$('apBulkS2').value:'')};
  if(!its[1].length&&!its[2].length)return toast(tr('أدخل بنودًا في الأقل في أحد الأسودوسين'));
  const lessons=AP_LESSONS||[];
- const linkTitle=t=>{const l=lessons.find(x=>String(x.title||'').trim()===String(t||'').trim()&&String(x.subjectId||'')===String(p.subjectId||''));return l?l.id:null;};
+ const linkTitle=t=>{const tt=String(t||'').trim(),base=tt.replace(/\s*—\s*تتمة\s*$/,'').trim();const same=x=>String(x.subjectId||'')===String(p.subjectId||'');const l=lessons.find(x=>same(x)&&(String(x.title||'').trim()===tt||String(x.title||'').trim()===base));return l?l.id:null;};
  const es=p.entries,wh=+(p.weeklyHours||2);
  const plan={};let dropped=0;
  for(const sem of [1,2]){
@@ -14939,18 +15026,34 @@ async function apAutoDistribute(){
 /* ==== مطابقة الدرس مع سياق الخطة: نطاق (سلك/مستوى/شعبة/مسلك) + مكوّن + مادة ==== */
 function apNormTok(s){return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/[^ء-ي٠-٩a-z ]/g,' ').split(/\s+/).filter(Boolean).map(w=>w.replace(/^ال+/,'').replace(/^و(?=\S{2})/,'')).filter(w=>w.length>1);}
 const AP_CYC={تاهيلي:1,اعدادي:2,ثانوي:3,اعداديه:2};
+const AP_YR_TOK={اول:'y1',ثاني:'y2',ثالث:'y3',رابع:'y4',جذع:'gc',جذوع:'gc'};
+function apYearSig(toks){for(const t of toks||[]){for(const k in AP_YR_TOK){if(t===k||t.indexOf(k)===0)return AP_YR_TOK[k];}}return'';}
 function apLessonScopeOk(l,p){
- const sc=String(l&&l.scope||'').trim();if(!sc)return true;
+ const sc=String(l&&l.scope||'').trim();if(!sc)return false;
  const ctxTxt=[p&&p.ctxStr||'',p&&p.ctxLabel||'',p&&p.levelName||''].join(' ');
  const ctxTok=new Set(apNormTok(ctxTxt));
- const ctxCyc=[...ctxTok].map(t=>AP_CYC[t]).find(v=>v!=null);
+ const _ctx=apCtxParse(p&&p.ctxStr||'');
+ let ctxCyc=_ctx.cycle==='college'?2:_ctx.cycle==='qualifying'?1:0;
+ if(!ctxCyc)ctxCyc=[...ctxTok].map(t=>t==='ثانوي'?null:AP_CYC[t]).find(v=>v!=null);
  let toks=apNormTok(sc);if(!toks.length)return true;
- const scCyc=toks.map(t=>AP_CYC[t]).find(v=>v!=null);
- if(scCyc!=null&&ctxCyc!=null&&scCyc!==ctxCyc)return false;
- if(ctxCyc==null)toks=toks.filter(t=>AP_CYC[t]==null);
+ const scCyc=toks.map(t=>t==='ثانوي'?null:AP_CYC[t]).find(v=>v!=null);
+ if(scCyc!=null&&ctxCyc&&scCyc!==ctxCyc)return false;
+ if(!ctxCyc)toks=toks.filter(t=>AP_CYC[t]==null);
  if(!toks.length)return true;
- const hit=toks.filter(t=>ctxTok.has(t)||[...ctxTok].some(c=>c===t||c.includes(t)||t.includes(c))).length;
- return hit/toks.length>=0.5;
+ const ctxLvTxt=[_ctx.level,p&&p.levelName||'',(apCtxLabel(p&&p.ctxStr||'')||'').split('·')[1]||''].join(' ');
+ const ctxYr=apYearSig(apNormTok(ctxLvTxt));
+ const scYr=apYearSig(toks);
+ if(scYr&&ctxYr&&scYr!==ctxYr)return false;
+ const AP_GEN={'ثانوي':1,'ثانويه':1,'اعداد':1,'اعدادي':1,'تاهيلي':1,'تاهيلي':1};
+ const AP_TOK_SYN={'بكالوريا':'باك','جذوع':'جذع','مشتركه':'مشترك','مشترك':'مشترك'};
+ const apCSyn=t=>AP_TOK_SYN[t]||t;
+ const sig=t=>t&&t.length>=3&&t!=='qualifying'&&t!=='college';
+ const m=(t,B)=>B.some(s=>{const a=apCSyn(t),b=apCSyn(s);return s===t||s.includes(t)||t.includes(s)||a===b||a.includes(b)||b.includes(a);});
+ const lSig=toks.filter(t=>AP_CYC[t]==null&&!AP_GEN[t]&&sig(t));
+ const cSig=[...ctxTok].filter(t=>AP_CYC[t]==null&&!AP_GEN[t]&&sig(t));
+ const missL=lSig.filter(t=>!m(t,[...ctxTok])).length;
+ const missC=cSig.filter(t=>!m(t,toks)).length;
+ return missL===0||missC===0;
 }
 function apLessonCompOk(l,p){const pc=String(p&&p.comp||'').trim();if(pc==='__none')return !String(l&&l.comp||'').trim()||String(l.comp)==='__none';if(!pc)return true;const lc=String(l&&l.comp||'').trim();return !lc||lc===pc||lc.includes(pc)||pc.includes(lc);}
 function apLessonPickable(l,p){return l&&p&&String(l.subjectId||'')===String(p.subjectId||'')&&apLessonScopeOk(l,p)&&apLessonCompOk(l,p);}
@@ -14960,10 +15063,9 @@ async function apSmartDistribute(){
  let items=(AP_LESSONS||[]).filter(l=>apLessonPickable(l,p)).map(l=>({title:l.title||'',id:l.id||null,hours:+l.hours||0,order:+l.order||999})).sort((a,b)=>a.order-b.order||a.title.localeCompare(b.title,'ar')); const _seen=new Set();items=items.filter(it=>{const k=String(it.title||'').trim();if(_seen.has(k))return false;_seen.add(k);return true;});
  if(!items.length){
   items=apBulkParse($('apBulkS1')?$('apBulkS1').value:'').concat(apBulkParse($('apBulkS2')?$('apBulkS2').value:''));
-  items=items.filter(it=>it.type==='lesson').map(it=>({title:it.title,id:null}));
+  items=items.filter(it=>it.type==='lesson').map(it=>({title:String(it.title||'').replace(/\s*—\s*تتمة\s*$/,''),id:null}));
  }
  if(!items.length)return toast(tr('لا توجد دروس لهذه المادة — أضفها من قسم الدروس أو اكتبها في الإدخال الجماعي'));
- const linkTitle=t=>{const l=(AP_LESSONS||[]).find(x=>String(x.title||'').trim()===String(t||'').trim()&&String(x.subjectId||'')===String(p.subjectId||''));return l?l.id:null;};
  const wh=+(p.weeklyHours||2),es=p.entries;
  const semLbl=n=>(p['sem'+n]&&p['sem'+n].label)||('الأسدوس '+n);
  const untouched=e=>e&&e.type==='lesson'&&!e.title&&!e.lessonId&&!String(e.note||'').trim()&&(!e.status||e.status==='planned')&&(+e.hours||0)>0;
@@ -14998,6 +15100,7 @@ async function apSmartDistribute(){
   else{const extras=totalContent-items.length;for(let i=0;i<items.length;i++){const rep=1+Math.floor(((i+1)*extras)/items.length)-Math.floor((i*extras)/items.length);for(let r=0;r<rep&&queue.length<totalContent;r++)queue.push(items[i]);}}
  }
  let qi=0,prevLid=null,contentN=0,structN=0,pend=null,pendN=0,lastWs='';
+ const lines={1:[],2:[]};
  for(const sem of [1,2]){
   const sp=semPlans[sem];if(!sp)continue;
   const slots=sp.slots,roles=sp.roles;
@@ -15014,31 +15117,27 @@ async function apSmartDistribute(){
      if(lh>1){let kk=k;while(spn<lh&&kk+1<slots.length&&roles[kk+1]==='content'){const e2=es[slots[kk+1]];if(!e2||e2.ws!==e.ws)break;spn++;kk++;}}
      if(spn>1){pend=l;pendN=spn-1;}}
     const rep=!cont&&prevLid&&l.id&&String(l.id)===String(prevLid);
-    e.type='lesson';e.title=(l.title||'')+((cont||rep)?' — تتمة':'');e.lessonId=l.id||linkTitle(l.title);e.hours=+e.hours||wh;e.status='planned';e.note=e.note||'';
+    lines[sem].push((l.title||'')+((cont||rep)?' — تتمة':''));
     prevLid=l.id||null;contentN++;
    }else if(r==='diag'){
-    e.type='assessment';e.title='تقويم تشخيصي — بداية '+semLbl(sem);e.lessonId=null;e.hours=(+e.hours||wh);e.status='planned';e.note='';
-    structN++;
+    lines[sem].push('[تقويم] تقويم تشخيصي — بداية '+semLbl(sem));structN++;
    }else if(r==='assess'){
-    ctrlN++;e.type='assessment';e.title='فرض محروس '+ctrlN+' — '+semLbl(sem);e.lessonId=null;e.hours=(+e.hours||wh);e.status='planned';e.note='';
-    structN++;
+    ctrlN++;lines[sem].push('[فرض] فرض محروس '+ctrlN+' — '+semLbl(sem));structN++;
    }else if(r==='remed'){
-    e.type='remediation';e.title='دعم / معالجة ما بعد الفرض';e.lessonId=null;e.hours=(+e.hours||wh);e.status='planned';e.note='';
-    structN++;
+    lines[sem].push('[دعم] دعم / معالجة ما بعد الفرض');structN++;
    }else if(r==='final'){
-    e.type='assessment';e.title='فرض نهاية '+semLbl(sem);e.lessonId=null;e.hours=(+e.hours||wh);e.status='planned';e.note='';
-    structN++;
+    lines[sem].push('[فرض] فرض نهاية '+semLbl(sem));structN++;
    }else if(r==='buffer'){
-    e.type='buffer';e.title='مراجعة / فائض — '+semLbl(sem);e.lessonId=null;e.hours=(+e.hours||wh);e.status='planned';e.note='';
-    structN++;
+    lines[sem].push('[مراجعة] مراجعة / فائض — '+semLbl(sem));structN++;
    }
   }
  }
  const dropped=Math.max(0,items.length-totalContent);
- AP.updatedAt=now();await DB.put('annualPlans',AP);apLinksClear();
- try{apClearSessCache();}catch(_){}
- await apShowPlan();renderHomeAlerts();
- toast(tr('التوزيع الذكي:')+' '+contentN+' '+tr('بند محتوى')+' + '+structN+' '+tr('بند تنظيمي (تقويم/فرض/دعم/هوامش)')+(dropped?' — '+dropped+' '+tr('بندًا لم يجد خانة'):' — كل البنود وُزّعت'));
+ if($('apBulkS1'))$('apBulkS1').value=lines[1].join('\n');
+ if($('apBulkS2'))$('apBulkS2').value=lines[2].join('\n');
+ const b=$('apBulk');if(b){b.style.display='block';b.scrollIntoView({behavior:'smooth',block:'start'});}
+ if($('apBulkMsg'))$('apBulkMsg').textContent=tr('راجع بنود الخطة وعدّلها حسب الحاجة ثم اضغط «توزيع تلقائي» للاعتماد');
+ toast(tr('التوزيع الذكي جهّز مسودة الخطة —')+' '+contentN+' '+tr('بند محتوى')+' + '+structN+' '+tr('بند تنظيمي')+(dropped?' — '+dropped+' '+tr('بندًا لم يجد خانة'):'')+' — '+tr('راجعها ثم وزّع'));
 }
 function apApplyFilters(){
  const fs=$('apFSem')?$('apFSem').value:'',ft=$('apFType')?$('apFType').value:'',fst=$('apFStat')?$('apFStat').value:'';
@@ -15054,7 +15153,7 @@ async function renderAnnualPlan(){
   const sub=$('apSubject')?$('apSubject').value:'',lv=$('apLevel')?$('apLevel').value:'',yr=$('apYear')?$('apYear').value.trim():'';
   const path=$('apPath')?$('apPath').value:'';
   AP_COMPS=await apCompsFor(sub,path);
-  try{const _ex=new Set(AP_COMPS||[]);const _add=v=>{v=String(v||'').trim();if(v)_ex.add(v);};const [_ls,_pls]=await Promise.all([DB.all('lessons').catch(()=>[]),DB.all('annualPlans').catch(()=>[])]);_ls.filter(l=>String(l.subjectId||'')===String(sub)).forEach(l=>_add(l.comp));_pls.filter(p=>String(p.subjectId||'')===String(sub)).forEach(p=>{if(p.comp!=='__none')_add(p.comp);});AP_COMPS=[..._ex];}catch(_){}
+  try{const _ex=new Set(AP_COMPS||[]);const _add=v=>{v=String(v||'').trim();if(v)_ex.add(v);};const [_ls,_pls]=await Promise.all([DB.all('lessons').catch(()=>[]),DB.all('annualPlans').catch(()=>[])]);_pls.filter(p=>String(p.subjectId||'')===String(sub)).forEach(p=>{if(p.comp!=='__none')_add(p.comp);});_ls.filter(l=>String(l.subjectId||'')===String(sub)).forEach(l=>_add(l.comp));const _seen={};AP_COMPS=[..._ex].filter(c=>{const k=apNormTok(c).join(' ');if(_seen[k])return false;_seen[k]=1;return true;});}catch(_){}
   if(AP_COMP&&AP_COMP!=='__none'&&!AP_COMPS.includes(AP_COMP))AP_COMP='';apSyncCompUI();
   try{
    const _psc={subjectId:sub,levelId:lv||null,ctxStr:path,ctx:apCtxParse(path)};const _pscSet=await apPlanClsSet(_psc);
