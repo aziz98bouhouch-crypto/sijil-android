@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('sijilAPI',{
   sha256:(txt)=>ipcRenderer.invoke('sha256',txt),
   encPortal:(job)=>ipcRenderer.invoke('enc-portal',job),
   netDiag:(u)=>ipcRenderer.invoke('net-diag',u),
+  repaint:()=>ipcRenderer.invoke('win-repaint'),
   proxyHeal:(u)=>ipcRenderer.invoke('proxy-heal',u),
   portalFirewallCheck:()=>ipcRenderer.invoke('portal-fw-check'),
   portalFirewallAllow:()=>ipcRenderer.invoke('portal-fw-allow'),

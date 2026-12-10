@@ -1,7 +1,7 @@
 {
   "name": "sijil-taqyim-pro",
   "productName": "المواكبة التربوية الذكية",
-  "version": "1.0.138",
+  "version": "1.0.139",
   "description": "سجل التقويم والتشخيص والدعم التربوي — مسار ذكي يرافق المتعلم من التقويم إلى النجاح",
   "main": "main.js",
   "author": "Sijil Taqyim",
@@ -44,6 +44,12 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "المواكبة التربوية الذكية",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "installerSidebar": "build/installer/installerSidebar.bmp",
+      "uninstallerSidebar": "build/installer/uninstallerSidebar.bmp",
+      "installerHeader": "build/installer/installerHeader.bmp",
       "installerLanguages": [
         "ar_SA"
       ],

@@ -8,6 +8,7 @@ build/*
 !build/icon.png
 !build/icon.ico
 !build/fonts/
+!build/installer/
 previews/
 *.broken
 *.log

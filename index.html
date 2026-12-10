@@ -1011,6 +1011,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       <select id="lfAcLevel"><option value="">— كل المستويات —</option></select>
       <select id="lfAcBranch"><option value="">— كل الشعب —</option></select>
       <select id="lfAcTrack"><option value="">— كل المسالك —</option></select>
+      <select id="lfComp"><option value="">— كل المكوّنات —</option></select>
       <label class="muted" style="font-size:12px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="lfUncl"> إظهار غير المصنّفة</label>
       <span class="muted" id="lfCount" style="font-size:12px"></span>
     </div>
@@ -1461,8 +1462,8 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
   </div><div class="actions">
     <button class="btn primary" id="syncScanBtn">📷 مسح رمز الجهاز الآخر (SCAN)</button>
     <button class="btn" id="syncTest">اختبار الاتصال</button>
-    <button class="btn" id="pushToComputer">دفع بياناتي إلى الحاسوب</button>
-    <button class="btn" id="pullFromComputer">سحب بيانات الحاسوب إلى هنا</button>
+    <button class="btn" id="pushToComputer">دفع بياناتي إلى جهاز آخر</button>
+    <button class="btn" id="pullFromComputer">سحب بيانات الجهاز الآخر إلى هنا</button>
     <button class="btn info" id="syncBothWays">مزامنة ثنائية (دمج الاتجاهين)</button>
     <button class="btn" id="syncPreviewBtn">معاينة الفروقات قبل السحب</button>
   </div><div id="syncPeers" style="margin-top:8px"></div><p id="syncScanHint" class="muted" style="font-size:12px;margin-top:6px">امسح رمز QR الظاهر على الجهاز الآخر ليُملأ عنوانه تلقائيًا ثم يُختبر الاتصال. السحب/الثنائية يدمجان حسب تاريخ آخر تحديث دون حذف بياناتك.</p></div>
@@ -2699,6 +2700,11 @@ try{
     ['subjects','lessons','annualPlans','curriculum','levels','branches','tracks','classes','schedules','teacherSchedules','scheduleSessions','holidays']
       .forEach(s=>{try{Bus.on(s+'.changed',_apInv)}catch(e){}});
     try{Bus.on('lessons.changed',()=>{try{AP_LESSONS=[];}catch(e){}});}catch(e){}
+    /* إعادة تركيب بصرية مُرحّلة بعد استقرار أي تغيير بيانات —
+       تجمد الـcompositor في Electron كان يظهر كـ«تعطل الخانات» ولا يُحل إلا بالتصغير/الاستعادة */
+    let _rpT=0;const _rp=()=>{clearTimeout(_rpT);_rpT=setTimeout(()=>{try{__uiRepaint&&__uiRepaint()}catch(e){}},700);};
+    ['annualPlans','lessons','scheduleSessions','classes','students','subjects','levels','branches','tracks','schedules','teacherSchedules','holidays','resources','resourceLinks','trash','competencies','supportPlans']
+      .forEach(s=>{try{Bus.on(s+'.changed',_rp)}catch(e){}});
   }
 }catch(_){}
 async function getHomeCycleStats(){
@@ -3212,6 +3218,7 @@ async function renderResources(){
     fLv.onchange=()=>{fFillBr();renderLessons();};
     if($('lfAcBranch'))$('lfAcBranch').onchange=()=>{fillTrF();renderLessons();};
     if($('lfAcTrack'))$('lfAcTrack').onchange=renderLessons;
+    if($('lfComp'))$('lfComp').onchange=renderLessons;
     if($('lfUncl'))$('lfUncl').onchange=renderLessons;
     fFillBr();
   }
@@ -3317,15 +3324,28 @@ async function renderLessons(){
     const sy=apYearSig(scT),ny=apYearSig(nmT);
     return !ny||!sy||ny===sy;
   };
-  const fL=$('lfAcLevel')?$('lfAcLevel').value:'',fB=$('lfAcBranch')?$('lfAcBranch').value:'',fT=$('lfAcTrack')?$('lfAcTrack').value:'',showUncl=$('lfUncl')?$('lfUncl').checked:false;
+  const fL=$('lfAcLevel')?$('lfAcLevel').value:'',fB=$('lfAcBranch')?$('lfAcBranch').value:'',fT=$('lfAcTrack')?$('lfAcTrack').value:'',fC=$('lfComp')?$('lfComp').value:'',showUncl=$('lfUncl')?$('lfUncl').checked:false;
+  /* خيارات المكوّن: القيم الفعلية المستعملة في الدروس + «بدون مكوّن» — تُحدَّث مع كل عرض */
+  const cf=$('lfComp');
+  if(cf){
+    const seen=new Map(),hasNone=lessons.some(l=>!String(l.comp||'').trim());
+    lessons.forEach(l=>{const c=String(l.comp||'').trim();if(!c)return;const k=apCompNorm(c);if(k&&!seen.has(k))seen.set(k,c);});
+    const comps=[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1],'ar'));
+    const curRaw=cf.value,curCK=curRaw==='__none'?'__none':apCompNorm(curRaw);
+    cf.innerHTML='<option value="">— كل المكوّنات —</option>'+(hasNone?'<option value="__none">— بدون مكوّن —</option>':'')+comps.map(([k,c])=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+    if(curCK==='__none'&&hasNone)cf.value='__none';else{const hit=comps.find(([k])=>k===curCK);if(hit)cf.value=hit[1];}
+  }
+  const fCK=fC==='__none'?'':apCompNorm(fC);
   const rows=lessons.filter(l=>{
     if(!showUncl&&!isCls(l))return false;
+    const lck=apCompNorm(l.comp);
+    if(fC==='__none'?!lck:fCK&&lck!==fCK)return false;
     return lvlOk(l,lvMap[fL])&&dimOk(l,'branchId',fB,brMap[fB]&&brMap[fB].name)&&dimOk(l,'trackId',fT,trMap[fT]&&trMap[fT].name);
   }).sort((a,b)=>a.order-b.order);
   const cnt=$('lfCount');if(cnt)cnt.textContent=rows.length+'/'+lessons.length+' درس';
   $('lessonRows').innerHTML=rows.length?rows.map(l=>'<tr'+(isCls(l)?'':' style="opacity:.55"')+'><td>'+esc(l.title)+'</td><td>'+esc(subMap[l.subjectId]||'—')+'</td><td>'+esc(['','مبتدئ','متوسط','متقدم'][l.level]||'')+'</td><td>'+esc(compMap[l.competencyId]||'—')+'</td><td>'+esc(l.order||1)+'</td><td>'+(l.hours?esc(String(l.hours)):'—')+'</td><td>'+esc(l.comp||'—')+'</td><td>'+(l.scope?esc(l.scope):'<span style="color:#e67e22;font-size:11px">⚠ غير مصنّف — لن يدخل التوزيع الذكي</span>')+'</td><td><button class="btn" data-edit-lesson="'+l.id+'">تعديل</button> <button class="btn danger" data-del-lesson="'+l.id+'">حذف</button></td></tr>').join(''):'<tr><td colspan="9">لا توجد دروس مطابقة — صنّف الدرس أو فعّل «إظهار غير المصنّفة»</td></tr>';
-  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonDesc').value=l.description||'';try{const la=$('lessonAcLevel');if(la){la.value=l.levelId||'';la.dispatchEvent(new Event('change'));const lb=$('lessonAcBranch');if(lb){lb.value=l.branchId||'';lb.dispatchEvent(new Event('change'));const lt=$('lessonAcTrack');if(lt)lt.value=l.trackId||'';}}}catch(_){}try{const _lc=l.comp||'';setTimeout(async()=>{try{await lLoadComps();const sel=$('lessonCompSel'),cu=$('lessonCompCustom');if(sel&&_lc){if([...sel.options].some(o=>o.value===_lc))sel.value=_lc;else if(cu){sel.value='__custom';cu.style.display='';cu.value=_lc;}}}catch(_){}},80);}catch(_){}$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
-  document.querySelectorAll('[data-del-lesson]').forEach(b=>b.onclick=async()=>{await DB.remove('lessons',b.dataset.delLesson);renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;toast('تم الحذف')});
+  document.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=async()=>{const l=(await DB.all('lessons')).find(x=>x.id===b.dataset.editLesson);if(!l)return;editLessonId=l.id;$('lessonTitle').value=l.title||'';$('lessonSubject').value=l.subjectId||'';$('lessonLevel').value=String(l.level||1);$('lessonCompetency').value=l.competencyId||'';$('lessonOrder').value=l.order||1;$('lessonHours').value=l.hours!=null?l.hours:1;$('lessonScope').value=l.scope||'';$('lessonDesc').value=l.description||'';try{const la=$('lessonAcLevel');if(la){la.value=l.levelId||'';la.dispatchEvent(new Event('change'));const lb=$('lessonAcBranch');if(lb){lb.value=l.branchId||'';lb.dispatchEvent(new Event('change'));const lt=$('lessonAcTrack');if(lt)lt.value=l.trackId||'';}}}catch(_){}try{const _lc=l.comp||'';setTimeout(async()=>{try{await lLoadComps();const sel=$('lessonCompSel'),cu=$('lessonCompCustom');if(sel&&_lc){const _k=apCompNorm(_lc);const _m=[...sel.options].find(o=>o.value===_lc)||[...sel.options].find(o=>apCompNorm(o.value)===_k);if(_m)sel.value=_m.value;else if(cu){sel.value='__custom';cu.style.display='';cu.value=_lc;}}}catch(_){}},80);}catch(_){}$('addLesson').textContent='حفظ تعديل الدرس';toast('جارٍ تعديل الدرس');$('rtab-lessons').scrollIntoView({behavior:'smooth',block:'start'});});
+  document.querySelectorAll('[data-del-lesson]').forEach(b=>b.onclick=async()=>{await DB.remove('lessons',b.dataset.delLesson);renderLessons();$('rLessonCount').textContent=(await DB.all('lessons')).length;toast('تم الحذف');try{__uiRepaint&&__uiRepaint()}catch(_){}});
 }
 let editLessonId=null;
 let editReId=null;
@@ -3442,7 +3462,7 @@ async function lbLoadComps(){
         let comps=await apCompsFor(subId,ctxStr);
         if(!(comps||[]).length)comps=await apCompsFor(subId,'');
         const seen=new Set();
-        (comps||[]).concat(((await DB.all('lessons').catch(()=>[]))||[]).filter(l=>String(l.subjectId||'')===String(subId)).map(l=>l.comp)).filter(Boolean).forEach(c=>{c=String(c).trim();if(c&&!seen.has(c)){seen.add(c);sel.insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">'+esc(c)+'</option>');}});
+        (comps||[]).concat(((await DB.all('lessons').catch(()=>[]))||[]).filter(l=>String(l.subjectId||'')===String(subId)).map(l=>l.comp)).filter(Boolean).forEach(c=>{c=String(c).trim();const k=apCompNorm(c);if(c&&k&&!seen.has(k)){seen.add(k);sel.insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">'+esc(c)+'</option>');}});
       }
     }
   }catch(e){}
@@ -3452,6 +3472,8 @@ async function lbLoadComps(){
 if($('lbCompSel'))$('lbCompSel').onchange=()=>{const cu=$('lbCompCustom');if(cu)cu.style.display=$('lbCompSel').value==='__custom'?'':'none';};
 ['lbSubject','lbAcLevel','lbAcBranch','lbAcTrack'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',()=>{lbLoadComps();});});
 
+/* مفتاح تطبيع المكوّن لمنع التكرار الظاهري: «تاريخ»/«التاريخ»/«تاريخ » تُعدّ مكوّنًا واحدًا */
+function apCompNorm(s){return String(s||'').trim().toLowerCase().replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').replace(/^ال(?=\S)/,'');}
 /* نفس منطق lbLoadComps لكن على بطاقة «إضافة درس» الفردية — المكوّن يُشتق من
    مكوّنات المادة في النطاق (مستوى/شعبة/مسلك) المختار في تصنيف السجل */
 async function lLoadComps(){
@@ -3470,7 +3492,7 @@ async function lLoadComps(){
         let comps=await apCompsFor(subId,ctxStr);
         if(!(comps||[]).length)comps=await apCompsFor(subId,'');
         const seen=new Set();
-        (comps||[]).concat(((await DB.all('lessons').catch(()=>[]))||[]).filter(l=>String(l.subjectId||'')===String(subId)).map(l=>l.comp)).filter(Boolean).forEach(c=>{c=String(c).trim();if(c&&!seen.has(c)){seen.add(c);sel.insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">'+esc(c)+'</option>');}});
+        (comps||[]).concat(((await DB.all('lessons').catch(()=>[]))||[]).filter(l=>String(l.subjectId||'')===String(subId)).map(l=>l.comp)).filter(Boolean).forEach(c=>{c=String(c).trim();const k=apCompNorm(c);if(c&&k&&!seen.has(k)){seen.add(k);sel.insertAdjacentHTML('beforeend','<option value="'+esc(c)+'">'+esc(c)+'</option>');}});
       }
     }
   }catch(e){}
@@ -3816,7 +3838,7 @@ if($('cmLevel')){
  const archRows=arch.filter(x=>x.status==='archived');
  $('archClassesRows').innerHTML=archRows.length?archRows.map(cl=>'<tr><td>'+esc(cl.name)+'</td><td>'+esc(lm[cl.levelId]||'—')+'</td><td>'+esc(bm[cl.branchId]||'—')+'</td><td><button class="btn btn-sm" data-restore-class="'+cl.id+'">استعادة</button> <button class="btn danger btn-sm" data-del-arch-class="'+cl.id+'" data-ask="سيُحذف هذا القسم نهائيًا مع متعلميه وكل سجلاتهم. هل تريد المتابعة؟">حذف نهائي</button></td></tr>').join(''):'<tr><td colspan="4">لا توجد أقسام مؤرشفة.</td></tr>';
  document.querySelectorAll('[data-restore-class]').forEach(b=>b.onclick=()=>restoreClass(b.dataset.restoreClass));
- document.querySelectorAll('[data-del-arch-class]').forEach(b=>b.onclick=async()=>{await deleteClassCascade(b.dataset.delArchClass);renderManagement();renderHome();});
+ document.querySelectorAll('[data-del-arch-class]').forEach(b=>b.onclick=async()=>{await deleteClassCascade(b.dataset.delArchClass);try{__uiRepaint&&__uiRepaint()}catch(_){}renderManagement();renderHome();});
  const classesOf=(bid)=>classes.filter(cl=>cl.branchId===bid);
  const branchesOf=(lid)=>branches.filter(b=>b.levelId===lid);
  if($('mgmtClassGroups')){
@@ -3869,7 +3891,7 @@ async function deleteClassGo(){
   await DB.put('classes',{...classObj,status:'archived',updatedAt:now()});
   for(const s of sts)await DB.put('students',{...s,status:'archived',updatedAt:now()});
  }
- $('delClassCard').hidden=true;toast('تمت المعالجة بنجاح');renderManagement();renderHome();
+ $('delClassCard').hidden=true;toast('تمت المعالجة بنجاح');try{__uiRepaint&&__uiRepaint()}catch(_){}renderManagement();renderHome();
 }
 async function removeStudentsCascade(studentIds,classId){
  const sid=new Set(studentIds);let n=0;
@@ -3946,6 +3968,7 @@ try{
  window.__uiErrSeen={};
  const __uiErr=m=>{try{m=String(m||'').slice(0,140);if(!m||window.__uiErrSeen[m])return;window.__uiErrSeen[m]=1;console.warn('[ui]',m);if(typeof toast==='function')toast('⚠️ خطأ في الواجهة: '+m);}catch(e){}};
  window.addEventListener('error',e=>__uiErr((e&&e.message)||'script error'));
+ window.__uiRepaint=function(){try{if(window.sijilAPI&&typeof sijilAPI.repaint==='function'){sijilAPI.repaint().catch(()=>{});}else{try{window.dispatchEvent(new Event('resize'));}catch(_){}}}catch(e){}};
  window.addEventListener('unhandledrejection',e=>__uiErr((e&&e.reason&&(e.reason.message||e.reason))||'async error'));
 }catch(e){}
 function renderPalette(q){q=(q||'').trim().toLowerCase();const all=PALETTE_PAGES.concat(PALETTE_ACTIONS);paletteItems=all.filter(it=>!q||it.l.toLowerCase().includes(q));paletteIdx=0;const el=$('paletteResults');if(!el)return;el.innerHTML=paletteItems.length?paletteItems.map((it,i)=>'<div class="palette-item" data-i="'+i+'"><b>'+esc(it.l)+'</b><small>'+esc(it.s||'')+'</small><span class="pill">'+(it.s==='نموذج سريع'?'إجراء':'صفحة')+'</span></div>').join(''):'<div class="palette-item"><small class="muted">لا توجد نتائج</small></div>';paintPalette();}
@@ -4060,7 +4083,7 @@ async function deleteStudentProfile(){
  if(!selectedStudentId)return;
  if(!confirm('هل تريد حذف ملف هذا المتعلم نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.'))return;
  await removeStudentsCascade([selectedStudentId]);const __sidDel=selectedStudentId;try{await DB.remove('studentProfiles',__sidDel,{permanent:true})}catch(err){}await DB.remove('students',__sidDel,{permanent:true});
- selectedStudentId=null;Router.go('students');renderStudents();renderManagement();renderHome();toast('تم حذف المتعلم');
+ selectedStudentId=null;Router.go('students');renderStudents();renderManagement();renderHome();toast('تم حذف المتعلم');try{__uiRepaint&&__uiRepaint()}catch(_){};
 }
 async function genComprehensiveReport(){
  try{
@@ -10070,7 +10093,7 @@ async function raDelStudent(id){
  try{renderStudents()}catch(err){}
  try{renderHome()}catch(err){}
  try{updateHeaderChip()}catch(err){}
- toast('تم حذف المتعلم وسجلاته');
+ toast('تم حذف المتعلم وسجلاته');try{__uiRepaint&&__uiRepaint()}catch(_){}
 }
 document.addEventListener('click',e=>{
  const el=e.target&&e.target.closest?e.target.closest('[data-stu],[data-edit-student],[data-edit-rec],[data-del-student]'):null;
@@ -10305,7 +10328,7 @@ function cacheBust(u){return u+(u.indexOf('?')>=0?'&_=':'?_=')+Date.now();}
 function syncLogLine(t){syncLogLines.push(t);if(syncLogLines.length>300)syncLogLines.shift();try{var el=document.getElementById('syncLog');if(el)el.textContent=syncLogLines.join('\n');}catch(e){}}
 function syncMsg(t,cls){try{var el=document.getElementById('syncStatus');if(el){el.textContent=t;el.className='sync-status '+(cls||'');}}catch(e){}syncLogLine(t);}
 async function fetchJson(u,opt){var r=await fetch(cacheBust(u),Object.assign({mode:'cors',cache:'no-store'},opt||{}));var j=null;try{j=await r.json();}catch(e){}if(!r.ok)throw new Error((j&&j.error)||('HTTP '+r.status));return j;}
-async function syncTestNow(){var b=syncBase();if(!b)return;syncMsg('فحص الاتصال بـ '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(j&&j.ok){syncMsg('✔ تم الاتصال بالحاسوب — المزامنة جاهزة','ok');return{ok:true,time:j.time};}throw new Error('استجابة غير صالحة');}catch(e){syncMsg('✖ لا يوجد اتصال: '+e.message,'err');return{ok:false,error:e.message};}}
+async function syncTestNow(){var b=syncBase();if(!b)return;syncMsg('فحص الاتصال بـ '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(j&&j.ok){syncMsg('✔ تم الاتصال بالجهاز الآخر — المزامنة جاهزة','ok');return{ok:true,time:j.time};}throw new Error('استجابة غير صالحة');}catch(e){syncMsg('✖ لا يوجد اتصال: '+e.message,'err');return{ok:false,error:e.message};}}
 async function snapshotAll(){var stores=(window.CORE&&CORE.stores)||['institutions','academicYears','levels','branches','tracks','classes','students','studentProfiles','subjects','assessments','scores','attendance','behaviorRecords','homework','homeworkSubmissions','competencies','competencyAssessments','supportPlans','reassessments','diagDomains','diagMatrixScores','motivation','badges','xpHistory','resources','resourceLinks','lessons','commLog','examModels','schedules','teacherSchedules','scheduleSessions','holidays','annualPlans','curriculum','trash','appMeta'];var data={};for(var st of stores){try{data[st]=(await DB.all(st,{inactive:true}))||[];}catch(e){data[st]=[];}}return data;}
 window.__syncSnapshot=window.__syncSnapshot||async function(){try{return await snapshotAll();}catch(e){return null;}};
 function _recTs(r){try{if(!r)return 0;var t=r.updatedAt||r.createdAt||r.date||0;if(typeof t==='number')return t;if(typeof t==='string'){var p=Date.parse(t);if(!isNaN(p))return p;var n2=parseFloat(t);if(!isNaN(n2))return n2;}return 0;}catch(e){return 0;}}
@@ -10324,7 +10347,7 @@ var tombs={};try{tombs=mergeTombMap(tombstonesOf(await DB.all('trash')),tombston
 for(var st in data){if(st==='trash')continue;try{var res=await mergeStore(st,data[st],tombs);added+=res.added;updated+=res.updated;removed+=res.removed||0;}catch(e){}}
 return{added:added,updated:updated,removed:removed};}
 async function pullFromComputer(){var b=syncBase();if(!b)return;syncMsg('سحب ودمج المعطيات من '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(!j||!j.data)throw new Error('لا توجد بيانات منسوخة');var res=await mergeSnapshot(j.data);var rm=res.removed||0;var n=res.added+res.updated+rm;syncMsg('✔ دُمجت البيانات: '+res.added+' جديد + '+res.updated+' مُحدَّث'+(rm?(' + '+rm+' محذوف'):''),'ok');rememberPeer();if(n>0){try{window.notifyLocal&&window.notifyLocal('اكتمل السحب','دُمج '+res.added+' جديد و '+res.updated+' مُحدَّث'+(rm?(' وحُذف '+rm):''));}catch(e){}setTimeout(function(){try{location.reload();}catch(e){}},900);}return{ok:true,added:res.added,updated:res.updated,removed:rm};}catch(e){syncMsg('✖ فشل السحب: '+e.message,'err');return{ok:false,error:e.message};}}
-async function syncBothWays(){var b=syncBase();if(!b)return;syncMsg('مزامنة ثنائية مع '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(!j||!j.data)throw new Error('لا توجد بيانات من الطرف الآخر');var res=await mergeSnapshot(j.data);var local=await snapshotAll();var up=await fetchJson(b+'/api/sync/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:local})});var mg=up&&up.merged;if(mg&&mg.ok===false){syncMsg('✖ دُمجت بيانات الحاسوب هنا، لكن دفعك لم يُدمج عنده: '+(mg.error||'سبب غير معروف'),'err');return{ok:false,error:mg.error||'merge-failed'};}var rm=res.removed||0;var n=res.added+res.updated+rm;syncMsg('✔ مزامنة ثنائية: '+res.added+' جديد + '+res.updated+' مُحدَّث'+(rm?(' + '+rm+' محذوف'):'')+'، ودُفعت بياناتك للطرف الآخر','ok');rememberPeer();if(n>0){setTimeout(function(){try{location.reload();}catch(e){}},900);}return{ok:true,added:res.added,updated:res.updated,removed:rm};}catch(e){syncMsg('✖ فشلت المزامنة الثنائية: '+e.message,'err');return{ok:false,error:e.message};}}
+async function syncBothWays(){var b=syncBase();if(!b)return;syncMsg('مزامنة ثنائية مع '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(!j||!j.data)throw new Error('لا توجد بيانات من الطرف الآخر');var res=await mergeSnapshot(j.data);var local=await snapshotAll();var up=await fetchJson(b+'/api/sync/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:local})});var mg=up&&up.merged;if(mg&&mg.ok===false){syncMsg('✖ دُمجت بيانات الجهاز الآخر هنا، لكن دفعك لم يُدمج لديه: '+(mg.error||'سبب غير معروف'),'err');return{ok:false,error:mg.error||'merge-failed'};}var rm=res.removed||0;var n=res.added+res.updated+rm;syncMsg('✔ مزامنة ثنائية: '+res.added+' جديد + '+res.updated+' مُحدَّث'+(rm?(' + '+rm+' محذوف'):'')+'، ودُفعت بياناتك للطرف الآخر','ok');rememberPeer();if(n>0){setTimeout(function(){try{location.reload();}catch(e){}},900);}return{ok:true,added:res.added,updated:res.updated,removed:rm};}catch(e){syncMsg('✖ فشلت المزامنة الثنائية: '+e.message,'err');return{ok:false,error:e.message};}}
 async function syncPreviewPull(){var b=syncBase();if(!b)return;syncMsg('جارٍ حساب الفروقات من '+b+' ...');try{var j=await fetchJson(b+'/api/sync');if(!j||!j.data)throw new Error('لا توجد بيانات منسوخة');var remote=j.data;var lines=[];var totAdd=0,totUpd=0,totDel=0;var tombs={};try{tombs=mergeTombMap(tombstonesOf(await DB.all('trash')),tombstonesOf(remote.trash));}catch(e){}for(var st in remote){try{var rows=remote[st];if(!Array.isArray(rows)||!rows.length||st==='trash')continue;var local=(await DB.all(st,{inactive:true}))||[];var map={},keys={};for(var i=0;i<local.length;i++){var l=local[i];if(l&&l.id!=null){map[String(l.id)]=l;keys[String(l.id)]=_recKey(l);}}var add=0,upd=0,del=0;for(var lk in map){var lt=tombs[st+'|'+lk];if(lt&&HLC.cmp(lt,keys[lk])>=0)del++;}for(var k=0;k<rows.length;k++){var r=rows[k];if(!r||r.id==null)continue;var rk=_recKey(r);var tt=tombs[st+'|'+String(r.id)];if(tt&&HLC.cmp(tt,rk)>=0)continue;var cur=map[String(r.id)];if(!cur)add++;else if(HLC.cmp(rk,keys[String(r.id)])>0)upd++;}if(add||upd||del){lines.push(st+': +'+add+' جديد، ~'+upd+' مُحدَّث'+(del?(', −'+del+' محذوف'):''));totAdd+=add;totUpd+=upd;totDel+=del;}}catch(e){}}var summary=lines.length?('سيُطبَّق عند السحب:\n'+lines.join('\n')+'\nالإجمالي: '+totAdd+' جديد + '+totUpd+' مُحدَّث'+(totDel?(' + '+totDel+' محذوف'):'')):'لا توجد فروقات على الطرف الآخر.';syncMsg('المعاينة: '+(lines.length?(totAdd+' جديد + '+totUpd+' مُحدَّث'+(totDel?(' + '+totDel+' محذوف'):'')):'لا فروقات'),'');syncLogLine('🔎 معاينة السحب — '+summary.replace(/\n/g,' | '));try{alert(summary);}catch(e){}return{ok:true,added:totAdd,updated:totUpd,removed:totDel};}catch(e){syncMsg('✖ تعذّرت المعاينة: '+e.message,'err');return{ok:false,error:e.message};}}
 function rememberPeer(){try{var o=syncState();if(!o.host||o.host==='127.0.0.1'||o.host==='localhost')return;var list=JSON.parse(localStorage.getItem('syncPeers')||'[]');var key=o.host+':'+o.port;list=list.filter(function(x){return (x.host+':'+x.port)!==key;});list.unshift({host:o.host,port:o.port,ts:Date.now()});list=list.slice(0,6);localStorage.setItem('syncPeers',JSON.stringify(list));renderPeers();}catch(e){}}
 function renderPeers(){var el=document.getElementById('syncPeers');if(!el)return;var list=[];try{list=JSON.parse(localStorage.getItem('syncPeers')||'[]');}catch(e){}if(!list.length){el.innerHTML='';return;}var html='<label style="font-size:12px;color:#8892b0">أجهزة مقترنة مؤخرًا:</label> ';list.forEach(function(p,i){html+='<button class="btn" data-peer="'+i+'" style="margin:2px;font-size:12px" dir="ltr">'+esc(p.host)+':'+esc(p.port)+'</button>';});el.innerHTML=html;el.querySelectorAll('[data-peer]').forEach(function(btn){btn.onclick=function(){var p=list[parseInt(btn.dataset.peer,10)];if(!p)return;var hf=document.getElementById('syncHost'),pf=document.getElementById('syncPort');if(hf){hf.value=p.host;saveSyncHost();}if(pf){pf.value=p.port;saveSyncPort();}syncMsg('تم اختيار الجهاز '+p.host,'');try{syncTestNow();}catch(e){};};});}
@@ -10359,7 +10382,7 @@ async function syncPushPreview(){
   var goBtn=document.getElementById('pushGo');if(goBtn)goBtn.onclick=async function(){window.closeDrawer();await pushToComputer();};
   return {ok:true,add:add,upd:upd,same:same};
 }
-async function pushToComputer(){var b=syncBase();if(!b)return;syncMsg('دفع كل المعطيات إلى '+b+' ...');try{var data=await snapshotAll();var cnt=0;for(var k in data)cnt+=data[k].length;var j=await fetchJson(b+'/api/sync/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})});var mg=j&&j.merged;if(mg&&mg.ok===false){syncMsg('✖ وصلت البيانات إلى الحاسوب لكن لم تُدمج: '+(mg.error||'سبب غير معروف')+' — افتح تطبيق الحاسوب وأعد المحاولة','err');return{ok:false,error:mg.error||'merge-failed'};}var mtxt=mg?(' — دُمج على الحاسوب: '+Number(mg.added||0)+' جديد + '+Number(mg.updated||0)+' مُحدَّث'+(mg.removed?(' + '+mg.removed+' محذوف'):'')):'';syncMsg('✔ تم دفع '+cnt+' سجلاً إلى الحاسوب'+mtxt,'ok');return{ok:true,count:cnt,merged:mg};}catch(e){syncMsg('✖ فشل الدفع: '+e.message,'err');return{ok:false,error:e.message};}}
+async function pushToComputer(){var b=syncBase();if(!b)return;syncMsg('دفع كل المعطيات إلى '+b+' ...');try{var data=await snapshotAll();var cnt=0;for(var k in data)cnt+=data[k].length;var j=await fetchJson(b+'/api/sync/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:data})});var mg=j&&j.merged;if(mg&&mg.ok===false){syncMsg('✖ وصلت البيانات إلى الجهاز الآخر لكن لم تُدمج: '+(mg.error||'سبب غير معروف')+' — افتح تطبيقه هناك وأعد المحاولة','err');return{ok:false,error:mg.error||'merge-failed'};}var mtxt=mg?(' — دُمج هناك: '+Number(mg.added||0)+' جديد + '+Number(mg.updated||0)+' مُحدَّث'+(mg.removed?(' + '+mg.removed+' محذوف'):'')):'';syncMsg('✔ تم دفع '+cnt+' سجلاً إلى الجهاز الآخر'+mtxt,'ok');return{ok:true,count:cnt,merged:mg};}catch(e){syncMsg('✖ فشل الدفع: '+e.message,'err');return{ok:false,error:e.message};}}
 function renderSync(){var host=document.getElementById('syncHost'),port=document.getElementById('syncPort');try{if(host)host.oninput=saveSyncHost;if(port)port.oninput=saveSyncPort;}catch(e){}
   try{var t=document.getElementById('syncTest');if(t)t.onclick=syncTestNow;}catch(e){}
   try{var p=document.getElementById('pushToComputer');if(p)p.onclick=syncPushPreview;}catch(e){}
@@ -10497,7 +10520,7 @@ window.__syncImportBuf='';
 window.__syncImportBegin=function(){window.__syncImportBuf='';return true;};
 window.__syncImportChunk=function(off,txt){window.__syncImportBuf+=String(txt||'');return true;};
 window.handleSyncImportChunked=async function(){var s=window.__syncImportBuf||'';window.__syncImportBuf='';var data;try{data=JSON.parse(s);}catch(e){return {ok:false,error:'bad-json'};}try{return await window.handleSyncImport(data);}catch(e){return {ok:false,error:String((e&&e.message)||e)};}};
-window.handleSyncImport=window.handleSyncImport||function(payload){return (async function(){try{var data=payload&&(payload.data||payload);var res=await mergeSnapshot(data);var rm=res.removed||0;var n=res.added+res.updated+rm;syncLogLine('✔ وردت بيانات من الحاسوب: '+res.added+' جديد + '+res.updated+' مُحدَّث'+(rm?(' + '+rm+' محذوف'):''));if(n>0){setTimeout(function(){try{location.reload();}catch(e){}},900);}return{ok:true,added:res.added,updated:res.updated,removed:rm};}catch(e){syncLogLine('✖ وردت بيانات مرفوضة: '+e.message);return{ok:false,error:e.message};}})();};
+window.handleSyncImport=window.handleSyncImport||function(payload){return (async function(){try{var data=payload&&(payload.data||payload);var res=await mergeSnapshot(data);var rm=res.removed||0;var n=res.added+res.updated+rm;syncLogLine('✔ وردت بيانات من الجهاز الآخر: '+res.added+' جديد + '+res.updated+' مُحدَّث'+(rm?(' + '+rm+' محذوف'):''));if(n>0){setTimeout(function(){try{location.reload();}catch(e){}},900);}return{ok:true,added:res.added,updated:res.updated,removed:rm};}catch(e){syncLogLine('✖ وردت بيانات مرفوضة: '+e.message);return{ok:false,error:e.message};}})();};
 </script>
 
 <script>
@@ -12017,7 +12040,7 @@ window.__QCM={Q:Q,GEO:GEO,LETTERS:LETTERS,bubbleCenter:bubbleCenter,markCenters:
             try{var r=await pullFromComputer();if(r&&r.ok){localStorage.setItem('sijil_auto_pull_done','1');return;}}catch(e){}
             await new Promise(function(res){setTimeout(res,2500);});
           }
-          try{if(window.toast)window.toast('تعذّر جلب بيانات الحاسوب تلقائيًا — تأكد أن الخادم يعمل على الحاسوب، ثم من صفحة «المزامنة» اضغط «سحب بيانات الحاسوب إلى هنا»');}catch(e){}
+          try{if(window.toast)window.toast('تعذّر جلب بيانات الجهاز الآخر تلقائيًا — تأكد أن الخادم يعمل على الجهاز الآخر، ثم من صفحة «المزامنة» اضغط «سحب بيانات الجهاز الآخر إلى هنا»');}catch(e){}
         }catch(e){}
       })();
     }catch(e){}
@@ -12549,10 +12572,10 @@ html[data-layout="smart"] .page.active>.sec-group:has(#exPreview) .ex-svgbox{max
 @media(max-width:640px){.exh-logos{grid-template-columns:1fr}}
 </style>
 <!-- __RENDERSYNC_INJECTED_2026__ -->
-<script>window.__APP_VERSION__='1.0.131';</script>
-<style>#updBanner{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:6000;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--p);border:1px solid var(--l);box-shadow:0 10px 30px rgba(2,6,23,.25);font-size:13px;font-weight:700;max-width:92vw}#updBanner.show{display:flex}</style>
+<script>window.__APP_VERSION__='1.0.139';</script>
+<style>#updBanner{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:6000;display:none;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(30,41,59,.94));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.06);color:#f1f5f9;font-size:13px;max-width:min(560px,92vw);opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.3,1.15)}#updBanner.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}#updBanner .ui-ic{width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.08)}#updBanner .ui-info .ui-ic{background:linear-gradient(135deg,#3b82f6,#6366f1)}#updBanner .ui-ok .ui-ic{background:linear-gradient(135deg,#10b981,#059669)}#updBanner .ui-warn .ui-ic{background:linear-gradient(135deg,#f59e0b,#ef4444)}#updBanner .ui-txt{flex:1 1 auto;min-width:0}#updBanner .ui-title{font-weight:800;font-size:13.5px;line-height:1.45}#updBanner .ui-sub{font-size:11.5px;opacity:.72;margin-top:2px;line-height:1.5}#updBanner .ui-ver{display:inline-block;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.14);margin-inline-start:6px;vertical-align:middle;letter-spacing:.3px}#updBanner .ui-prog{margin-top:9px;height:7px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}#updBanner .ui-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#818cf8);transition:width .35s ease;box-shadow:0 0 10px rgba(129,140,248,.6)}#updBanner .ui-prognum{font-size:11px;font-weight:800;color:#a5b4fc;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.5px}#updBanner .ui-acts{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#updBanner .ui-btn{padding:7px 14px;font-size:12px;border-radius:11px;white-space:nowrap}#updBanner .ui-btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);border:none;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.45)}#updBanner .ui-btn:not(.primary){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}#updBanner .ui-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:uiRot .8s linear infinite;vertical-align:-2px}@keyframes uiRot{to{transform:rotate(360deg)}}</style>
 <script>
-(function(){try{var MANIFEST='https://raw.githubusercontent.com/aziz98bouhouch-crypto/sijil-android/main/android-update.json';var isCap=!!window.Capacitor;var api=window.sijilAPI;var hasElectronUpdater=api&&typeof api.updaterState==='function';var banner=document.createElement('div');banner.id='updBanner';document.body.appendChild(banner);function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}function render(s){s=s||{};var st=s.status;if(!st||st==='idle'){banner.classList.remove('show');return;}var html='';if(st==='checking')html='🔄 جارٍ التحقق من التحديثات…';else if(st==='available')html='⬇️ توفّر تحديث '+(esc(s.version))+' — جارٍ التنزيل…';else if(st==='downloading')html='⬇️ تنزيل التحديث… '+(s.percent||0)+'%';else if(st==='downloaded')html='✅ التحديث '+(esc(s.version))+' جاهز — <button class="btn primary" id="updAct">إعادة التشغيل الآن</button> <button class="btn" id="updDismiss">لاحقًا</button>';else if(st==='up-to-date')html='✔️ أنت على أحدث إصدار';else if(st==='error')html='⚠️ تعذّر التحقق من التحديث';else if(st==='phone-available')html='⬆️ تحديث متاح '+(esc(s.version))+' — <button class="btn primary" id="updAct">تحديث الآن</button> <button class="btn" id="updDismiss">لاحقًا</button>';else if(st==='phone-downloading')html='⬇️ جارٍ تنزيل التحديث داخل التطبيق… '+(s.percent||0)+'%';else if(st==='phone-ready')html='✅ اكتمل تنزيل التحديث — أكمل التثبيت من نافذة النظام <button class="btn" id="updDismiss">إغلاق</button>';else if(st==='phone-error')html='⚠️ '+esc(s.message||'تعذّر تنزيل التحديث')+' <button class="btn" id="updAct">إعادة المحاولة</button>';banner.innerHTML=html;banner.classList.add('show');var act=document.getElementById('updAct');if(act)act.onclick=function(){if(st==='downloaded'&&hasElectronUpdater){try{api.updaterInstall();}catch(e){}}else if((st==='phone-available'||st==='phone-error')&&s.url){startPhoneUpdate(s);}};var dis=document.getElementById('updDismiss');if(dis)dis.onclick=function(){banner.classList.remove('show');};if(st==='up-to-date'||st==='error'){setTimeout(function(){if(!banner.querySelector('#updAct'))banner.classList.remove('show');},5000);}}if(hasElectronUpdater){if(api.onUpdaterStatus)api.onUpdaterStatus(render);api.updaterState().then(render).catch(function(){});}function phoneUpdater(){try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ApkUpdater)||null;}catch(e){return null;}}
+(function(){try{var MANIFEST='https://raw.githubusercontent.com/aziz98bouhouch-crypto/sijil-android/main/android-update.json';var isCap=!!window.Capacitor;var api=window.sijilAPI;var hasElectronUpdater=api&&typeof api.updaterState==='function';var banner=document.createElement('div');banner.id='updBanner';document.body.appendChild(banner);function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}function render(s){s=s||{};var st=s.status;if(!st||st==='idle'){banner.classList.remove('show');return;}var M={checking:{i:'',t:'جارٍ التحقق من التحديثات',d:'لحظات فقط…',c:'info',spin:1},available:{i:'🆕',t:'تحديث جديد متاح',d:'جارٍ تنزيل الإصدار الجديد تلقائيًا…',c:'info',v:s.version},downloading:{i:'⬇️',t:'جارٍ تنزيل التحديث',d:'',c:'prog',v:s.version,p:s.percent||0},downloaded:{i:'✅',t:'التحديث جاهز للتثبيت',d:'أعد تشغيل التطبيق لتطبيق الإصدار الجديد',c:'ok',v:s.version},'up-to-date':{i:'✔️',t:'أنت على أحدث إصدار',d:'لا توجد تحديثات جديدة حاليًا',c:'ok'},error:{i:'⚠️',t:'تعذّر التحقق من التحديثات',d:esc(s.message||'تحقق من اتصالك بالإنترنت'),c:'warn'},'phone-available':{i:'⬆️',t:'تحديث جديد متاح',d:'اضغط «تحديث الآن» لبدء التنزيل والتثبيت',c:'info',v:s.version},'phone-downloading':{i:'⬇️',t:'جارٍ تنزيل التحديث',d:'',c:'prog',v:s.version,p:s.percent||0},'phone-ready':{i:'✅',t:'اكتمل تنزيل التحديث',d:'أكمل التثبيت من نافذة النظام',c:'ok',v:s.version},'phone-error':{i:'⚠️',t:'تعذّر تنزيل التحديث',d:esc(s.message||''),c:'warn'}};var m=M[st]||M.error;var ic=m.spin?'<span class="ui-spin"></span>':m.i;var act='';if(st==='downloaded')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">إعادة التشغيل الآن</button><button class="btn ui-btn" id="updDismiss">لاحقًا</button></div>';else if(st==='phone-available')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">تحديث الآن</button><button class="btn ui-btn" id="updDismiss">لاحقًا</button></div>';else if(st==='phone-ready')act='<div class="ui-acts"><button class="btn ui-btn" id="updDismiss">إغلاق</button></div>';else if(st==='phone-error')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">إعادة المحاولة</button></div>';var prog='';if(m.c==='prog'){var pc=Math.max(0,Math.min(100,m.p||0));prog='<div class="ui-prog"><i style="width:'+pc+'%"></i></div><div class="ui-prognum">تم التنزيل '+pc+'%</div>';}banner.innerHTML='<div class="ui-ic ui-'+m.c+'">'+ic+'</div><div class="ui-txt"><div class="ui-title">'+m.t+(m.v?'<span class="ui-ver">v'+esc(m.v)+'</span>':'')+'</div>'+(m.d?'<div class="ui-sub">'+m.d+'</div>':'')+prog+'</div>'+act;banner.classList.add('show');var act=document.getElementById('updAct');if(act)act.onclick=function(){if(st==='downloaded'&&hasElectronUpdater){try{api.updaterInstall();}catch(e){}}else if((st==='phone-available'||st==='phone-error')&&s.url){startPhoneUpdate(s);}};var dis=document.getElementById('updDismiss');if(dis)dis.onclick=function(){banner.classList.remove('show');};if(st==='up-to-date'||st==='error'){setTimeout(function(){if(!banner.querySelector('#updAct'))banner.classList.remove('show');},5000);}}if(hasElectronUpdater){if(api.onUpdaterStatus)api.onUpdaterStatus(render);api.updaterState().then(render).catch(function(){});}function phoneUpdater(){try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ApkUpdater)||null;}catch(e){return null;}}
 var PH_URL='',PH_VER='',PH_BOUND=false;
 function bindPhoneProgress(){if(PH_BOUND)return;var p=phoneUpdater();if(!p||!p.addListener)return;try{p.addListener('progress',function(d){if(PH_URL)render({status:'phone-downloading',percent:(d&&d.percent)||0,version:PH_VER,url:PH_URL});});PH_BOUND=true;}catch(e){}}
 function startPhoneUpdate(s){s=s||{};var p=phoneUpdater();PH_URL=s.url||PH_URL;PH_VER=s.version||PH_VER;if(!p||typeof p.downloadAndInstall!=='function'){render({status:'phone-error',message:'التحديث داخل التطبيق غير متاح في هذا الإصدار — ثبّت الإصدار الجديد مرة واحدة ثم ستعمل التحديثات القادمة داخل التطبيق.',url:PH_URL,version:PH_VER});return;}bindPhoneProgress();render({status:'phone-downloading',percent:0,version:PH_VER,url:PH_URL});try{p.downloadAndInstall({url:PH_URL}).then(function(){render({status:'phone-ready',version:PH_VER,url:PH_URL});}).catch(function(e){var msg=(e&&e.message)||'';if(e&&e.code==='INSTALL_PERMISSION')msg='اسمح بتثبيت التطبيقات من هذا التطبيق ثم اضغط «إعادة المحاولة».';render({status:'phone-error',message:msg||'تعذّر تنزيل التحديث',url:PH_URL,version:PH_VER});});}catch(e){render({status:'phone-error',message:'تعذّر بدء التحديث',url:PH_URL,version:PH_VER});}}
@@ -15239,7 +15262,7 @@ async function renderAnnualPlan(){
    if($('apSubject'))$('apSubject').addEventListener('change',()=>{_apSubjTouched=true;});
    if($('apPath'))$('apPath').addEventListener('change',()=>{_apPathTouched=true;});
    if($('apEdit'))$('apEdit').onclick=async()=>{try{apCollect();if(AP){AP.updatedAt=now();await DB.put('annualPlans',AP);apLinksClear();}}catch(e){}apFillForm();apShowSetup();toast(tr('عدّل الإعدادات ثم «توليد / حفظ» — تُحفظ تقدمات الأسابيع'));};
-   if($('apDel'))$('apDel').onclick=async()=>{if(!AP)return;if(!confirm(tr('حذف هذه الخطة نهائيًا؟')))return;const _pid=AP.id;const _ek=new Set(((AP&&AP.entries)||[]).map(apEntryKey).filter(Boolean));await DB.batch(async()=>{try{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(!s)continue;const _byPid=String(s.planId||'')===String(_pid);const _byEid=s.entryId!=null&&s.entryId!==''&&_ek.has(String(s.entryId));if(_byPid||_byEid){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}}catch(_){}await DB.remove('annualPlans',AP.id);});AP=null;apLinksClear();try{await apLoadPlans()}catch(_){}apShowSetup();renderHomeAlerts();toast(tr('حُذفت الخطة وفُكّت روابط حصصها'));};
+   if($('apDel'))$('apDel').onclick=async()=>{if(!AP)return;if(!confirm(tr('حذف هذه الخطة نهائيًا؟')))return;const _pid=AP.id;const _ek=new Set(((AP&&AP.entries)||[]).map(apEntryKey).filter(Boolean));await DB.batch(async()=>{try{const sess=await DB.all('scheduleSessions').catch(()=>[])||[];for(const s of sess){if(!s)continue;const _byPid=String(s.planId||'')===String(_pid);const _byEid=s.entryId!=null&&s.entryId!==''&&_ek.has(String(s.entryId));if(_byPid||_byEid){const r=Object.assign({},s,{updatedAt:now()});delete r.entryId;delete r.entryWeek;delete r.lessonId;delete r.planId;await DB.put('scheduleSessions',r);}}}catch(_){}await DB.remove('annualPlans',AP.id);});AP=null;apLinksClear();try{await apLoadPlans()}catch(_){}apShowSetup();renderHomeAlerts();toast(tr('حُذفت الخطة وفُكّت روابط حصصها'));try{__uiRepaint&&__uiRepaint()}catch(_){}};
    if($('apBulkBtn'))$('apBulkBtn').onclick=()=>{const b=$('apBulk');if(b)b.style.display=b.style.display==='none'?'':'none';};
    if($('apBulkHide'))$('apBulkHide').onclick=()=>{const b=$('apBulk');if(b)b.style.display='none';};
    if($('apBulkGo'))$('apBulkGo').onclick=apAutoDistribute;

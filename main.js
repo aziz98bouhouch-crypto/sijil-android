@@ -501,6 +501,9 @@ ipcMain.handle('net-diag',async(e,u)=>{try{
   if(host){try{await dnsP.lookup(host,{ttl:false});dnsState='ok';}catch(x){dnsState='fail';}}
   return{ok:true,proxy:p,dns:dnsState,host:host,healed:proxyHealed,note:proxyHealNote};
 }catch(err){return{ok:false,error:String(err&&err.message||err)};}});
+/* إجبار إعادة تركيب النافذة (compositor) — يعالج تجمد الرسم بعد عمليات DOM ضخمة
+   الذي كان يظهر كـ«تعطل الخانات» ولا يُحل إلا بتصغير النافذة واستعادتها */
+ipcMain.handle('win-repaint',(e)=>{try{const w=BrowserWindow.fromWebContents(e.sender);if(w&&!w.isDestroyed()){w.webContents.invalidate();return{ok:true};}}catch(_){}return{ok:false};});
 
 
 async function rendererSnapshot(){if(!win||!win.webContents||win.webContents.isDestroyed())return null;try{return await win.webContents.executeJavaScript('(typeof window.__syncSnapshot==="function")?window.__syncSnapshot():Promise.resolve(null)');}catch(e){return null;}}
