@@ -775,7 +775,7 @@ function quietRefresh(silent,code,pin){var c=code||currentCode();if(!c)return Pr
     writeCache(c,{sig:sig(D),meta:META,student:D,at:nowIso()});
     _ses={code:c,pin:p};
     try{localStorage.setItem(LSS,JSON.stringify({code:c,pin:p,mode:CFG.mode}))}catch(e){}
-    renderGrades();renderSchedStats();renderHw();renderSched();renderSup();renderEvo();renderLessonChips();renderLessons();renderContact();paintMeta();
+    renderGrades();renderWarn();renderSchedStats();renderHw();renderSched();renderSup();renderEvo();renderLessonChips();renderLessons();renderContact();paintMeta();
     if(!silent){banner("");if(JSON.stringify(D)!==old){paintHwDot();toast("تم — وصلت بيانات جديدة من أستاذك")}else toast("أنت على آخر تحديث — لا توجد مستجدات")}
     else if(JSON.stringify(D)!==old){paintHwDot();notify("تحديث جديد","أضاف الأستاذ مستجدات إلى بوابة نقطتي")}
     return JSON.stringify(D)!==old
@@ -825,6 +825,7 @@ function renderWarn(){
   if(la)weak.push("تأخر: "+la);
   var wn=+(w.n)||0;
   if(wn)weak.push("نقاط سلبية: "+wn);
+  if(!wn&&!ab&&!pend){el.innerHTML="";el.style.display="none";return}
   var aTxt=(w.a!=null?Number(w.a).toFixed(1):"—");
   var msg,stats="",steps="";
   if(w.t===2){
