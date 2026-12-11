@@ -178,6 +178,7 @@ html.dark .lad-hint{background:#134e4a;border-color:#115e59;color:#5eead4}
 .wtitle{font-weight:800;font-size:14px;margin-bottom:6px}
 .wmsg{font-size:13px;line-height:1.75}
 .ww{font-size:12px;margin-top:7px;opacity:.88;font-weight:600}
+.wfoot{font-size:11px;margin-top:8px;opacity:.75}
 .wstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .wstats div{background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.05);border-radius:10px;padding:7px 4px;text-align:center}
 .wstats b{display:block;font-size:16px}
@@ -428,9 +429,10 @@ html.dark .headrow>div:last-child button{background:#221a45;border-color:#382f5c
       <div class="ringline"><b id="vres">—</b> · <span id="vgrade">—</span></div>
       <div class="rankline" id="vrank" style="display:none"></div>
       <button class="secondary" id="celebrateReplay" onclick="S.celebrateReplay()">عرض بطاقة التهنئة</button>
-      <h3>الحضور — آخر 30 يوماً</h3>
+      <h3 id="vattHead">الحضور — آخر 30 يوماً</h3>
       <div class="att"><div><b id="aab">0</b><span>غائب</span></div><div><b id="ala">0</b><span>متأخر</span></div><div><b id="aex">0</b><span>مبرر</span></div><div><b id="apx">0</b><span>حاضر</span></div></div>
       <div class="atbar" id="vattbar"></div><div class="atnote" id="vattnote"></div>
+      <div class="atnote" id="vattTrend"></div>
       <button class="secondary printbtn" onclick="S.print()"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>طباعة كشف النقط / حفظ PDF</button>
     </div>
 <div class="card"><h3 id="vsubhead">نتيجتي</h3><div id="vsub1"></div><div id="vbeh"></div><div class="beh" id="vpartnb" style="margin-top:8px"></div>
@@ -822,10 +824,14 @@ function renderWarn(){
   var weak=[];
   if(pend)weak.push("واجبات لم تُسلَّم: "+pend);
   if(ab)weak.push("حصص غياب: "+ab);
-  if(la)weak.push("تأخر: "+la);
+  if(la)weak.push("ملاحظة — تأخر: "+la);
   var wn=+(w.n)||0;
   if(wn)weak.push("نقاط سلبية: "+wn);
   if(!wn&&!ab&&!pend){el.innerHTML="";el.style.display="none";return}
+  var winDays=(META&&META.days!=null)?+META.days:30;
+  var winLbl=winDays?("آخر "+winDays+" يومًا"):"كل السنة";
+  var upd=(META&&META.updatedAt)?fmt16(META.updatedAt):"";
+  var foot="<div class='wfoot'>"+winLbl+" — "+(upd?("بيانات منشورة في "+upd):"بيانات منشورة")+"</div>";
   var aTxt=(w.a!=null?Number(w.a).toFixed(1):"—");
   var msg,stats="",steps="";
   if(w.t===2){
@@ -836,7 +842,7 @@ function renderWarn(){
   }else{
     msg="أهلاً "+nm+"، ملاحظاتنا مبنية على بيانات موضوعية: مجموع أنشطتك المندمجة "+aTxt+"/20 وسُجّلت عليك سلوكيات سلبية مجموعها "+wn+". أنت قادر على الأفضل — خطط لمراجعة دروسك وإنجاز واجباتك والالتزام بقواعد القسم، فكل جهد تبذله اليوم يبني مستقبلك غدًا.";
   }
-  el.innerHTML="<div class='wcard t"+w.t+"'><div class='wtitle'>"+(w.t===2?"⚠️ إنذار تربوي — تستدعي المتابعة":"✉️ رسالة من أستاذك — دافع للتميز")+"</div><div class='wmsg'>"+msg+"</div>"+(weak.length?"<div class='ww'>مواطن تحتاج انتباهك: "+weak.join(" · ")+"</div>":"")+stats+steps+"</div>";
+  el.innerHTML="<div class='wcard t"+w.t+"'><div class='wtitle'>"+(w.t===2?"⚠️ إنذار تربوي — تستدعي المتابعة":"✉️ رسالة من أستاذك — دافع للتميز")+"</div><div class='wmsg'>"+msg+"</div>"+(weak.length?"<div class='ww'>مواطن تحتاج انتباهك: "+weak.join(" · ")+"</div>":"")+stats+steps+foot+"</div>";
   el.style.display="block";
 }
 function paintMeta(){$x("vmeta").textContent=((D.cls||"")+((D.br||D.lv)?(" — "+(D.br||"")+((D.lv?(" / "+D.lv):""))):""))+(META&&META.updatedAt?(" · حُدِّثت "+fmt16(META.updatedAt)):"");renderFresh();paintNote()}
@@ -948,6 +954,8 @@ function renderGrades(){
   var _rg=$x("vring");if(_rg){var _pv=(D.avg==null||!isFinite(Number(D.avg)))?0:Math.max(0,Math.min(100,Number(D.avg)/20*100));_rg.style.setProperty("--p",_pv.toFixed(1))}
   var _av=$x("vava");if(_av){var _nm=String(D.name||"").trim();_av.textContent=(_nm?(_nm.split(/\s+/)[0]||"").charAt(0):"م")||"م"}
   $x("aab").textContent=D.att?(D.att.ab||0):0;$x("ala").textContent=D.att?(D.att.la||0):0;$x("aex").textContent=D.att?(D.att.ex||0):0;$x("apx").textContent=D.att?(D.att.px||0):0;
+  var _wh=$x("vattHead");if(_wh){var _wd=(META&&META.days!=null)?+META.days:30;_wh.textContent="الحضور — "+(_wd?("آخر "+_wd+" يومًا"):"كل السنة")}
+  var _tw=$x("vattTrend");if(_tw){var _t7=D&&D.wtr;if(_t7&&((+_t7.cur||0)||(+_t7.prev||0))){var _td=+_t7.d||0;_tw.textContent="الاتجاه — 4 أسابيع: "+(_td<0?"▼ تحسّن":(_td>0?"▲ تدهور":"= مستقر"))+" (غياب+نقاط: "+(+_t7.cur||0)+" / "+(+_t7.prev||0)+")"}else _tw.textContent=""}
   var aid=actId(),list=D.subs||[],one=null,i;
   if(aid){for(i=0;i<list.length;i++){if(String(list[i].i||"")===aid){one=list[i];break}}}
   else if(list.length===1)one=list[0];
