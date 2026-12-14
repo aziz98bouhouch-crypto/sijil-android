@@ -1,5 +1,5 @@
 {
-  "version": "1.0.146",
+  "version": "1.0.147",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.146 — إعادة رسم نسخة الحاسوب لا تغيّر أبعاد النافذة المكبَّرة: دفعة البكسل لا تُشغَّل إلا إذا فشل invalidate وحده."
+  "notes": "إصدار 1.0.147 — تحديث Electron إلى 44.5.0 لإصلاح تجمّد الكتابة بعد نافذة التأكيد الأصلية على Windows (نوافذ confirm/alert)."
 }
