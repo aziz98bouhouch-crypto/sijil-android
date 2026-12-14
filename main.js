@@ -9,6 +9,14 @@ const {execFile}=require('child_process');
 
 app.setPath('userData', path.join(app.getPath('appData'), 'sijil-taqyim-pro'));
 
+// Windows: Chromium يوقف إنتاج الإطارات ويبطئ المدخلات عندما يظنّ النافذة مغطاة
+// (CalculateNativeWinOcclusion). يظهر ذلك كـ«تعطل خانات الإدخال والاختيار» بعد حذف كبير،
+// ولا يُشفى إلا بإخفاء النافذة وإظهارها. هذه المفاتيح تُبقي الرسم والمدخلات عاملين دائمًا.
+const _df=app.commandLine.getSwitchValue('disable-features');
+app.commandLine.appendSwitch('disable-features', _df?(_df+',CalculateNativeWinOcclusion'):'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+
 const gotTheLock=app.requestSingleInstanceLock();
 if(!gotTheLock){ app.quit(); }
 
@@ -63,6 +71,7 @@ function createWindow(){
       spellcheck:false
     }
   });
+  try{win.webContents.setBackgroundThrottling(false);}catch(e){}
   win.loadFile('index.html');
   win.once('ready-to-show',()=>win.show());
   win.webContents.setWindowOpenHandler(({url})=>{
@@ -503,7 +512,19 @@ ipcMain.handle('net-diag',async(e,u)=>{try{
 }catch(err){return{ok:false,error:String(err&&err.message||err)};}});
 /* إجبار إعادة تركيب النافذة (compositor) — يعالج تجمد الرسم بعد عمليات DOM ضخمة
    الذي كان يظهر كـ«تعطل الخانات» ولا يُحل إلا بتصغير النافذة واستعادتها */
-ipcMain.handle('win-repaint',(e)=>{try{const w=BrowserWindow.fromWebContents(e.sender);if(w&&!w.isDestroyed()){w.webContents.invalidate();return{ok:true};}}catch(_){}return{ok:false};});
+ipcMain.handle('win-repaint',(e)=>{
+  try{
+    const w=BrowserWindow.fromWebContents(e.sender);
+    if(!w||w.isDestroyed())return{ok:false};
+    w.webContents.setBackgroundThrottling(false);
+    w.webContents.invalidate();
+    /* invalidate وحده لا يكفي إن ظنّ Chromium أن النافذة مغطاة:
+       دفعة أبعاد بمقدار بكسل واحد تُجبره على إنتاج إطار جديد. */
+    if(w.isVisible()&&!w.isMinimized()){const b=w.getBounds();w.setBounds(Object.assign({},b,{width:b.width+1}));w.setBounds(b);}
+    return{ok:true};
+  }catch(_){}
+  return{ok:false};
+});
 
 
 async function rendererSnapshot(){if(!win||!win.webContents||win.webContents.isDestroyed())return null;try{return await win.webContents.executeJavaScript('(typeof window.__syncSnapshot==="function")?window.__syncSnapshot():Promise.resolve(null)');}catch(e){return null;}}
@@ -644,7 +665,7 @@ function buildTrayMenu(){
   ]);
 }
 function createTray(){ try{ tray=new Tray(trayIcon()); tray.setToolTip('المواكبة التربوية الذكية'); tray.setContextMenu(buildTrayMenu()); tray.on('click',()=>showWindow()); tray.on('double-click',()=>showWindow()); }catch(e){ tray=null; } }
-function showWindow(){ try{ if(!win) createWindow(); if(win){ if(win.isMinimized())win.restore(); win.show(); win.focus(); } }catch(e){} }
+function showWindow(){ try{ if(!win) createWindow(); if(win){ if(win.isMinimized())win.restore(); win.show(); win.focus(); try{win.webContents.setBackgroundThrottling(false);win.webContents.invalidate();}catch(e2){} } }catch(e){} }
 
 let __upd=null,__updState={status:'idle'};
 function updSend(payload){ __updState=Object.assign({},__updState,payload||{}); try{ if(win&&win.webContents&&!win.webContents.isDestroyed()) win.webContents.send('updater:status',__updState); }catch(e){} }
