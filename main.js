@@ -512,15 +512,30 @@ ipcMain.handle('net-diag',async(e,u)=>{try{
 }catch(err){return{ok:false,error:String(err&&err.message||err)};}});
 /* إجبار إعادة تركيب النافذة (compositor) — يعالج تجمد الرسم بعد عمليات DOM ضخمة
    الذي كان يظهر كـ«تعطل الخانات» ولا يُحل إلا بتصغير النافذة واستعادتها */
+function waitFrame(w){
+  if(!w||w.isDestroyed())return Promise.resolve(true);
+  return w.webContents.executeJavaScript('new Promise(r=>{let d=false;const t=setTimeout(()=>{if(!d)r(false);},200);requestAnimationFrame(()=>{d=true;clearTimeout(t);r(true);});})')
+    .then(v=>v===true).catch(()=>false);
+}
+function nudgeFrame(w){
+  try{
+    if(!w||w.isDestroyed()||!w.isVisible()||w.isMinimized()||w.isMaximized()||w.isFullScreen())return;
+    w.webContents.invalidate();
+    /* دفعة بكسريّة واحدة تُجبر Chromium على إنتاج إطار جديد — لا تُطبَّق على نافذة مكبَّرة
+       لأن setBounds يفكّ التكبير ويغيّر أبعاد النافذة. */
+    const b=w.getBounds();
+    w.setBounds(Object.assign({},b,{width:b.width+1}));
+    w.setBounds(b);
+  }catch(_){}
+}
 ipcMain.handle('win-repaint',(e)=>{
   try{
     const w=BrowserWindow.fromWebContents(e.sender);
     if(!w||w.isDestroyed())return{ok:false};
     w.webContents.setBackgroundThrottling(false);
     w.webContents.invalidate();
-    /* invalidate وحده لا يكفي إن ظنّ Chromium أن النافذة مغطاة:
-       دفعة أبعاد بمقدار بكسل واحد تُجبره على إنتاج إطار جديد. */
-    if(w.isVisible()&&!w.isMinimized()){const b=w.getBounds();w.setBounds(Object.assign({},b,{width:b.width+1}));w.setBounds(b);}
+    /* الدفعة الاحتياطية تُشغَّل فقط إن لم يُنتج invalidate إطارًا خلال 200 مللي ثانية. */
+    waitFrame(w).then(painted=>{ if(!painted)nudgeFrame(w); });
     return{ok:true};
   }catch(_){}
   return{ok:false};
