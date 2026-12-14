@@ -825,7 +825,59 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 
 <!-- TRACKING -->
 <div id="tracking" class="page"><div class="hero"><span class="badge">PHASE 5</span><h1>المتابعة: الحضور والسلوك والواجبات</h1></div><div class="grid"><div class="card stat"><span class="muted">سجلات الغياب</span><strong id="tAttCount">0</strong></div><div class="card stat"><span class="muted">سجلات السلوك</span><strong id="tBehCount">0</strong></div><div class="card stat"><span class="muted">الواجبات</span><strong id="tHwCount">0</strong></div><div class="card stat"><span class="muted">المتعلمون المتتبعون</span><strong id="tStudents">0</strong></div></div>
-<div class="tab-group"><button class="active" data-tab="attendance">الحضور والغياب</button><button data-tab="behavior">السلوك</button><button data-tab="participation">المشاركة في الأنشطة</button><button data-tab="notebook">العناية بالدفتر</button><button data-tab="homework">الواجبات</button><button data-tab="settings-points">نقط المتابعة</button><button data-tab="tracking-report">التقارير</button></div>
+<div class="tab-group"><button class="active" data-tab="attendance">الحضور والغياب</button><button data-tab="behavior">السلوك</button><button data-tab="participation">المشاركة في الأنشطة</button><button data-tab="notebook">العناية بالدفتر</button><button data-tab="homework">الواجبات</button><button data-tab="settings-points">نقط المتابعة</button><button data-tab="tracking-report">التقارير</button><button data-tab="seating">مقاعد الفصل</button></div>
+<div id="tab-seating" class="tab-content" style="display:none">
+<style>
+.seat-grid{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:6px}
+.seat-row{display:flex;gap:8px;align-items:stretch}
+.seat-rowlabel{width:88px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:12px;font-weight:800;border:1px dashed var(--l);border-radius:10px;padding:4px}
+.seat-rowlabel small{font-weight:600;font-size:10px;opacity:.75}
+.seat-tbl{flex:1;min-width:148px;border:1px dashed var(--l);border-radius:10px;padding:4px}
+.seat-tno{display:block;text-align:center;font-size:10px;opacity:.7;margin-bottom:3px}
+.seat-pair{display:flex;gap:4px}
+.seat{flex:1;min-width:0;text-align:start;border:1px solid var(--l);background:var(--bg2);border-radius:8px;padding:5px 7px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.seat .nm{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .sc{font-size:10px;opacity:.85}
+.seat.empty{opacity:.6;border-style:dashed}
+.seat.next{outline:2px solid var(--p);outline-offset:1px}
+.seat-desk{margin-top:6px;text-align:center;font-size:12px;font-weight:800;border:1px solid var(--l);border-radius:10px;padding:7px;background:var(--bg2)}
+.seat-flag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:8px;border:1px solid var(--l)}
+.seat-flag.ok{background:rgba(34,197,94,.18);border-color:#22c55e}
+.seat-flag.mid{background:rgba(245,158,11,.16);border-color:#f59e0b}
+.seat-flag.bad{background:rgba(239,68,68,.18);border-color:#ef4444}
+</style>
+<div class="section-title"><h2>توزيع المتعلمين في مقاعد الفصل</h2></div>
+<div class="card">
+<div class="form three">
+<div class="field"><label>القسم</label><select id="seatClass"></select></div>
+<div class="field"><label>عدد الصفوف</label><input id="seatRows" type="number" min="1" max="20" step="1" value="5"></div>
+<div class="field"><label>عدد الطاولات المزدوجة في كل صف</label><input id="seatTables" type="number" min="1" max="12" step="1" value="4"></div>
+<div class="field"><label>اتجاه المسح</label><select id="seatStart"><option value="far">أبدأ من الصف المقابل لمكتب الأستاذ (آخر صف)</option><option value="near">أبدأ من الصف الأول قرب المكتب</option></select></div>
+</div>
+<div class="actions">
+<button class="btn primary" id="seatBuild">إنشاء / تحديث شبكة المقاعد</button>
+<button class="btn success" id="seatScanBtn">بدء مسح رموز المتعلمين</button>
+<button class="btn" id="seatStop">إيقاف المسح</button>
+<button class="btn warn" id="seatFinish">إنهاء المسح وتسجيل المقاعد الفارغة</button>
+<button class="btn" id="seatSave">حفظ التوزيع</button>
+<button class="btn info" id="seatAnalyze">تحليل الطاولات وإظهار المؤشرات</button>
+<button class="btn danger" id="seatClear">إفراغ المقاعد</button>
+</div>
+<p class="muted" style="margin:8px 0 0">تنبيه: ابدأ المسح من الصف المقابل لمكتبك ثم تقدّم صفًّا صفًّا نحوه. يُثبَّت كل تلميذ في أول مقعد فارغ حسب هذا الترتيب، وتُحفظ البيانات مع كل رمز.</p>
+<div id="seatStatus" class="muted" style="margin-top:6px"></div>
+</div>
+<div class="card"><div class="seat-grid" id="seatGrid"></div></div>
+<div id="seatAnalysis"></div>
+<div class="section-title"><h2>توزيع المقاعد في حصص الفرض</h2></div>
+<div class="card">
+<div class="form three">
+<div class="field"><label>الفرض / الحصة</label><select id="seatExam"></select></div>
+</div>
+<div class="actions"><button class="btn primary" id="seatExamGo">توزيع المتعلمين عشوائيًا على المقاعد</button><button class="btn" id="seatExamSave">حفظ توزيع الفرض</button><button class="btn" id="seatExamClear">إفراغ توزيع الفرض</button></div>
+<div id="seatExamStatus" class="muted" style="margin-top:6px"></div>
+<div class="seat-grid" id="seatExamGrid" style="margin-top:8px"></div>
+</div>
+</div>
 <div id="tab-attendance" class="tab-content"><div class="section-title"><h2>مناداة الحضور والغياب</h2></div><style>.att-roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;max-height:380px;overflow:auto;padding:10px;border:1px solid var(--l);border-radius:10px;margin-top:8px}.att-row{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--l);border-radius:10px;background:var(--bg2)}.att-row .att-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.att-st{border:1px solid var(--l);background:transparent;border-radius:8px;padding:2px 6px;font-size:13px;cursor:pointer;opacity:.4;transition:opacity .12s,background .12s}.att-st.on{opacity:1}.att-st[data-st="present"].on{background:rgba(34,197,94,.22);border-color:#22c55e}.att-st[data-st="absent"].on{background:rgba(239,68,68,.22);border-color:#ef4444}.att-st[data-st="late"].on{background:rgba(245,158,11,.22);border-color:#f59e0b}.att-st[data-st="excused"].on{background:rgba(96,165,250,.22);border-color:#60a5fa}.att-note{width:110px;font-size:12px;padding:4px 6px;border:1px solid var(--l);border-radius:6px}</style><div class="card"><div class="form three"><div class="field"><label>القسم</label><select id="attClass"></select></div><div class="field"><label>التاريخ</label><input id="attDate" type="date"></div><div class="field"><label>الحصة</label><select id="attSession"><option value="">اليوم كامل</option><option value="1">الحصة الأولى</option><option value="2">الحصة الثانية</option><option value="3">الحصة الثالثة</option><option value="4">الحصة الرابعة</option><option value="5">الحصة الخامسة</option><option value="6">الحصة السادسة</option></select></div><div class="field"><label>مادة النشاط</label><select id="attSubject"><option value="">اختر المادة</option></select></div><div class="field"><label>الدورة</label><select id="attCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div><div class="field" style="align-self:end"><button class="btn" id="attAllPresent" type="button">✅ الكل حاضر</button></div></div><div class="actions" style="margin:8px 0"><span class="muted" style="flex:1">انقر حالة كل متعلم لتبديلها؛ يحفظ الحضور والغياب والتأخر والتبرير دفعة واحدة لكل حصة</span><strong id="attRollSummary" class="muted" style="font-size:12px"></strong></div><div id="attStudents" class="att-roll"></div><div class="actions"><button class="btn primary" id="saveAttendance">حفظ المناداة</button></div><details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin-top:8px">لكل متعلم سجل واحد لكل (تاريخ + حصة + دورة) — الحفظ المتكرر يحدّث بدل أن يُكرّر، والتبديل إلى «حاضر» يزيل الخصم المرتبط. تُطبَّق الخصومات وفق «نقط المتابعة»: غياب = −قيمة الغياب، كل 3 تأخرات = غياب (قابل للتعديل)، المبرر بلا خصم افتراضًا، وأول N غيابات تسامح بلا خصم. العلامات الصفية للحصة تُعطى من «إدخال العلامات» في التقويم.</p></details></div>
 <div class="section-title"><h2>سجل الغياب</h2></div><div class="actions" style="margin-bottom:10px"><button class="btn warn" id="attApplyLegacy" type="button">⚖️ تطبيق القواعد على السجلات القديمة</button></div><div id="monAtt"></div><div class="card tablewrap"><table class="table"><thead><tr><th>المتعلم</th><th>التاريخ</th><th>الحصة</th><th>النوع</th><th>المادة</th><th>الدورة</th><th>العلامة</th><th>القسم</th><th>إجراءات</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></div>
 <div id="tab-behavior" class="tab-content" style="display:none">
@@ -15729,6 +15781,307 @@ try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];i
 function init(){try{ensureSprite();scan(document.body);}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50);});else setTimeout(init,50);
 var st=document.createElement('style');st.textContent='.ic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-0.16em;flex:none;pointer-events:none}';document.head.appendChild(st);
+})();
+</script>
+<script>
+/* ===== تبويب «مقاعد الفصل»: توزيع بالمسح + تحليل الطاولات + مقاعد الفرض ===== */
+(function(){
+'use strict';
+var W={classId:'',rows:0,tables:0,startFar:true,seats:{},emptySeats:[],students:[],metrics:null,avg:0,examMap:{},examId:'',busy:false};
+function G(x){return document.getElementById(x);}
+function E(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function say(m){try{toast(m)}catch(e){}}
+function sk(r,t,s){return 'r'+r+'t'+t+'s'+s;}
+function pk(k){var m=/^r(\d+)t(\d+)s(\d+)$/.exec(String(k||''));return m?{r:+m[1],t:+m[2],s:+m[3]}:null;}
+function sname(k){var p=pk(k);return p?('الصف '+p.r+' — الطاولة '+p.t+' — المقعد '+(p.s===1?'الأيمن':'الأيسر')):String(k||'');}
+function seatsAll(){var a=[],r,t;for(r=W.rows;r>=1;r--)for(t=1;t<=W.tables;t++){a.push(sk(r,t,1));a.push(sk(r,t,2));}return a;}
+function orderSeats(){var a=[],rows=[],r,t,i;for(r=1;r<=W.rows;r++)rows.push(r);if(W.startFar)rows.reverse();for(i=0;i<rows.length;i++)for(t=1;t<=W.tables;t++){a.push(sk(rows[i],t,1));a.push(sk(rows[i],t,2));}return a;}
+function nextSeat(){var o=orderSeats(),i;for(i=0;i<o.length;i++)if(!W.seats[o[i]])return o[i];return '';}
+function seatOf(sid){var ks=Object.keys(W.seats),i;for(i=0;i<ks.length;i++)if(String(W.seats[ks[i]])===String(sid))return ks[i];return '';}
+function nameOf(sid){for(var i=0;i<W.students.length;i++)if(String(W.students[i].id)===String(sid))return W.students[i].name||'متعلم';return 'متعلم';}
+function gridHTML(map,met,next){
+  if(!W.rows||!W.tables)return '<p class="muted">حدد القسم وعدد الصفوف وعدد الطاولات ثم اضغط «إنشاء شبكة المقاعد».</p>';
+  var h='',r,t,s,k,sid,m;
+  for(r=W.rows;r>=1;r--){
+    h+='<div class="seat-row"><div class="seat-rowlabel">الصف '+r+(r===W.rows&&W.startFar?'<small>بداية المسح</small>':'')+'</div>';
+    for(t=1;t<=W.tables;t++){
+      h+='<div class="seat-tbl"><small class="seat-tno">طاولة '+t+'</small><div class="seat-pair">';
+      for(s=1;s<=2;s++){
+        k=sk(r,t,s);sid=map[k]||'';m=(sid&&met)?met[String(sid)]:null;
+        var recEmpty=!sid&&W.emptySeats.indexOf(k)>=0;
+        h+='<button type="button" class="seat'+(sid?'':' empty')+(k===next?' next':'')+'" data-seat="'+k+'" title="'+E(sname(k))+'" style="font:inherit;color:inherit">'+
+           '<span class="nm">'+(sid?E(nameOf(sid)):'مقعد فارغ')+'</span>'+
+           (m?'<span class="sc">'+m.score+'/100 · '+E(m.bandText)+'</span>':'')+
+           (recEmpty?'<span class="sc">مسجَّل فارغ</span>':'')+'</button>';
+      }
+      h+='</div></div>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="seat-desk">مكتب الأستاذ — ابدأ المسح من الصف المقابل</div>';
+  return h;
+}
+function status(){
+  var el=G('seatStatus');if(!el)return;
+  if(!W.classId){el.textContent='اختر القسم أولًا.';return;}
+  if(!W.rows||!W.tables){el.textContent='لم تُنشأ شبكة مقاعد لهذا القسم بعد.';return;}
+  var total=W.rows*W.tables*2,fill=0,ks=Object.keys(W.seats),i;
+  for(i=0;i<ks.length;i++)if(W.seats[ks[i]])fill++;
+  var nx=nextSeat();
+  el.textContent='متعلمو القسم: '+W.students.length+' — المثبَّتون: '+fill+' — المقاعد: '+total+' — المتبقي: '+(total-fill)+' — المسجَّل فارغًا: '+W.emptySeats.length+(nx?' — المقعد التالي: '+sname(nx)+'.':'.');
+}
+function renderGrid(){var g=G('seatGrid');if(!g)return;g.innerHTML=gridHTML(W.seats,W.metrics,nextSeat());status();}
+function save(){return DB.put('appMeta',{id:'seating:'+W.classId,value:{rows:W.rows,tables:W.tables,startFar:W.startFar,seats:W.seats,emptySeats:W.emptySeats}});}
+async function loadExams(){
+  var sel=G('seatExam');if(!sel)return;
+  sel.innerHTML='<option value="">توزيع عام (بلا فرض محدد)</option>';
+  if(!W.classId)return;
+  var all=[];try{all=await DB.all('assessments')||[];}catch(e){}
+  var list=all.filter(function(a){return String(a.classId)===String(W.classId)&&(a.type==='exam'||a.kind==='exam');});
+  list.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=(a.title||'فرض')+(a.cycle?(' — الدورة '+a.cycle):'');sel.appendChild(o);});
+}
+async function loadExamPlan(){
+  var sel=G('seatExam');W.examId=sel?sel.value:'';W.examMap={};
+  if(W.classId){var rec=null;try{rec=await DB.get('appMeta','seatingExam:'+W.classId+':'+(W.examId||'general'));}catch(e){}
+    if(rec&&rec.value&&rec.value.seats)W.examMap=rec.value.seats;}
+  renderExam();
+}
+async function loadPlan(){
+  W.classId=G('seatClass')?G('seatClass').value:'';
+  W.seats={};W.emptySeats=[];W.metrics=null;W.avg=0;
+  if(!W.classId){W.students=[];W.rows=0;W.tables=0;renderGrid();renderAnalysis();renderExam();return;}
+  var all=[];try{all=await DB.all('students')||[];}catch(e){}
+  W.students=all.filter(function(s){return String(s.classId)===String(W.classId)&&s.status!=='archived';});
+  var rec=null;try{rec=await DB.get('appMeta','seating:'+W.classId);}catch(e){}
+  if(rec&&rec.value){
+    W.rows=rec.value.rows||0;W.tables=rec.value.tables||0;W.startFar=rec.value.startFar!==false;W.seats=rec.value.seats||{};W.emptySeats=rec.value.emptySeats||[];
+    if(W.rows)G('seatRows').value=W.rows;if(W.tables)G('seatTables').value=W.tables;G('seatStart').value=W.startFar?'far':'near';
+  }else{
+    W.rows=0;W.tables=0;W.startFar=G('seatStart').value!=='near';
+  }
+  await loadExams();await loadExamPlan();
+  renderGrid();
+}
+async function build(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  var rows=parseInt(G('seatRows').value,10),tables=parseInt(G('seatTables').value,10);
+  if(!rows||rows<1||rows>20)return say('عدد الصفوف بين 1 و20');
+  if(!tables||tables<1||tables>12)return say('عدد الطاولات بين 1 و12');
+  W.rows=rows;W.tables=tables;W.startFar=G('seatStart').value!=='near';
+  var keep={},all=seatsAll(),i;
+  for(i=0;i<all.length;i++)if(W.seats[all[i]])keep[all[i]]=W.seats[all[i]];
+  W.seats=keep;
+  W.emptySeats=W.emptySeats.filter(function(k){return all.indexOf(k)>=0;});
+  await save();renderGrid();
+  say('شبكة المقاعد: '+rows+' صفوف × '+tables+' طاولات');
+}
+function scanStart(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
+  if(typeof openScanner!=='function')return say('الماسح غير متاح في هذه النسخة');
+  if(!nextSeat())return say('كل المقاعد مملوءة — يمكنك النقل اليدوي');
+  W.busy=true;
+  openScanner({
+    title:'امسح رموز المتعلمين — ابدأ من الصف المقابل لمكتبك',
+    onText:async function(txt){
+      var st=null;
+      try{st=await findStudentByQr(txt);}catch(e){}
+      var msg=typeof scanMsg==='function'?scanMsg:function(){};
+      if(!st){msg('رمز غير معروف — امسح بطاقة المتعلم');return true;}
+      var at=seatOf(st.id);
+      if(at){msg('«'+(st.name||'')+'» مثبَّت في '+sname(at));return true;}
+      var target=nextSeat();
+      if(!target){msg('لا توجد مقاعد فارغة — أوقف المسح');return true;}
+      W.seats[target]=st.id;
+      W.emptySeats=W.emptySeats.filter(function(x){return x!==target;});
+      var left=W.students.filter(function(x){return !seatOf(x.id);}).length;
+      await save();renderGrid();
+      if(left===0){
+        W.emptySeats=seatsAll().filter(function(x){return !W.seats[x];});
+        await save();renderGrid();
+        msg('ثُبِّت «'+(st.name||'')+'» في '+sname(target)+' — اكتمل القسم، سُجِّلت '+W.emptySeats.length+' مقاعد فارغة');
+        scanStop();
+        say('اكتمل المسح: سُجِّل '+W.emptySeats.length+' مقعدًا فارغًا');
+        return false;
+      }
+      try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+      msg('ثُبِّت «'+(st.name||'')+'» في '+sname(target)+' — امسح التالي');
+      return true;
+    },
+    onClose:function(){W.busy=false;renderGrid();}
+  });
+}
+function scanStop(){try{if(typeof scanClose==='function')scanClose();}catch(e){}}
+function finishScan(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
+  scanStop();
+  W.emptySeats=seatsAll().filter(function(k){return !W.seats[k];});
+  save().then(function(){renderGrid();if(W.metrics)renderAnalysis();
+    say('سُجِّل '+W.emptySeats.length+' مقعدًا فارغًا');
+  });
+}
+function clearSeats(){
+  if(!W.rows)return say('أنشئ شبكة المقاعد أولًا');
+  if(typeof openDrawer!=='function')return say('أعد المحاولة');
+  openDrawer('إفراغ المقاعد','<p>سيُفرَّغ كل مقاعد هذا القسم مع سجل المقاعد الفارغة. هل تريد المتابعة؟</p><div class="actions"><button class="btn danger" id="seatClearYes">نعم، أفرغ المقاعد</button><button class="btn" onclick="closeDrawer()">إلغاء</button></div>');
+  G('seatClearYes').onclick=async function(){W.seats={};W.emptySeats=[];await save();closeDrawer();renderGrid();say('أُفرغت المقاعد');};
+}
+function seatMenu(k){
+  var sid=W.seats[k]||'';
+  var free=W.students.filter(function(s){return !seatOf(s.id);});
+  var opts=seatsAll().filter(function(x){return x!==k;}).map(function(x){return '<option value="'+x+'">'+E(sname(x))+(W.seats[x]?' — مشغول: '+E(nameOf(W.seats[x])):' — فارغ')+'</option>';}).join('');
+  var html='<p class="muted">'+E(sname(k))+'</p>';
+  if(sid){
+    html+='<p><b>'+E(nameOf(sid))+'</b></p><div class="field"><label>المقعد الهدف (يبدّل تلقائيًا إن كان مشغولًا)</label><select id="seatMoveTo">'+opts+'</select></div><div class="actions"><button class="btn primary" id="seatMoveGo">نقل / تبديل</button><button class="btn danger" id="seatEmptyGo">إفراغ المقعد</button><button class="btn" onclick="closeDrawer()">إغلاق</button></div>';
+  }else{
+    var stuOpts=free.map(function(s){return '<option value="'+s.id+'">'+E(s.name||'')+'</option>';}).join('');
+    html+='<p class="muted">المقعد فارغ.</p><div class="field"><label>تثبيت متعلم غير مثبَّت من القسم</label><select id="seatPickStu">'+(stuOpts||'<option value="">لا يوجد متعلم غير مثبَّت</option>')+'</select></div><div class="field"><label>أو نقل متعلم من مقعد آخر إلى هنا</label><select id="seatMoveTo">'+opts+'</select></div><div class="actions"><button class="btn primary" id="seatPickGo">تثبيت في هذا المقعد</button><button class="btn" id="seatPullGo">نقل صاحب المقعد الهدف إلى هنا</button><button class="btn" onclick="closeDrawer()">إغلاق</button></div>';
+  }
+  openDrawer('مقعد: '+sname(k),html);
+  if(G('seatMoveGo'))G('seatMoveGo').onclick=async function(){
+    var to=G('seatMoveTo').value,other=W.seats[to];
+    if(other){W.seats[k]=other;W.seats[to]=sid;say('تم تبادل «'+nameOf(sid)+'» و«'+nameOf(other)+'»');}
+    else{delete W.seats[k];W.seats[to]=sid;W.emptySeats=W.emptySeats.filter(function(x){return x!==to;});W.emptySeats.push(k);say('نُقل «'+nameOf(sid)+'» إلى '+sname(to));}
+    W.emptySeats=W.emptySeats.filter(function(x,idx,arr){return !W.seats[x]&&arr.indexOf(x)===idx;});
+    await save();closeDrawer();renderGrid();
+  };
+  if(G('seatEmptyGo'))G('seatEmptyGo').onclick=async function(){delete W.seats[k];if(W.emptySeats.indexOf(k)<0)W.emptySeats.push(k);await save();closeDrawer();renderGrid();say('أُفرغ المقعد وسُجِّل فارغًا');};
+  if(G('seatPickGo'))G('seatPickGo').onclick=async function(){
+    var v=G('seatPickStu')?G('seatPickStu').value:'';
+    if(!v)return say('اختر متعلمًا');
+    W.seats[k]=v;W.emptySeats=W.emptySeats.filter(function(x){return x!==k;});await save();closeDrawer();renderGrid();say('ثُبِّت «'+nameOf(v)+'» في '+sname(k));
+  };
+  if(G('seatPullGo'))G('seatPullGo').onclick=async function(){
+    var from=G('seatMoveTo').value,sid2=W.seats[from];
+    if(!sid2)return say('المقعد الهدف فارغ');
+    delete W.seats[from];W.seats[k]=sid2;
+    W.emptySeats=W.emptySeats.filter(function(x){return x!==k;});if(W.emptySeats.indexOf(from)<0)W.emptySeats.push(from);
+    await save();closeDrawer();renderGrid();say('نُقل «'+nameOf(sid2)+'» إلى '+sname(k));
+  };
+}
+function cellFor(sid,m){
+  if(!sid)return '<td class="muted">فارغ</td>';
+  var extra=m?('<br><small class="muted">مشاركة '+m.partRate+'% · سلوك '+m.bRate+'% · واجبات '+m.hwRate+'%</small>'):'';
+  return '<td><b>'+E(nameOf(sid))+'</b>'+(m?' <small class="muted">'+m.score+'/100</small>':'')+extra+'</td>';
+}
+function renderAnalysis(){
+  var box=G('seatAnalysis');if(!box)return;
+  if(!W.metrics||!W.rows){box.innerHTML='';return;}
+  var empty=seatsAll().filter(function(k){return !W.seats[k];});
+  var pairs=[],r,t,k1,k2,s1,s2,m1,m2,av,band;
+  for(r=1;r<=W.rows;r++)for(t=1;t<=W.tables;t++){
+    k1=sk(r,t,1);k2=sk(r,t,2);s1=W.seats[k1]||'';s2=W.seats[k2]||'';
+    if(!s1&&!s2)continue;
+    m1=s1?W.metrics[String(s1)]:null;m2=s2?W.metrics[String(s2)]:null;
+    av=(m1&&m2)?Math.round((m1.score+m2.score)/2):(m1||m2).score;
+    band=av>=W.avg?'ok':(av>=Math.round(W.avg*0.7)?'mid':'bad');
+    pairs.push({r:r,t:t,k1:k1,k2:k2,s1:s1,s2:s2,m1:m1,m2:m2,av:av,band:band});
+  }
+  var bad=pairs.filter(function(p){return p.band==='bad';});
+  var rows=pairs.map(function(p){
+    var rec='',low=(p.m1&&p.m2)?(p.m1.score<=p.m2.score?p.s1:p.s2):(p.s1||p.s2);
+    if(p.band==='ok')rec='ثبِّت هذه التوليفة — مؤشر إيجابي، لا تُغيّرها.';
+    else if(p.band==='mid')rec='راقب هذه الطاولة — مؤشر متوسط.';
+    else if(empty.length)rec='انقل «'+E(nameOf(low))+'» إلى المقعد الفارغ: '+E(sname(empty.shift()))+'.';
+    else{
+      var other=bad.filter(function(x){return x!==p;})[0];
+      if(other){
+        var cand=(other.m1&&other.m2)?(other.m1.score<=other.m2.score?other.s1:other.s2):(other.s1||other.s2);
+        rec='اقترح تبادل «'+E(nameOf(low))+'» مع «'+E(nameOf(cand))+'» في الطاولة '+other.t+' — نفس الوضعية.';
+      }else rec='انقل «'+E(nameOf(low))+'» إلى مقعد آخر بعد إفراغه أو غيّر تركيب الطاولة.';
+    }
+    var txt=p.band==='ok'?'إيجابي':(p.band==='mid'?'متوسط':'سلبي');
+    return '<tr><td>الصف '+p.r+' — طاولة '+p.t+'</td>'+cellFor(p.s1,p.m1)+cellFor(p.s2,p.m2)+'<td><span class="seat-flag '+p.band+'">'+txt+' '+p.av+'/100</span></td><td>'+rec+'</td></tr>';
+  }).join('');
+  var emptyList=W.emptySeats.length?('<p class="muted">المقاعد المسجَّلة فارغة ('+W.emptySeats.length+'): '+W.emptySeats.map(function(k){return E(sname(k));}).join(' ، ')+'.</p>'):'';
+  box.innerHTML='<div class="section-title"><h2>تحليل كل طاولة ومؤشر النقل</h2></div><div class="card"><p class="muted">معدل القسم: '+W.avg+'/100 — وزن المشاركة 50%، السلوك الإيجابي والسلبي 30%، الواجبات 20%.</p>'+emptyList+'<div class="tablewrap"><table class="table"><thead><tr><th>الطاولة</th><th>المتعلم 1</th><th>المتعلم 2</th><th>مؤشر الطاولة</th><th>التوصية</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">لا توجد طاولات مشغولة</td></tr>')+'</tbody></table></div></div>';
+}
+async function analyze(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
+  var part=[],beh=[],hw=[],subs=[];
+  try{part=await DB.all('participation')||[];}catch(e){}
+  try{beh=await DB.all('behaviorRecords')||[];}catch(e){}
+  try{hw=await DB.all('homework')||[];}catch(e){}
+  try{subs=await DB.all('homeworkSubmissions')||[];}catch(e){}
+  var hws=hw.filter(function(h){return String(h.classId)===String(W.classId);});
+  var hwIds={};hws.forEach(function(h){hwIds[String(h.id)]=1;});
+  var met={};
+  W.students.forEach(function(s){met[String(s.id)]={part:0,pos:0,neg:0,hw:0,score:0};});
+  part.forEach(function(p){if(String(p.classId)!==String(W.classId))return;var m=met[String(p.studentId)];if(m)m.part++;});
+  beh.forEach(function(b){if(String(b.classId)!==String(W.classId))return;var m=met[String(b.studentId)];if(!m)return;var pts=Math.abs(Number(b.points||0))||1;if(b.type==='negative')m.neg+=pts;else m.pos+=pts;});
+  subs.forEach(function(x){if(!hwIds[String(x.homeworkId)]||!x.submitted)return;var m=met[String(x.studentId)];if(m)m.hw++;});
+  var maxPart=1,totalHw=Math.max(1,hws.length);
+  Object.keys(met).forEach(function(k){if(met[k].part>maxPart)maxPart=met[k].part;});
+  var ids=Object.keys(met),sum=0;
+  ids.forEach(function(id){
+    var m=met[id],partRate=Math.min(1,m.part/maxPart),hwRate=Math.min(1,m.hw/totalHw);
+    var b=(m.pos+m.neg)>0?((m.pos-m.neg)/(m.pos+m.neg)):0;
+    var bRate=(b+1)/2;
+    m.score=Math.round(100*(0.5*partRate+0.3*bRate+0.2*hwRate));
+    m.partRate=Math.round(partRate*100);m.bRate=Math.round(bRate*100);m.hwRate=Math.round(hwRate*100);
+    sum+=m.score;
+  });
+  W.avg=ids.length?Math.round(sum/ids.length):0;
+  ids.forEach(function(id){var m=met[id];m.band=m.score>=W.avg?'ok':(m.score>=Math.round(W.avg*0.7)?'mid':'bad');m.bandText=m.band==='ok'?'إيجابي':(m.band==='mid'?'متوسط':'يحتاج نقلًا');});
+  W.metrics=met;
+  renderGrid();renderAnalysis();
+  say('اكتمل التحليل — '+pairsCount()+' طاولة');
+}
+function pairsCount(){var n=0,r,t;for(r=1;r<=W.rows;r++)for(t=1;t<=W.tables;t++)if(W.seats[sk(r,t,1)]||W.seats[sk(r,t,2)])n++;return n;}
+function renderExam(){
+  var g=G('seatExamGrid');if(!g)return;
+  g.innerHTML=gridHTML(W.examMap,null,'');
+  var el=G('seatExamStatus');if(!el)return;
+  if(!W.rows||!W.tables){el.textContent='أنشئ شبكة المقاعد أولًا من القسم الأعلى.';return;}
+  var n=0,ks=Object.keys(W.examMap);ks.forEach(function(k){if(W.examMap[k])n++;});
+  el.textContent='الموزَّعون: '+n+' — المقاعد: '+(W.rows*W.tables*2);
+}
+function examGo(){
+  if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
+  var seats=seatsAll(),list=W.students.slice(),i,j,tmp;
+  for(i=list.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));tmp=list[i];list[i]=list[j];list[j]=tmp;}
+  var map={};list.forEach(function(s,idx){if(seats[idx])map[seats[idx]]=s.id;});
+  W.examMap=map;renderExam();say('وُزِّع '+list.length+' متعلمًا على مقاعد الفرض');
+}
+async function examSave(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  await DB.put('appMeta',{id:'seatingExam:'+W.classId+':'+(W.examId||'general'),value:{classId:W.classId,examId:W.examId||'',seats:W.examMap}});
+  say('حُفظ توزيع مقاعد الفرض');
+}
+function examClear(){W.examMap={};renderExam();say('أُفرغ توزيع الفرض — اضغط حفظ لتثبيت الإفراغ');}
+function wire(){
+  var sel=G('seatClass');if(!sel)return;
+  Promise.all([DB.all('classes'),DB.all('levels')]).then(function(res){
+    var classes=res[0]||[],levels=res[1]||[];
+    sel.innerHTML='<option value="">اختر القسم</option>'+classes.filter(function(c){return !c.archived;}).map(function(c){
+      var lv=levels.filter(function(l){return String(l.id)===String(c.levelId);})[0];
+      return '<option value="'+c.id+'">'+E((lv?(lv.name+' — '):'')+(c.name||''))+'</option>';
+    }).join('');
+  }).catch(function(){});
+  sel.onchange=function(){loadPlan();};
+  G('seatBuild').onclick=build;
+  G('seatScanBtn').onclick=scanStart;
+  G('seatStop').onclick=scanStop;
+  G('seatFinish').onclick=finishScan;
+  G('seatSave').onclick=function(){if(!W.classId)return say('اختر القسم أولًا');save().then(function(){say('حُفظ التوزيع');});};
+  G('seatAnalyze').onclick=analyze;
+  G('seatClear').onclick=clearSeats;
+  G('seatExamGo').onclick=examGo;
+  G('seatExamSave').onclick=examSave;
+  G('seatExamClear').onclick=examClear;
+  G('seatExam').onchange=loadExamPlan;
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat]'):null;
+    if(!b)return;
+    var k=b.getAttribute('data-seat');
+    if(!k)return;
+    seatMenu(k);
+  });
+  document.querySelectorAll('[data-tab="seating"]').forEach(function(b){b.addEventListener('click',function(){renderGrid();});});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 </script>
 </body></html>
