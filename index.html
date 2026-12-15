@@ -809,7 +809,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 
 <!-- STUDENT PROFILE -->
 <div id="studentProfile" class="page"><div class="pf-hero"><div class="pf-ava" id="pfAvatar">؟</div><div class="pf-hero-txt"><span class="badge">سجل المتعلم</span><h1 id="profileTitle">ملف المتعلم</h1><p id="profileMeta">اختر متعلمًا من السجل.</p></div></div>
-<div class="card"><div class="form"><div class="field"><label>الاسم الكامل</label><input id="pfName"></div><div class="field"><label>رقم مسار / المعرف</label><input id="pfCode"></div><div class="field"><label>الرمز الخاص بالبوابة</label><div style="display:flex;gap:6px"><input id="pfSecret" type="text" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="regenPortalSecret()" style="width:auto;padding:0 14px;margin:0">توليد</button></div><div class="muted" style="font-size:11px;margin-top:2px">يعرّف به التلميذ نفسه وحده — لا يُشاركه أحد.</div></div><div class="field"><label>القسم الحالي</label><select id="pfClass"></select></div><div class="field"><label>رقم هاتف ولي الأمر</label><input id="pfPhone" type="tel" placeholder="06XXXXXXXX"></div><div class="field"><label>الحالة</label><select id="pfStatus"><option value="active">نشط</option><option value="archived">مؤرشف</option></select></div><div class="field"><label>ملاحظات تربوية</label><textarea id="pfNotes" rows="5" placeholder="ملاحظات عامة خاصة بملف المتعلم"></textarea></div></div><div class="actions"><button class="btn primary" id="saveProfile">حفظ التعديلات</button><button class="btn" id="archiveProfile">تغيير الحالة</button><button class="btn danger" id="deleteProfile">حذف الملف نهائيًا</button><button class="btn" id="backStudents">العودة إلى السجل</button></div></div>
+<div class="card"><div class="form"><div class="field"><label>الاسم الكامل</label><input id="pfName"></div><div class="field"><label>الجنس</label><select id="pfGender"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div class="field"><label>رقم مسار / المعرف</label><input id="pfCode"></div><div class="field"><label>الرمز الخاص بالبوابة</label><div style="display:flex;gap:6px"><input id="pfSecret" type="text" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="regenPortalSecret()" style="width:auto;padding:0 14px;margin:0">توليد</button></div><div class="muted" style="font-size:11px;margin-top:2px">يعرّف به التلميذ نفسه وحده — لا يُشاركه أحد.</div></div><div class="field"><label>القسم الحالي</label><select id="pfClass"></select></div><div class="field"><label>رقم هاتف ولي الأمر</label><input id="pfPhone" type="tel" placeholder="06XXXXXXXX"></div><div class="field"><label>الحالة</label><select id="pfStatus"><option value="active">نشط</option><option value="archived">مؤرشف</option></select></div><div class="field"><label>ملاحظات تربوية</label><textarea id="pfNotes" rows="5" placeholder="ملاحظات عامة خاصة بملف المتعلم"></textarea></div></div><div class="actions"><button class="btn primary" id="saveProfile">حفظ التعديلات</button><button class="btn" id="archiveProfile">تغيير الحالة</button><button class="btn danger" id="deleteProfile">حذف الملف نهائيًا</button><button class="btn" id="backStudents">العودة إلى السجل</button></div></div>
 <div class="section-title"><h2>ملخص الملف</h2></div><div class="grid"><div class="card stat"><span class="muted">معرف داخلي</span><strong id="pfId">—</strong></div><div class="card stat"><span class="muted">تاريخ الإنشاء</span><strong id="pfCreated">—</strong></div><div class="card stat"><span class="muted">نقاط XP</span><strong id="pfXP">0</strong></div><div class="card stat"><span class="muted">الأوسمة</span><strong id="pfBadges">0</strong></div></div>
 <div class="section-title"><h2>الأوسمة المكتسبة</h2></div><div class="card" id="pfBadgeList"><p class="muted">لا توجد أوسمة بعد</p></div>
 <div class="section-title"><h2>التقرير الشامل</h2></div><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="pfReportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنة الدراسية</option></select></div></div><div class="actions"><button class="btn primary" id="genComprehensiveReport">إنشاء التقرير الشامل</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="comprehensiveReportView"></div></div></div>
@@ -1471,7 +1471,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       <div class="field"><label>معرّف المؤسسة</label><input id="cloudInst" placeholder="اسم/معرّف المؤسسة"></div>
     </div>
     <div class="form three">
-      <div class="field"><label>تفعيل المزامنة السحابية</label><label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:4px"><input id="cloudOn" type="checkbox"> انشر تلقائيًا عند كل تحديث للبيانات</label></div>
+      <div class="field"><label>تفعيل المزامنة السحابية</label><label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:4px"><input id="cloudOn" type="checkbox"> انشر تلقائيًا عند كل تحديث للبيانات (يشتغل تلقائيًا حين يكون الرابط والمفتاح محفوظين)</label></div>
       <div class="field"><label>تنظيف الصفوف القديمة</label><label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:4px"><input id="cloudSweep" type="checkbox" checked style="width:auto;flex:0 0 auto;margin:0"> احذف عند النشر كل صف لم يعد في قائمتك</label></div>
       <div class="field"><label>الحالة</label><div id="cloudStatus" class="muted">غير مفعّل</div></div>
     </div>
@@ -3062,8 +3062,8 @@ async function exportDiag(){
 async function exportStudentsCsvAll(){
   const [students,classes]=await Promise.all([DB.all('students'),DB.all('classes')]);
   const clsMap=Object.fromEntries(classes.map(c=>[c.id,c.name]));
-  const rows=students.map(s=>[s.externalId||'',s.name,clsMap[s.classId]||'—',new Date(s.createdAt||Date.now()).toLocaleDateString('ar-MA'),s.status==='archived'?'مؤرشف':'نشط']);
-  exportCsvFile('المتعلمون_'+today()+'.csv',['رقم المسار','الاسم','القسم','تاريخ التسجيل','الحالة'],rows);
+  const rows=students.map(s=>[s.externalId||'',s.name,genderLabel(s.gender)||'غير محدد',clsMap[s.classId]||'—',new Date(s.createdAt||Date.now()).toLocaleDateString('ar-MA'),s.status==='archived'?'مؤرشف':'نشط']);
+  exportCsvFile('المتعلمون_'+today()+'.csv',['رقم المسار','الاسم','الجنس','القسم','تاريخ التسجيل','الحالة'],rows);
 }
 async function exportScoresCsvAll(){
   const [scores,assessments,students,subjects,classes]=await Promise.all([DB.all('scores'),DB.all('assessments'),DB.all('students'),DB.all('subjects'),DB.all('classes')]);
@@ -3991,19 +3991,19 @@ async function restoreClass(classId){
  toast('تمت استعادة القسم ومتعلميه');renderManagement();renderHome();
 }
 async function addStudent(){
- const classId=$('smClass').value,externalId=$('smCode').value.trim(),name=$('smName').value.trim(),phone=($('smPhone')?.value||'').trim();
+ const classId=$('smClass').value,externalId=$('smCode').value.trim(),name=$('smName').value.trim(),phone=($('smPhone')?.value||'').trim(),gender=normGender($('smGender')?.value||'')||autoGender(name);
  if(!classId||!externalId||!name)return toast('أكمل بيانات المتعلم');
  const [classes,students]=await Promise.all([DB.all('classes'),DB.all('students')]);
  if(students.some(x=>String(x.externalId).trim().toLowerCase()===externalId.toLowerCase()))return toast('المعرف مستعمل');
 const c=classes.find(x=>x.id===classId);if(!c)return toast('القسم غير موجود');
   const seqs=students.map(s=>s.seq).filter(v=>typeof v==='number'&&!isNaN(v));const nextSeq=seqs.length?Math.max(...seqs)+1:1;
-  await DB.put('students',{id:uid('student'),externalId,name,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,portalSecret:genPortalSecret(),seq:nextSeq});
-$('smCode').value='';$('smName').value='';if($('smPhone'))$('smPhone').value='';toast('تمت إضافة المتعلم');closeDrawer();renderManagement();renderHome();
+  await DB.put('students',{id:uid('student'),externalId,name,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,gender,portalSecret:genPortalSecret(),seq:nextSeq});
+$('smCode').value='';$('smName').value='';if($('smPhone'))$('smPhone').value='';if($('smGender'))$('smGender').value='';toast('تمت إضافة المتعلم');closeDrawer();renderManagement();renderHome();
  }
 
 // Drawer + forms
 const ADDCLASS_HTML='<div class="form"><div class="field"><label>المستوى</label><select id="cmLevel"></select></div><div class="field"><label>الشعبة</label><select id="cmBranch"></select></div><div class="field"><label>اسم القسم</label><input id="cmName" placeholder="مثال: 1 علوم رياضية أ"></div><div class="field"><label>رمز القسم</label><input id="cmCode" placeholder="اختياري"></div></div><div class="actions"><button class="btn primary" id="addClass">إضافة القسم</button><button class="btn" id="cancelAddClass">إلغاء</button></div>';
-const ADDSTUDENT_HTML='<div class="form"><div class="field"><label>القسم</label><select id="smClass"></select></div><div class="field"><label>رقم مسار / معرف المتعلم</label><input id="smCode" placeholder="رقم مسار أو معرف داخلي"></div><div class="field"><label>اسم المتعلم الكامل</label><input id="smName" placeholder="الاسم الكامل"></div><div class="field"><label>رقم هاتف ولي الأمر (اختياري)</label><input id="smPhone" type="tel" placeholder="06XXXXXXXX"></div></div><div class="actions"><button class="btn primary" id="addStudent">إضافة المتعلم</button><button class="btn" id="cancelAddStudent">إلغاء</button></div>';
+const ADDSTUDENT_HTML='<div class="form"><div class="field"><label>القسم</label><select id="smClass"></select></div><div class="field"><label>رقم مسار / معرف المتعلم</label><input id="smCode" placeholder="رقم مسار أو معرف داخلي"></div><div class="field"><label>اسم المتعلم الكامل</label><input id="smName" placeholder="الاسم الكامل"></div><div class="field"><label>الجنس</label><select id="smGender"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div class="field"><label>رقم هاتف ولي الأمر (اختياري)</label><input id="smPhone" type="tel" placeholder="06XXXXXXXX"></div></div><div class="actions"><button class="btn primary" id="addStudent">إضافة المتعلم</button><button class="btn" id="cancelAddStudent">إلغاء</button></div>';
 function openDrawer(title,html){$('drawerTitle').textContent=title;$('drawerBody').innerHTML=html;$('drawer').classList.add('open');$('drawerBack').classList.add('open');}
 function closeDrawer(){$('drawer').classList.remove('open');$('drawerBack').classList.remove('open');}
 async function openAddClassForm(){openDrawer('إضافة قسم جديد',ADDCLASS_HTML);await renderManagement();$('cmLevel').onchange=filterClassBranches;$('addClass').onclick=addClass;$('cancelAddClass').onclick=closeDrawer;}
@@ -4041,7 +4041,7 @@ function paintPalette(){const el=$('paletteResults');if(!el)return;el.querySelec
 function goPalette(){const it=paletteItems[paletteIdx];if(!it)return;closePalette();try{it.g();}catch(e){toast('تعذّر تنفيذ الإجراء');}}
 function bindPalette(){$('paletteInput').oninput=e=>renderPalette(e.target.value);$('paletteInput').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();paletteIdx=Math.min(paletteIdx+1,paletteItems.length-1);paintPalette();}else if(e.key==='ArrowUp'){e.preventDefault();paletteIdx=Math.max(paletteIdx-1,0);paintPalette();}else if(e.key==='Enter'){e.preventDefault();goPalette();}};$('paletteResults').onclick=e=>{const it=e.target.closest('.palette-item');if(it){paletteIdx=parseInt(it.dataset.i);goPalette();}};$('paletteBack').onclick=closePalette;}
 async function updateHeaderChip(){try{const [classes,students]=await Promise.all([DB.all('classes'),DB.all('students')]);await instScope({classes,students});const el=$('hCounter');if(el)el.textContent=classes.length+' قسم · '+students.filter(s=>(s.status||'active')!=='archived').length+' متعلم';}catch(e){}}
-function exportFilteredStudentsXls(){studentData().then(d=>{const m=studentLabelMaps(d);const q=($('studentSearch')?.value||'').trim().toLowerCase(),classId=$('studentClassFilter')?.value||'',status=$('studentStatusFilter')?.value||'';const match=s=>{const st=s.status||'active',c=m.c[s.classId]||{};return(!q||[s.name,s.externalId,c.name].join(' ').toLowerCase().includes(q))&&(!classId||s.classId===classId)&&(!status||st===status)};const list=d.students.filter(match);const rows=[['رقم المسار','الاسم الكامل','القسم','المستوى','الشعبة','الحالة'],...list.map(s=>[String(s.externalId||''),s.name,(m.c[s.classId]||{}).name||'',m.l[s.levelId]||'',m.b[s.branchId]||'',(s.status||'active')==='archived'?'مؤرشف':'نشط'])];exportXls('لائحة_المتعلمين_'+today(),'المتعلمين',rows);}).catch(e=>toast('تعذّر التصدير'));}
+function exportFilteredStudentsXls(){studentData().then(d=>{const m=studentLabelMaps(d);const q=($('studentSearch')?.value||'').trim().toLowerCase(),classId=$('studentClassFilter')?.value||'',status=$('studentStatusFilter')?.value||'';const match=s=>{const st=s.status||'active',c=m.c[s.classId]||{};return(!q||[s.name,s.externalId,c.name].join(' ').toLowerCase().includes(q))&&(!classId||s.classId===classId)&&(!status||st===status)};const list=d.students.filter(match); const rows=[['رقم المسار','الاسم الكامل','الجنس','القسم','المستوى','الشعبة','الحالة'],...list.map(s=>[String(s.externalId||''),s.name,genderLabel(s.gender)||'غير محدد',(m.c[s.classId]||{}).name||'',m.l[s.levelId]||'',m.b[s.branchId]||'',(s.status||'active')==='archived'?'مؤرشف':'نشط'])];exportXls('لائحة_المتعلمين_'+today(),'المتعلمين',rows);}).catch(e=>toast('تعذّر التصدير'));}
 // ============ BATCH KASHFS ============
 async function kashfRowsFor(classId,cycle){
  const [students,subjects,assessments,scores,classes,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('subjects'),DB.all('assessments'),DB.all('scores'),DB.all('classes'),DB.all('attendance'),DB.all('behaviorRecords')]);
@@ -4101,8 +4101,9 @@ async function renderStudents(){
   const groups=clsOrder.map(c=>{const sts=d.students.filter(s=>s.classId===c.id&&match(s));return {c,sts};}).filter(g=>g.sts.length||(!classId&&!q));
   const orphans=d.students.filter(s=>!d.classes.some(c=>c.id===s.classId)&&match(s));
   const head='<tr><th>المتعلم</th><th>رقم المسار</th><th>الحالة</th><th>XP</th><th>إجراءات</th></tr>';
-  const row=s=>{const st=s.status||'active';return '<tr><td>'+stuCell(s.id,s.name)+'</td><td>'+esc(s.externalId)+'</td><td>'+esc(st==='archived'?'مؤرشف':'نشط')+'</td><td><span class="pill purple">'+esc(xpMap[s.id]||0)+' XP</span></td><td><button class="btn" data-open-student="'+s.id+'">فتح الملف</button>'+(s.phone?' <button class="btn" data-wa-student="'+s.id+'">واتساب</button>':'')+'</td></tr>'};
-  const block=(title,c,sts)=>'<div class="card" style="margin:10px 0"><div class="form" style="flex-wrap:wrap;align-items:center;padding-bottom:0"><div class="field" style="margin:0"><b>'+title+'</b>'+(c.code?' <small class="muted">('+esc(c.code)+')</small>':'')+(m.l[c.levelId]?(' <span class="pill">'+esc(m.l[c.levelId])+'</span>'):'')+(m.b[c.branchId]?(' <span class="pill info">'+esc(m.b[c.branchId])+'</span>'):'')+' <span class="pill purple">'+sts.length+' متعلم</span></div></div><div class="tablewrap"><table class="table"><thead>'+head+'</thead><tbody>'+(sts.length?sts.map(row).join(''):'<tr><td colspan="5">لا يوجد متعلمون في هذا القسم.</td></tr>')+'</tbody></table></div></div>';
+  const gTag=g=>g==='m'?' <span class="pill info" style="font-size:10px">ذكر</span>':g==='f'?' <span class="pill orange" style="font-size:10px">أنثى</span>':'';
+  const row=s=>{const st=s.status||'active',gg=s.gender||autoGender(s.name);return '<tr><td>'+stuCell(s.id,s.name)+gTag(gg)+'</td><td>'+esc(s.externalId)+'</td><td>'+esc(st==='archived'?'مؤرشف':'نشط')+'</td><td><span class="pill purple">'+esc(xpMap[s.id]||0)+' XP</span></td><td><button class="btn" data-open-student="'+s.id+'">فتح الملف</button>'+(s.phone?' <button class="btn" data-wa-student="'+s.id+'">واتساب</button>':'')+'</td></tr>'};
+  const block=(title,c,sts)=>{const G=s=>s.gender||autoGender(s.name),mg=sts.filter(s=>G(s)==='m').length,fg=sts.filter(s=>G(s)==='f').length;return '<div class="card" style="margin:10px 0"><div class="form" style="flex-wrap:wrap;align-items:center;padding-bottom:0"><div class="field" style="margin:0"><b>'+title+'</b>'+(c.code?' <small class="muted">('+esc(c.code)+')</small>':'')+(m.l[c.levelId]?(' <span class="pill">'+esc(m.l[c.levelId])+'</span>'):'')+(m.b[c.branchId]?(' <span class="pill info">'+esc(m.b[c.branchId])+'</span>'):'')+' <span class="pill purple">'+sts.length+' متعلم</span> <span class="pill info">ذكور: '+mg+'</span> <span class="pill orange">إناث: '+fg+'</span>'+(sts.length-mg-fg?' <span class="pill muted">غير محدد: '+(sts.length-mg-fg)+'</span>':'')+'</div></div><div class="tablewrap"><table class="table"><thead>'+head+'</thead><tbody>'+(sts.length?sts.map(row).join(''):'<tr><td colspan="5">لا يوجد متعلمون في هذا القسم.</td></tr>')+'</tbody></table></div></div>';};
   let html='';let curLv=null;
   for(const g of groups){const ln=m.l[g.c.levelId]||'بدون مستوى';if(ln!==curLv){curLv=ln;html+='<div class="level-head" style="margin:16px 0 4px;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,var(--brand-grad,#4f7cff),transparent);color:#fff;font-weight:800;font-size:14px">🎓 المستوى: '+esc(ln)+'</div>';}html+=block(esc(g.c.name),g.c,g.sts);}
   if(orphans.length)html+=block('بدون قسم',{code:'',levelId:'',branchId:''},orphans);
@@ -4120,7 +4121,7 @@ async function renderStudentProfile(){
  const d=await studentData(), s=d.students.find(x=>x.id===selectedStudentId); if(!s)return Router.go('students');
  const p=await profileGet(s.id)||{}; const mot=await DB.get('motivation',s.id)||{totalXp:0}; const badges=await DB.all('badges'); const studentBadges=badges.filter(b=>b.studentId===s.id);
  $('profileTitle').textContent=s.name;$('profileMeta').textContent='رقم مسار: '+s.externalId;try{const av=$('pfAvatar');if(av){av.textContent=(s.name||'?').trim().charAt(0);av.style.background='var(--brand-grad)'}}catch(e){}
- $('pfName').value=s.name||'';$('pfCode').value=s.externalId||'';$('pfSecret').value=s.portalSecret||'';$('pfPhone').value=s.phone||'';$('pfStatus').value=s.status||'active';$('pfNotes').value=p.notes||'';
+ $('pfName').value=s.name||'';if($('pfGender'))$('pfGender').value=s.gender||autoGender(s.name)||'';$('pfCode').value=s.externalId||'';$('pfSecret').value=s.portalSecret||'';$('pfPhone').value=s.phone||'';$('pfStatus').value=s.status||'active';$('pfNotes').value=p.notes||'';
  $('pfClass').innerHTML=d.classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');$('pfClass').value=s.classId||'';
  $('pfId').textContent=s.id;$('pfCreated').textContent=s.createdAt?new Date(s.createdAt).toLocaleDateString('ar-MA'):'—';$('pfXP').textContent=mot.totalXp||0;
  const badgeList=$('pfBadgeList'); if(studentBadges.length){badgeList.innerHTML=studentBadges.map(b=>{const def=BADGE_DEFS?.[b.badgeId];return def?'<span class="badge-icon '+def.color+'" style="font-size:16px;padding:4px 12px;margin:4px;">'+def.icon+' '+def.name+'</span>':'<span class="pill info">'+b.badgeId+'</span>';}).join(' ');}else{badgeList.innerHTML='<p class="muted">لم يتمكن هذا المتعلم من أوسمة بعد</p>';}
@@ -4131,12 +4132,12 @@ function regenPortalSecret(){try{const el=$('pfSecret');if(el)el.value=genPortal
 async function saveStudentProfile(){
  if(!selectedStudentId)return;
  const d=await studentData(), students=d.students, s=students.find(x=>x.id===selectedStudentId);
- const name=$('pfName').value.trim(), code=$('pfCode').value.trim(), classId=$('pfClass').value, status=$('pfStatus').value, phone=($('pfPhone')?.value||'').trim();
+ const name=$('pfName').value.trim(), code=$('pfCode').value.trim(), classId=$('pfClass').value, status=$('pfStatus').value, phone=($('pfPhone')?.value||'').trim(),gender=normGender($('pfGender')?.value||'')||autoGender(name);
  let secret=($('pfSecret')?$('pfSecret').value.trim():'')||s.portalSecret||'';if(!secret){secret=genPortalSecret();if($('pfSecret'))$('pfSecret').value=secret;}
  if(!name||!code||!classId)return toast('أكمل البيانات');
  if(students.some(x=>x.id!==s.id&&normExt(x.externalId)===normExt(code)))return toast('رقم المسار مستعمل لمتعلم آخر — ادمج السجلين من لوحة «تكرارات المتعلمين»');
  const c=d.classes.find(x=>x.id===classId); if(!c)return toast('القسم غير موجود');
- Object.assign(s,{name,externalId:code,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,portalSecret:secret,status,updatedAt:now()});
+ Object.assign(s,{name,externalId:code,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,gender,portalSecret:secret,status,updatedAt:now()});
  await DB.put('students',s);await profilePut({id:s.id,studentId:s.id,notes:$('pfNotes').value.trim(),updatedAt:now()});
  Bus.emit('student:updated',{id:s.id});toast('تم حفظ الملف');renderStudentProfile();
 }
@@ -4249,6 +4250,7 @@ async function applyStudentTransfer(st,toClassId,patch){
   const seqs=(await DB.all('students')).filter(x=>String(x.classId)===String(c.id)&&Number.isFinite(x.seq)).map(x=>x.seq);const upd=Object.assign({},st,{classId:c.id,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,seq:seqs.length?Math.max(...seqs)+1:1});
   if(patch&&patch.name)upd.name=patch.name;
   if(patch&&patch.phone)upd.phone=patch.phone;
+  if(patch&&patch.gender)upd.gender=normGender(patch.gender);
   await DB.put('students',upd);
   for(const s of transferStores()){const rows=await DB.all(s);for(const r of rows){if(!r||String(r.studentId)!==String(st.id))continue;if(r.classId&&String(r.classId)!==String(c.id))await DB.put(s,Object.assign({},r,{classId:c.id}));}}
   const [asmts,hw,scores,subs]=await Promise.all([DB.all('assessments'),DB.all('homework'),DB.all('scores'),DB.all('homeworkSubmissions')]);
@@ -4450,9 +4452,10 @@ function roChecked(sel){return [...document.querySelectorAll(sel)].filter(c=>c.c
 async function finalizeRoster(ctx,opt){
   opt=opt||{};const moves=opt.moves||[],dels=opt.dels||[];
   const idByKey={};let addedN=0;
-  for(const a of (ctx.adds||[])){const nid=await storeStudentForImport(a.name,a.externalId,a.phone,ctx.classId,ctx.c,a.seq);if(nid)idByKey[a.key]=nid;addedN++;}
+  for(const a of (ctx.adds||[])){const nid=await storeStudentForImport(a.name,a.externalId,a.phone,ctx.classId,ctx.c,a.seq,a.gender);if(nid)idByKey[a.key]=nid;addedN++;}
   let movedN=0,failN=0;
-  for(const m of moves){try{await applyStudentTransfer(m.st,m.toClassId,{name:m.name,phone:m.phone});movedN++;}catch(e){failN++;}}
+  for(const m of moves){try{await applyStudentTransfer(m.st,m.toClassId,{name:m.name,phone:m.phone,gender:m.gender});movedN++;}catch(e){failN++;}}
+  for(const k of (ctx.kept||[])){if(k.gender&&k.st&&k.st.gender!==k.gender){k.st.gender=k.gender;await DB.put('students',k.st);}}
   let recN=0;const delIds=[];
   for(const g of dels){recN+=await removeRosterStudent(g.st.id);delIds.push(String(g.st.id));}
   const mvIds=moves.filter(m=>m&&m.st).map(m=>String(m.st.id));
@@ -4538,8 +4541,8 @@ async function importStudentsCsv(){
   const seqs=d.students.map(s=>s.seq).filter(v=>typeof v==='number'&&!isNaN(v));let nextSeq=seqs.length?Math.max(...seqs)+1:1;
   const rejected=[],moves=[],adds=[],order=[],kept=[],dupWarn=[];const taken=new Set(),newIds=new Set();
   pairs.forEach((p,idx)=>{
-    const[ex0,name,phone]=p;const rawExt=String(ex0==null?'':ex0).trim();
-    let externalId=secCell(ex0),safeName=secCell(name);
+    const[ex0,name,phone,gRaw]=p;const rawExt=String(ex0==null?'':ex0).trim();
+    let externalId=secCell(ex0),safeName=secCell(name);const gender=normGender(gRaw)||autoGender(safeName);
     if(!safeName){rejected.push({row:idx+1,name:'',externalId:rawExt,phone:String(phone||'').trim(),why:'اسم فارغ'});return;}
     let ex=null,by='';
     if(rawExt){const arr=extMap.get(normExt(rawExt));if(arr&&arr.length){ex=arr.find(s=>normStudName(s.name)===normStudName(safeName))||arr.find(s=>String(s.classId)===String(classId)&&(s.status||'active')!=='archived')||arr.find(s=>(s.status||'active')!=='archived')||arr[0];by='externalId';if(arr.length>1)dupWarn.push({row:idx+1,name:safeName,externalId:rawExt,phone:'',why:'له '+arr.length+' سجلات برقم المسار نفسه'});}}
@@ -4547,14 +4550,14 @@ async function importStudentsCsv(){
     if(ex){
       if(taken.has(ex.id)){rejected.push({row:idx+1,name:safeName,externalId:rawExt,phone:String(phone||'').trim(),why:'مكرر داخل الملف'});return;}
       taken.add(ex.id);order.push({row:idx+1,ex:ex});
-      if(String(ex.classId)===String(classId)){kept.push({row:idx+1,st:ex});return;}
-      moves.push({row:idx+1,st:ex,toClassId:classId,externalId:rawExt||String(ex.externalId||''),name:safeName,phone:String(phone||'').trim(),by});
+      if(String(ex.classId)===String(classId)){kept.push({row:idx+1,st:ex,gender:gender});return;}
+      moves.push({row:idx+1,st:ex,toClassId:classId,externalId:rawExt||String(ex.externalId||''),name:safeName,phone:String(phone||'').trim(),gender:gender,by});
       return;
     }
     if(!externalId){while(extMap.has(String(next))||newIds.has(String(next)))next++;externalId=String(next++);}
     if(newIds.has(String(externalId).trim())){rejected.push({row:idx+1,name:safeName,externalId:externalId,phone:String(phone||'').trim(),why:'مكرر داخل الملف'});return;}
     newIds.add(String(externalId).trim());
-    const key='n'+idx;adds.push({key,row:idx+1,name:safeName,externalId:externalId,phone:String(phone||'').trim(),seq:nextSeq++});order.push({row:idx+1,key:key});
+    const key='n'+idx;adds.push({key,row:idx+1,name:safeName,externalId:externalId,phone:String(phone||'').trim(),gender:gender,seq:nextSeq++});order.push({row:idx+1,key:key});
   });
   $('studentCsv').value='';
   const active=d.students.filter(s=>String(s.classId)===String(classId)&&s.status!=='archived');
@@ -4570,17 +4573,18 @@ async function importStudentsCsv(){
   }
   await openRosterReview(ctx);
 }
-async function storeStudentForImport(name,externalId,phone,classId,c,seq){
-  const ext=normExt(externalId);
+async function storeStudentForImport(name,externalId,phone,classId,c,seq,gender){
+  const ext=normExt(externalId);gender=normGender(gender)||autoGender(name);
   if(ext){
     const twin=(await DB.all('students',{inactive:true})).find(s=>s&&(s.status||'active')!=='archived'&&normExt(s.externalId)===ext);
     if(twin){
-      if(String(twin.classId)!==String(classId)){await applyStudentTransfer(twin,classId,{name:name,phone:phone||''});return twin.id;}
+      if(String(twin.classId)!==String(classId)){await applyStudentTransfer(twin,classId,{name:name,phone:phone||'',gender:gender});return twin.id;}
+      if(gender&&twin.gender!==gender)await DB.put('students',Object.assign({},twin,{gender:gender}));
       if(!twin.portalSecret)await DB.put('students',Object.assign({},twin,{portalSecret:genPortalSecret()}));
       return twin.id;
     }
   }
-  const rec={id:uid('student'),externalId:ext||String(externalId||'').trim(),name,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone:phone||'',portalSecret:genPortalSecret(),status:'active',seq,createdAt:now()};await DB.put('students',rec);return rec.id;
+  const rec={id:uid('student'),externalId:ext||String(externalId||'').trim(),name,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone:phone||'',gender:gender||'',portalSecret:genPortalSecret(),status:'active',seq,createdAt:now()};await DB.put('students',rec);return rec.id;
 }
 async function studentsFromFile(file){
   const head=new Uint8Array(await file.slice(0,2).arrayBuffer());
@@ -4591,11 +4595,124 @@ async function studentsFromFile(file){
   else{const sepRe=text.indexOf(';')>=0?/[\t;]/:/[,\t،]/;rows=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(l=>parseCsvLine(l,sepRe));}
   return studentsFromRows(rows);
 }
+/* ===== التحديد التلقائي للجنس من الاسم — خوارزمية مغربية ثنائية اللغة (عربي + فرنسي/لاتيني) =====
+   في البرنامج: الكلمة الأولى هي الاسم العائلي والثانية هي الاسم الشخصي، لذا يفحص التمييز الاسم الشخصي أولاً. */
+const GENDER_DB={
+ar:{
+male:["محمد","أحمد","محمود","مصطفى","المصطفى","يوسف","إبراهيم","إسماعيل","إسحاق","يعقوب","يونس","يحيى","زكرياء","زكريا","عيسى","موسى","آدم","نوح","أيوب","إلياس","سليمان","داود","هارون","لقمان","عمران","طه","ياسين","شعيب","صالح","هود","إدريس","دانيال",
+"عمر","عثمان","علي","حمزة","خالد","طارق","بلال","أنس","صهيب","معاذ","أسامة","سعد","سعيد","حسن","الحسن","حسين","الحسين","مهدي","المهدي","رشيد","كريم","عادل","نبيل","هشام","جمال","كمال","سمير","منير","فؤاد","مراد","توفيق","رضوان","بدر","أمين","أيمن","أشرف","أنور","وليد","سفيان","مروان","عصام","حسام","هيثم","حاتم","ماهر","طاهر","ناصر","منصور","صلاح","عماد","زياد","إياد","جواد","فريد","وحيد","طلحة","عمرو","عامر","عمار","جعفر","حذيفة","مصعب","سلمان","سالم","قتيبة","عقبة","معاوية","يزيد","الوليد",
+"المعطي","العربي","علال","بوشعيب","بوسلهام","بوعزة","بومدين","بوعلام","بوجمعة","بوزيد","رحال","قدور","التهامي","الجيلالي","المدني","الشرقي","الغالي","البشير","الطيب","المختار","المكي","العياشي","الهاشمي","ميلود","الميلود","الحاج","الشريف","الغازي","الوافي","الكبير","الصغير","الطاهر","الزبير","العباس","حمادي","حميد","مبارك","مسعود","باها","امبارك","امسعود","الراضي","الزاهي","الوردي","البدوي","عزوز","قاسم","بلقاسم",
+"السالك","الولي","بكار","حمود","خطري","الداه","الرايس","سالمين","الضاوي","عالي","عباتي","الناجم","يحظيه","الشيخ","الحبيب","لحبيب","لمرابط","الزين","فاضل","غالي","امربيه","أبيه","النعمة",
+"أكسيل","ماسين","ماسينيسا","يوغرطة","يوغرطن","يوبا","زيري","تاشفين","باديس","كوسيلة","تاكفاريناس","مازيغ","أمازيغ","سيفاكس","سيفاو","إيدير","ييدير","أيور","إيتري","أنير","أمناي","أماياس","أماستان","أناروز","أسافو","أغلاس","أفرا","أكلي","أمقران","أمزيان","مزيان","مقران","إيزم","أوسمان","إيسلي","إيفاو","ويناس","يافن","يانيس","مناد","حمو","لحسن","لحسين","موحا","براهيم","أحمدوش","أحمو","أرحو","إيغور","أزول","أمغار","ميمون","امحند","محند","بوشتى","أوعلي","أوحدو","بناصر","بوزيان","أقشيش","أبركان","أزروال",
+"موشي","موشيه","شلومو","شالوم","حاييم","حاي","دافيد","داوود","أبراهام","ألبير","أندري","إيلي","إلياهو","يهودا","ليون","مائير","مردخاي","نسيم","رافائيل","شمعون","سيمون","صامويل","عزرا","باروخ","بنيامين","بنحاس","جاد","غابرييل","جوزيف","موريس","مارسيل","سيرج","أرمون","شارل","هنري","جاك","جان","ميشيل","روبير","فيكتور","آرون","إيتان","عومر","أوري","رونين","يائير","يوني",
+"ريان","ليث","غيث","زين","تيم","كيان","يزن","آسر","باسل","فراس","قصي","لؤي","أديب","فادي","شادي","رامي","سامي","هادي","تامر","وائل","مازن","بسام","غسان","شهاب","صفوان","كرم","جود","مجد","أوس","تميم","كنان","نوار","بشار","مؤيد","مهند","وسيم","نديم","حليم","سليم","رؤوف","لطفي","فتحي","صبري","شوقي","فوزي","رمزي","مجدي","حمدي","شكري","يسري","بكري","عزت","رفعت","صفوت","طلعت","مدحت","نشأت","رأفت","ثروت","بهجت","معتز","رائد","ماجد","ساجد","عابد","زاهد","حامد","راشد","مرشد","منجد","أمجد","أسعد","أرشد","أكرم","أدهم","ساهر","باهر","زاهر","ثائر","جابر","صابر","شاكر","ذاكر","ياسر","منذر","بشير","نذير","عزيز","حفيظ","لطيف","شريف","ظريف","عفيف","منيف","نايف","سيف","إيهاب","براء","تقي","ثابت","جاسر","جبر","جلال","حازم","حبيب","حسان","حكم","حلمي","حمد","حيدر","خليل","داني","درغام","دريد","دياب","ذكي","رائف","راجي","راضي","راغب","رافي","راكان","رامز","ربيع","رزق","رشدي","رسلان","رعد","رفيق","رمضان","رواد","رياض","زاهي","زكي","زهير","زيد","زيدان","ساري","سامح","سامر","سراج","سرحان","سطام","سعود","سلام","سلطان","سميح","سنان","سند","سهل","سهيل","سيد","شاهر","شاهين","شبل","شجاع","شداد","شفيق","شكيب","صادق","صافي","صامد","صخر","صدقي","صقر","ضياء","طالب","طريف","طلال","ظافر","عاصم","عاطف","عايد","عباد","عبادة","عبود","عبيدة","عدنان","عدي","عرفات","عرفان","عروة","عزام","عزمي","عساف","عطا","عطية","عكاشة","علاء","علوان","عنتر","عوض","عون","عوني","عيد","غازي","غالب","غانم","غياث","فائز","فاتح","فاخر","فارس","فاروق","فاضل","فالح","فايز","فخر","فخري","فداء","فرج","فرحان","فضل","فلاح","فهد","فهمي","فواز","فيصل","قيس","كاظم","كامل","كفاح","كنعان","لبيب","مأمون","مالك","مبروك","متعب","مثنى","مجاهد","محسن","محفوظ","مرتضى","مرزوق","مرسي","مساعد","مسلم","مشاري","مشعل","مطيع","معروف","معن","معين","مفيد","مقداد","مكرم","ملهم","ممدوح","منعم","مهتدي","مهران","مهيب","موفق","مؤمن","مؤنس","مياس","ميسرة","ناجي","نادر","ناظم","نافع","نبراس","نجيب","نجم","نزار","نزيه","نصر","نصري","نصير","نظام","نعمان","نعيم","نمر","نهاد","نواف","نوري","نوفل","هاشم","هاني","هلال","همام","هواري","واثق","واصف","واصل","وافي","وجدي","وجيه","وديع","ورد","وضاح","وفيق","وهب","وهيب","يافع","ياقوت","يامن","يسار","يعرب","يمان"],
+female:["فاطمة","خديجة","عائشة","مريم","آسية","هاجر","سارة","زينب","حفصة","رقية","أسماء","سمية","خولة","صفية","جويرية","ميمونة","مارية","أميمة","عاتكة","نسيبة","الشفاء","أروى","جمانة","رباب","رملة","سودة","شيماء","لبابة","ليلى","هند","بلقيس","آمنة","حواء",
+"كنزة","غيثة","الزهراء","الزهرة","زهرة","السعدية","الغالية","الضاوية","البتول","بتول","فطومة","فاطنة","محجوبة","مسعودة","مباركة","الغازية","الواقية","الطاهرة","الكبيرة","الصغيرة","ربيعة","تورية","بادية","مرضية","زاهية","باهية","زليخة","مونية","نزهة","نفيسة","أنيسة","شفيقة","رفيقة","عتيقة","صديقة","حكيمة","حفيظة","رحيمة","فتيحة","بهيجة","عزيزة","مليكة","لطيفة","جميلة","نبيلة","رشيدة","سعيدة","نعيمة","حليمة","كريمة","سميرة","فوزية","راضية","نورة","نادية","مبروكة","معزوزة","مقبولة","مفيدة","مديحة","مجيدة","مسرة","منيرة","نوارة","نورية","بدرية","قدرية","فجرية","شمسية","قمرية","ذهبية","فضية","ياقوتة","زمردة","جوهرة","سلطانة",
+"السالكة","التبر","الشيخة","خديجتو","زينبو","امكلثوم","امنة","مريمتو","عيشتو","فاطمتو","المعلومة","الغلا","لغلا","النهاه","الناها","العزة","الرفعة","السمحة","الركيبة","اتبر","تبر","فالة","امباركة","امسعودة",
+"تيزيري","تيتريت","تيليلا","تيليلي","تانينا","تافوكت","تيفاوت","تالا","تيهيا","ديهيا","تينهينان","نوميديا","مايسا","ماسيليا","إيلي","تاسنيم","تايري","تومرت","تافات","داميا","داسين","تيسليت","توناروز","تانيرت","تافسوت","تودرت","تيللي","سولينا","كاهينا","لونجا","تارا","إيطو","طامو","حادة","يامنة","ماماس","تاجديگت","تاسكورت","تامازيغت","تلايتماس","تادة","تازيرت","تاسليت","تافراوت","تامنت","تيغلاس","تيفاوين","فضمة","فطوش","تيموما",
+"إستير","أستير","راشيل","راحيل","سوليكا","سول","ريبيكا","رفقة","ليا","ليئة","ميريام","مريام","حنة","حانا","دينا","تامي","تمار","تامار","نعومي","ناومي","روت","روث","شوشانا","ياعيل","يائيل","أفيغايل","أبيجيل","داليا","دفورا","ديبورا","إيلانا","غاليا","هيلا","إيريس","كارين","ليرون","مايا","ميخال","نوا","أورلي","أوريت","رينات","رونيت","شارون","شيرا","تاليا","تسيبورا","فورتوني","بلانش","كلير","دنيز","إيفيلين","جيزيل","هنرييت","جاكلين","جانين","لوسي","مادلين","مارسيل","مارغريت","ماري","مونيك","نادين","نيكول","أوديت","بوليت","رينيه","روز","تيريز","إيفون",
+"سلمى","إيمان","هدى","منى","نجوى","بشرى","ذكرى","يسرى","دنيا","حنان","سعاد","نجاة","حياة","نوال","آمال","أمل","ابتسام","إكرام","إلهام","أحلام","وفاء","صفاء","رجاء","هناء","دعاء","آلاء","ولاء","بهاء","سناء","ثريا","كوثر","تسنيم","سلسبيل","سندس","إسراء","مروة","رحمة","نعمة","هبة","منة","ياسمين","نسرين","شيرين","صابرين","غزلان","ريم","عبير","شهد","ملك","ملاك","وئام","سهام","مها","إخلاص","انتصار","ازدهار","افتخار","امتنان","انشراح","أفنان","ألحان","أشواق","أطياف","أنسام","أوراد","آيات","بثينة","بديعة","براءة","بسمة","بهية","بيان","تغريد","تقوى","تهاني","توبة","تيسير","ثناء","جهان","جيهان","حسناء","حسنية","حورية","خالدة","خلود","خيرية","دلال","دليلة","ديما","ديمة","ذكاء","رائدة","رابعة","رانيا","راوية","رحاب","رشا","رغدة","رفيدة","رنا","رندة","رهف","روضة","رؤى","ريهام","زكية","زمزم","زهور","زينة","ساجدة","سامية","سحر","سراب","سلاف","سلوى","سماح","سمر","سميحة","سها","سهى","سهيلة","سوسن","شادية","شذى","شروق","شريفة","شفيعة","شهيناز","صابرة","صالحة","صباح","صبرينة","صفا","ضحى","ظبية","عابدة","عالية","عايدة","عفاف","علا","علياء","عهود","غادة","غفران","فادية","فاتن","فدوى","فرح","فردوس","فريال","فضيلة","فكرية","فلة","فيحاء","فيروز","كاميليا","كلثوم","لبنى","لجين","لمياء","لولوة","ليان","لينا","ماجدة","ماريا","مرام","مرح","مروى","مزنة","مشاعل","منار","منال","مواهب","مي","ميادة","ميساء","ميسون","ناريمان","ناهد","نبوية","نجاح","نجلاء","نجود","نجيبة","ندى","نرمين","نسمة","نصرة","نهى","نهيلة","نوران","نورهان","نوف","نيفين","هالة","هديل","هنا","هنادي","هنية","هويدا","هيفاء","واحة","وداد","وردة","وسيلة","وصال","وعد","وفية","يسرا","يقين","يمنى",
+"تولين","جوري","جود","جنى","لمى","يارا","ميرا","سيرين","نورسين","ألين","إيلين","سيلين","سيليا","ريماس","ميرال","غنى","حلا","روان","دانة","لانا","تيا","ميا","ليليان","أريج","سديم","رتيل","رسيل","ريفال","ريناد","لافين","لورين","مارين","ميلاف","نايا","هيا","وتين","يولاند","أثير","أرجوان","أزهار","أسيل","أشجان","أصالة","أفراح","ألماس","أليسا","أماني","أمجاد","أمنية","أميرة","أمينة","أنجي","أندلس","أنغام","أنفال","أنوار","آية","إباء","إبتهال","إجلال","إشراق","إكليل","إيلاف","إيناس","باسمة","باهرة","بدور","بشائر","بلسم","بنان","بنفسج","بيسان","بيلسان","تالين","تانيا","تبارك","ترانيم","ترتيل","تقى","تمارا","تماضر","تميمة","تيماء","ثراء","ثروة","جاسمين","جنان","جنات","جنة","جواهر","جودي","جوليا","جيداء","حبيبة","حنين","حور","خزامى","داليدا","دالين","دانية","درية","ذهب","راجية","راشدة","راغدة","رافية","راقية","راما","رانا","راندا","راية","ربا","ربى","رتاج","رحيق","رحيل","ردينة","رزان","رغد","رفاه","رفيف","رماس","رنيم","رنين","رواء","رودينا","روعة","رولا","رؤيا","ريام","ريانة","ريتاج","ريحاب","ريحان","ريحانة","ريما","ريمان","زاهرة","زبيدة","زمرد","زنوبيا","زهراء","سالي","ساندرا","ساندي","سبأ","سجى","سجود","سرين","سكينة","سليمة","سما","سماء","سماهر","سمراء","سنا","سنابل","سوار","سولاف","سونيا","سيلا","شامة","شامخة","شعاع","شغف","شموخ","شهرزاد","شهيرة","شوق","صافية","صبا","صوفيا","طيبة","طيف","عادلة","عارفة","عاشقة","عاطفة","عبلة","عذراء","عزة","عفيفة","عنان","عنبر","عهد","غدير","غرام","غزل","غصون","غلا","غيداء","فائزة","فاتنة","فاديا","فايزة","فجر","فرات","فرحة","كاتيا","كارلا","كارمن","كارولين","كاملة","كرمة","كريمان","كنانة","كنز","كوكب","لارا","لاما","لامار","لمار","لميس","لنا","لورا","لونا","ليال","ليالي","ليانا","ليديا","ليزا","ليلاس","ليندا","مآب","مآثر","مارتينا","ماريان","مارينا","ماسة","مايسة","مجدولين","محاسن","معالي","مكارم","مكة","منتهى","مهدية","مهرة","مودة","مونيا","مياسة","مياسين","ميان","ميرفت","ميرنا","ميس","ميسم","مينا","ميناس","نائرة","نائلة","ناجية","نادرة","نادين","ناردين","نازك","ناعمة","ناي","نبأ","نجمة","نداء","نديمة","نرجس","نزيهة","نشوة","نغم","نقاء","نهال","نهلة","نهيل","نوار","نورا","نورس","نيللي","نينا","هادية","هتاف","هتون","هدية","هزار","هلا","هيلدا","هيلين","واثقة","واضحة","واعدة","وافية","وجدان","وجيهة","ود","ورود","وسن","ولادة","وهيبة","ياسمينة","يمامة","يمينة","يونا"],
+unisex:["نور","إسلام","جهاد","رضا","إحسان","نضال","فرح","قمر","شمس","وسام","ضياء","عصمت","حكمت","ملاك","سيمون","ميشيل","مارسيل","طال"]
+},
+fr:{
+male:["mohamed","mohammed","muhammad","mohamad","ahmed","ahmad","mahmoud","mustapha","mostafa","moustapha","youssef","yousef","youssouf","ibrahim","brahim","ismail","ismael","ishak","yaakoub","yacoub","younes","younis","yahya","zakaria","zakariya","zakariae","aissa","issa","moussa","adam","nouh","ayoub","ayyoub","ilyas","ilias","elyas","souleymane","slimane","soliman","daoud","david","haroun","lokman","louqman","imrane","imran","taha","yassine","yacine","yassin","chouaib","bouchaib","saleh","salah","driss","idriss","daniel",
+"omar","othmane","othman","otmane","ali","hamza","khalid","khaled","tarik","tarek","bilal","badr","anas","anass","souhaib","sohaib","mouad","moad","oussama","osama","saad","said","hassan","lahcen","houssine","houssam","hicham","mehdi","el mehdi","rachid","karim","adil","adel","nabil","jamal","kamal","samir","mounir","fouad","mourad","taoufik","tawfik","redouane","ridouane","amine","amin","aymen","ayman","achraf","ashraf","anouar","anwar","walid","soufiane","sofiane","marouane","marwan","issam","haytham","haitam","hatim","maher","tahar","taher","nacer","nasser","mansour","imad","ziad","zyad","iyad","jawad","jaouad","farid","wahid","larbi","el arbi","maati","el maati","allal","bousselham","bouazza","boumediene","boujemaa","rahhal","kaddour","thami","jilali","madani","charki","ghali","bachir","tayeb","mokhtar","mekki","ayachi","hachimi","miloud","cherif","ghazi","wafi","kacem","belkacem","hamid","hamadi","moulay","sidi","aziz","hafid","latif","rafik","riad","ryad","zouhair","zaid","zayd","sami","samy","rami","ramy","hadi","tamer","wael","mazen","bassam","ghassan","chihab","safouane","karam","jad","rayane","rayan","laith","ghaith","zayn","zein","taym","kayan","yazan","asser","bassel","firas","qoussay","loay","louay","fadi","chadi","nizar","nadim","wassim","salim","selim","raouf","lotfi","fethi","sabri","chawki","faouzi","ramzi","majdi","hamdi","choukri","yousri","izzat","rifaat","medhat","raafat","bahjat","moataz","raed","majed","hamed","rashed","amjad","assaad","akram","adham","saher","zaher","jaber","saber","chaker","yasser","badr eddine","noureddine","salah eddine","alaa eddine","imad eddine","saif eddine","izzeddine","zinedine","zine el abidine",
+"salik","salek","el wali","ouali","bakar","hammoud","khatri","dah","rais","salmine","daoui","abati","najem","yahdih","ma el ainin","cheikh","habib","lahbib","mrabet","fadel","mrabih",
+"aksel","axil","aksil","massin","massinissa","jugurtha","yougourten","juba","youba","ziri","tachefine","badis","koceila","koussayla","takfarinas","mazigh","amazigh","syphax","sifaks","sifaw","idir","yidir","ayour","itri","anir","amnay","amayas","amastan","anarouz","asafu","aghilas","afra","akli","amokrane","ameziane","meziane","mokrane","izem","ousmane","isli","ifaw","winas","yafen","yanis","yannis","menad","hammou","moha","baha","mbarek","messaoud","ahmedouch","ahmou","arhou","ighor","azul","amghar","mimoun","mhand","mohand","bouchta","ouhaddou","benacer","bouziane","akchich","aberkane","azeroual",
+"moche","moshe","moushi","shlomo","shalom","haim","hai","albert","andre","elie","eliahou","yehuda","leon","meir","mordechai","nissim","raphael","simon","chimon","samuel","ezra","baruch","benjamin","pinhas","gabriel","joseph","maurice","marcel","serge","armand","charles","henri","jacques","jean","michel","robert","victor","aaron","eitan","omer","ori","ronen","yair","yoni"],
+female:["fatima","fatima zahra","fatimazahra","khadija","aicha","aycha","meriem","mariam","meryem","assia","asia","hajar","hajer","sara","sarah","zineb","zaynab","hafsa","rokia","roukaya","asma","asmaa","asmae","soumaya","soumia","khaoula","khawla","safia","safiya","jouwayria","mimouna","maria","oumaima","omaima","atika","nassiba","arwa","joumana","rabab","ramla","chaima","chaimae","chaimaa","leila","layla","hind","balkis","belkis","amina","hawa",
+"kenza","ghita","ghizlane","zahra","zohra","saadia","ghalia","daouia","batoul","fattouma","fatna","mahjouba","messaouda","mbarka","ghazia","tahira","rabia","rabiaa","touria","badia","badiaa","zahia","bahia","zoubida","zlikha","mounia","nezha","nafissa","anissa","chafika","rafika","sadika","hakima","hafida","rahima","fatiha","bahija","aziza","malika","latifa","jamila","nabila","rachida","saida","naima","halima","karima","samira","fouzia","radia","noura","nora","nadia","mebrouka","majda","majida","mounira","nouara","nouria","badria","khadouj","soltana",
+"salma","imane","iman","houda","hoda","mouna","mona","najwa","bouchra","dikra","yousra","youssra","dounia","donia","hanane","hanan","souad","najat","hayat","nawal","naoual","amal","ibtissam","ikram","ilham","ahlam","wafaa","wafae","safaa","safae","raja","rajae","hana","hanae","doaa","douaa","douae","alaa","alae","walae","bahae","sana","sanaa","sanae","soraya","kaoutar","kawtar","tasnim","tasnime","salsabil","sondos","israa","israe","marwa","meroua","rahma","niama","hiba","minna","yasmine","yasmina","nisrine","nesrine","chirine","sabrine","rim","rime","abir","chahd","malak","wiame","wiam","siham","maha","ikhlas","intissar","afnan","ayat","boutaina","bouthaina","baraa","basma","bassma","bayan","taghrid","taqwa","tahani","taysir","thanaa","jihane","hasna","hasnaa","hasnae","houria","khalida","khouloud","khairia","dalal","dalila","dima","rania","rawia","rihab","racha","raghda","roufaida","rana","randa","rahaf","rawda","roa","riham","zakia","zamzam","zina","sajida","samia","sahar","sarab","soulaf","salwa","samah","samar","samiha","soha","souha","souhaila","sawsan","chadia","chada","chourouk","charifa","chahinez","sabira","saliha","sabah","sabrina","safa","douha","alia","ayda","afaf","ola","ouhoud","ghada","ghofrane","fadia","fatine","fadwa","farah","firdaous","ferdaous","feryal","fadila","fella","fairouz","camelia","kamilia","kifah","keltoum","loubna","loujain","lamia","lamiae","loulwa","lilia","lylia","lina","lyna","maram","marah","manar","manal","mai","may","mayada","maissa","maissae","mayssoun","narimane","nahed","najah","najla","najlae","najoud","najiba","nada","nermine","nasma","nesma","noha","nouha","nouhaila","nourane","nourhane","nouf","nivine","hala","hadil","hanadi","hania","haifa","widad","ouidad","warda","wassila","wissal","waad","yaqine","youmna",
+"talia","thalia","touline","jouri","joud","jana","lama","dina","yara","maya","mira","sirine","cyrine","noursine","aline","eileen","celine","celia","rimas","miral","ghina","rawane","dana","tala","lana","tia","mia","lydia","lilian","arij","sadim","ratil","rassil","rival","rinad","lavine","laurine","marine","milaf","naya","haya","watine","yolande","athir","arjouane","azhar","assil","achjan","assala","afrah","almas","alissa","amani","amjad","oumnia","amira","angie","andalous","angham","anfal","anouar","aya","ibaa","ibtihal","ichrak","iklil","ilaf","ines","iness","boudour","bachair","balsam","banane","bissan","baylassane","tara","taline","tania","tanya","tabarak","taranim","tartil","touqa","tamara","tamadour","tamima","taymaa","jasmine","jinane","jannat","janna","jawaher","joudi","julia","jaydae","habiba","hanine","hour","khouzama","dalia","dalida","daline","dania","doria","dahab","rafia","raqia","rama","raya","rouba","ritaj","rihane","rihana","rima","rimane","zahira","zomoroda","zenobia","sally","sandra","sandy","sabaa","saja","sojoud","sakina","salam","salima","sama","samaa","samaher","samra","sanabil","siwar","souzan","sonia","sila","chama","choaa","chaghaf","choumoukh","chahrazad","chahira","chawk","sofia","sophia","taiba","taif","adila","arifa","atifa","abla","adrae","izza","afifa","anane","anbar","ahd","ghadir","gharam","ghazal","ghosoun","ghaydae","faiza","fatina","fajr","fourat","farha","katia","carla","carmen","caroline","kamila","karma","karimane","kinana","kanz","kawkab","lara","lamar","lamis","lena","laura","luna","layal","layali","liana","liza","lilas","linda","maab","madeleine","martina","mariane","marina","massa","majdouline","mahassine","maali","makarim","makka","mountaha","mahdia","mohra","mawadda","mayas","mayassa","myriam","mirna","mayss","mayssam","mina","minas","naira","naila","najia","nadira","nadine","nardine","nazik","nay","nibras","najma","nidaa","nadima","narjis","naziha","nachwa","nagham","naqaa","nihal","nahla","nahil","nawar","nawras","nelly","nina","hadia","houtaf","hotoun","hazar","hilda","helene","wijdane","wajiha","wafa","yamama","yamina","youna",
+"salka","tber","cheikha","khadijetou","zeinebou","omkeltoum","amna","mariemtou","aichtou","fatimetou","maalouma","ghala","laghla","naha","azza","rifaa","samha","rguiba","mint","ment","fala",
+"tiziri","titrit","tilila","tilili","tanina","tafoukt","tifawt","tifaout","tihya","dihya","tin hinan","tinhinan","numidia","noumidia","massilia","illi","tayri","toumert","tafat","damia","dassine","tislit","tounarouz","tanirt","tafsout","toudert","tilli","solina","kahina","kahena","loundja","lonja","ittou","itou","tamo","tammou","hadda","yamna","mamas","tajdigt","taskourt","tamazight","tlaytmas","tada","tazirt","taslit","tafraout","tament","tighlas","tifawin","fadma","fattouch","timouma",
+"esther","ester","rachel","solika","sol","rebecca","rifka","lea","leah","miriam","hanna","chana","tami","tamar","naomi","ruth","shoshana","yael","avigail","abigail","devorah","deborah","ilana","galia","hila","iris","karen","liron","michal","noa","orly","orit","rinat","ronit","sharon","shira","tzipora","fortune","fortunee","blanche","claire","denise","evelyne","gisele","henriette","jacqueline","janine","lucie","marcelle","marguerite","marie","monique","nicole","odette","paulette","renee","rose","therese","yvonne"],
+unisex:["nour","noor","islam","jihad","reda","rida","ihssane","ihsane","nidal","farah","kamar","qamar","chams","wissam","dia","diyaa","ismat","hikmat","simone","michelle","tal"]
+}
+};
+function gNormAr(t){return String(t==null?'':t).trim().replace(/[\u064B-\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/گ/g,'ك');}
+function gNormFr(t){return String(t==null?'':t).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s-]/g,'');}
+let _GSETS=null;
+function _gSets(){if(_GSETS)return _GSETS;const A=a=>new Set(a.map(gNormAr)),F=a=>new Set(a.map(gNormFr));_GSETS={arM:A(GENDER_DB.ar.male),arF:A(GENDER_DB.ar.female),arU:A(GENDER_DB.ar.unisex),frM:F(GENDER_DB.fr.male),frF:F(GENDER_DB.fr.female),frU:F(GENDER_DB.fr.unisex)};return _GSETS;}
+const G_UNISEX_M=['رضا','اسلام','جهاد','نضال','وسام','ضياء','reda','rida','islam','jihad','nidal','wissam','dia','diyaa'];
+function _gDetectWord(w,isLatin,nextW){
+  const S=_gSets();
+  if(isLatin){
+    const a=gNormFr(w);if(!a)return '';
+    if(['lalla','lala'].includes(a))return 'f';
+    if(['moulay','sidi'].includes(a))return 'm';
+    if(['abd','abdel','abdou','abder','abou','ould'].includes(a)&&nextW)return 'm';
+    if(['fatima','fatim','mint','ment','oum'].includes(a)&&nextW)return 'f';
+    if(S.frU.has(a))return 'u';
+    if(S.frM.has(a))return 'm';
+    if(S.frF.has(a))return 'f';
+    if(a.startsWith('abdel')||a.startsWith('abder')||a.startsWith('abdou'))return 'm';
+    if(a.startsWith('bou')&&a.length>4&&a!=='bouchra')return 'm';
+    if(a.endsWith('tou')&&a.length>4)return 'f';
+    if(a.startsWith('t')&&a.endsWith('t')&&a.length>3)return 'f';
+    if(a.endsWith('a')||a.endsWith('ae')||a.endsWith('ia')||a.endsWith('ine'))return 'f';
+    return '';
+  }
+  const a=gNormAr(w);if(!a)return '';
+  if(['لاله','لالا'].includes(a))return 'f';
+  if(['مولاي','سيدي'].includes(a))return 'm';
+  if(['عبد','ابو','بو','ولد'].includes(a)&&nextW)return 'm';
+  if(['ام','منت'].includes(a)&&nextW)return 'f';
+  if(S.arU.has(a))return 'u';
+  if(S.arM.has(a))return 'm';
+  if(S.arF.has(a))return 'f';
+  if((a.startsWith('بو')||a.startsWith('او'))&&a.length>4&&a!=='بوشري')return 'm';
+  if(a.endsWith('تو')&&a.length>4)return 'f';
+  if(a.endsWith('ه')||a.endsWith('اء'))return 'f';
+  if(a.startsWith('ت')&&a.endsWith('ت')&&a.length>3)return 'f';
+  return '';
+}
+function detectGenderSmart(fullName){
+  if(!fullName||typeof fullName!=='string')return {gender:'',confidence:'low',needsReview:true};
+  const clean=fullName.trim().replace(/\s+/g,' ');if(!clean)return {gender:'',confidence:'low',needsReview:true};
+  const words=clean.split(/[\s-]+/).filter(Boolean);
+  const isLatin=/^[a-zA-Z\u00C0-\u017F\s'-]+$/.test(clean);
+  const lw=w=>isLatin?gNormFr(w):gNormAr(w);
+  for(const w of words.slice(0,2)){const t=lw(w);
+    if(['لاله','لالا','lalla','lala'].includes(t))return {gender:'f',confidence:'high',needsReview:false};
+    if(['مولاي','سيدي','moulay','sidi'].includes(t))return {gender:'m',confidence:'high',needsReview:false};
+  }
+  let pi=words.length>1?1:0;
+  const familyPrefixes=['ايت','ait','اولاد','awlad','bni','beni','banou','بنو','اهل','ahel','ahl'];
+  if(words.length>2&&familyPrefixes.includes(lw(words[0])))pi=2;
+  const connectors=['بن','بنت','ولد','ould','oulde','mint','ment','مينت','منت'];
+  if(words.length>2&&connectors.includes(lw(words[pi])))pi=connectors.includes(lw(words[0]))?2:0;
+  const personal=words[pi]||words[0],nextW=words[pi+1]||'';
+  if(nextW){
+    const two=lw(personal)+' '+lw(nextW);
+    const fc=['نور الهدي','نور الايمان','نور اليقين','nour el houda','nour el hoda','nour imane','nour houda','nour el imane','nour el yakine'];
+    const mc=['نور الدين','نور الاسلام','نور الحق','noureddine','nour eddine','nour edine','nour islam','nour el islam','nour el dine'];
+    if(fc.includes(two))return {gender:'f',confidence:'high',needsReview:false};
+    if(mc.includes(two))return {gender:'m',confidence:'high',needsReview:false};
+  }
+  let r=_gDetectWord(personal,isLatin,nextW);
+  if(!r&&pi!==words.length-1&&words.length>1)r=_gDetectWord(words[words.length-1],isLatin,'');
+  if(!r&&pi!==0)r=_gDetectWord(words[0],isLatin,words[1]||'');
+  if(r==='u'){
+    const n=lw(personal);
+    return {gender:G_UNISEX_M.includes(n)?'m':'f',confidence:'low',needsReview:true};
+  }
+  if(r==='m'||r==='f')return {gender:r,confidence:'high',needsReview:false};
+  return {gender:'m',confidence:'low',needsReview:true};
+}
+function autoGender(fullName){try{const r=detectGenderSmart(fullName);return r.gender==='m'||r.gender==='f'?r.gender:'';}catch(e){return '';}}
+function genderOrAuto(v,name){return normGender(v)||autoGender(name);}
+async function backfillStudentGender(){const sts=await DB.all('students',{inactive:true});let n=0;for(const s of sts){if(normGender(s.gender))continue;const g=autoGender(s.name);if(g){await DB.put('students',{...s,gender:g});n++;}}return n;}
+
+function normGender(v){const t=String(v==null?'':v).replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,'').toLowerCase();if(!t)return '';if(t==='ذكر'||t==='m'||t==='male'||t==='masculin'||t==='garcon'||t==='garçon'||t==='boy')return 'm';if(t==='أنثى'||t==='انثى'||t==='انثي'||t==='أنثي'||t==='f'||t==='female'||t==='féminin'||t==='feminin'||t==='fille'||t==='girl')return 'f';return '';}
+function genderLabel(g){return g==='m'?'ذكر':g==='f'?'أنثى':'';}
 function studentsFromRows(rows){
   const nameRe=/^(اسم|إسم|الاسم|الإسم)\s*(التلميذ|الكامل)?/i;
   const idRe=/^(رقم\s*(التلميذ|المسار|مسار)|Identifiant)/i;
   const phoneRe=/^(هاتف|تليفون|الهاتف|التليفون|تيلفون|رقم.*هاتف|رقم.*تيلفون|phone|whatsapp)/i;
-  let hdr=-1,nCol=-1,iCol=-1,phCol=-1;
+  const genderRe=/^(الجنس|الجنس\.|النوع|Sexe|Genre|Sex)/i;
+  let hdr=-1,nCol=-1,iCol=-1,phCol=-1,gCol=-1;
   for(let r=0;r<rows.length&&hdr<0;r++){
     const cells=rows[r];
     for(let c=0;c<cells.length;c++){
@@ -4603,6 +4720,7 @@ function studentsFromRows(rows){
       if(nCol<0&&nameRe.test(v))nCol=c;
       if(iCol<0&&idRe.test(v))iCol=c;
       if(phCol<0&&phoneRe.test(v))phCol=c;
+      if(gCol<0&&genderRe.test(v))gCol=c;
     }
     if(nCol>=0||iCol>=0)hdr=r;
   }
@@ -4615,7 +4733,7 @@ function studentsFromRows(rows){
     if(!name)continue;
     if(name.length<2||skipRe.test(name)||/^[\d\s]+$/.test(name))continue;
     if(externalId&&(/^#/.test(externalId)||nameRe.test(externalId)))externalId='';
-    out.push([externalId,name,phone]);
+    out.push([externalId,name,phone,genderOrAuto(gCol>=0?cells[gCol]:'',name)]);
   }
   return out;
 }
@@ -4736,7 +4854,7 @@ async function parseXlsxRows(file){
 async function exportStudentsCsv(){
  const d=await studentData(),m=studentLabelMaps(d);
  const escCsv=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=['رقم مسار,الاسم الكامل,القسم,الحالة',...d.students.map(s=>[s.externalId,s.name,(m.c[s.classId]||{}).name||'',s.status||'active'].map(escCsv).join(','))].join('\n');
+ const csv=['رقم مسار,الاسم الكامل,الجنس,القسم,الحالة',...d.students.map(s=>[s.externalId,s.name,genderLabel(s.gender), (m.c[s.classId]||{}).name||'',s.status||'active'].map(escCsv).join(','))].join('\n');
  downloadFile('المتعلمون.csv',csv,'text/csv;charset=utf-8');
 }
 async function exportTemplate(){
@@ -7556,9 +7674,10 @@ window.addEventListener('unhandledrejection',function(ev){try{var r=ev&&ev.reaso
 var __rptRejHandler=1;
 // ===== PORTAL RENDERER =====
 let __portalOn=false,__pt=null,__pubBusy=false;
-function __portalSchedule(){try{clearTimeout(__pt)}catch(e){}__pt=setTimeout(async()=>{if(__pubBusy){__portalSchedule();return;}__pubBusy=true;try{const c=await loadCloud();if(!__portalOn&&!c.enabled&&!c.privOn)return;const d=await buildPortalSnapshot();if(__portalOn){try{await sijilAPI.portalPush(d);}catch(e){}}if(c.enabled||c.privOn)await cloudPublish(d);}catch(e){}finally{__pubBusy=false;}},800);}
+function cloudConfigured(c){return !!(c&&((c.url&&c.key&&c.inst)||(c.privOn&&c.privUrl&&c.privAk&&c.inst)));}
+function __portalSchedule(){try{clearTimeout(__pt)}catch(e){}__pt=setTimeout(async()=>{if(__pubBusy){__portalSchedule();return;}__pubBusy=true;try{const c=await loadCloud();if(!__portalOn&&!cloudConfigured(c))return;const d=await buildPortalSnapshot();if(__portalOn){try{await sijilAPI.portalPush(d);}catch(e){}}if(cloudConfigured(c))await cloudPublish(d);}catch(e){}finally{__pubBusy=false;}},800);}
 function __portalSecure(){
-  try{const bp=DB.put.bind(DB);DB.put=function(...a){const r=bp.apply(DB,a);__portalSchedule();return r;};}catch(e){}
+  try{const bp=DB.put.bind(DB);DB.put=function(...a){const r=bp.apply(DB,a);try{if(!(a[0]==='appMeta'&&a[1]&&a[1].id==='syncCloud'))__portalSchedule();}catch(e){}return r;};}catch(e){}
   try{const br=(DB.remove||DB.del||DB.clear).bind(DB);DB.remove=function(...a){const r=br.apply(DB,a);__portalSchedule();return r;};}catch(e){}
   try{const bc=DB.clear.bind(DB);DB.clear=function(...a){const r=bc.apply(DB,a);__portalSchedule();return r;};}catch(e){}
 }
@@ -7822,7 +7941,7 @@ async function renderPortal(){
   if($('privRk'))$('privRk').value=cc.privRk||'';
   if($('privAk'))$('privAk').value=cc.privAk||'';
   if($('privStatus'))$('privStatus').textContent=cc.privOn?((cc.privRk&&String(cc.privRk).length>=20)?(cc.privLastAt?('مفعّل — آخر نشر '+new Date(cc.privLastAt).toLocaleString('ar')):'مفعّل — لم يُنشر بعد'):'مفعّل — لكن بلا مفتاح قراءة: التلاميذ لن يتوصّلوا إليه'):'غير مفعّل';
-  if($('cloudStatus'))$('cloudStatus').textContent=cc.enabled?(cc.lastAt?('مفعّل — آخر نشر '+new Date(cc.lastAt).toLocaleString('ar')):'مفعّل — لم يُنشر بعد'):'غير مفعّل';
+  if($('cloudStatus'))$('cloudStatus').textContent=(cc.enabled||(cc.url&&cc.key&&cc.inst))?(cc.lastAt?('مفعّل — نشر تلقائي — آخر نشر '+new Date(cc.lastAt).toLocaleString('ar')):'مفعّل — نشر تلقائي — لم يُنشر بعد'):'غير مفعّل';
   if($('cloudSave'))$('cloudSave').onclick=async()=>{const cur=await loadCloud();
   const nv=(id,fn)=>{const el=$(id);return el?fn(el.value):''};
   const url=nv('cloudUrl',cloudCleanUrl),key=nv('cloudKey',cloudCleanKey),inst=nv('cloudInst',(x)=>String(x||'').trim());
@@ -7870,7 +7989,7 @@ async function portalRefresh(){
   await sijilAPI.portalPush(data);
   if($('portalUpdated'))$('portalUpdated').textContent=portalNow();
   toast('حُدّثت بيانات البوابة بنجاح');
-  const c=await loadCloud();if(c.enabled)await cloudPublish(data);
+  const c=await loadCloud();if(cloudConfigured(c))await cloudPublish(data);
 }
 async function loadCloud(){try{const m=await DB.get('appMeta','syncCloud');return (m&&m.value)||{}}catch(e){return{}}}
 async function saveCloud(v){const m=await DB.get('appMeta','syncCloud');await DB.put('appMeta',{...(m||{}),id:'syncCloud',value:v,updatedAt:now()})}
@@ -7987,7 +8106,7 @@ function cloudCleanKey(v){let s=String(v==null?'':v).replace(/[\u200b-\u200f\u20
   function cloudLiveDiff(sv,l){const d=[];for(const f of ['url','key','inst','privUrl','privAk','privRk']){if(String(sv[f]||'')!==String(l[f]||''))d.push(f)}for(const f of ['enabled','privOn','enc']){if(!!sv[f]!==!!l[f])d.push(f)}return d}
   function privPair(c){if(c&&c.privOn&&c.privUrl&&c.privRk&&String(c.privRk).length>=20)return {u:cloudCleanUrl(c.privUrl),k:cloudCleanKey(c.privRk)};return null}
 function cloudTargets(c){const out=[],bad=[];const uw=(u,n)=>{const w=cloudUrlWhy(u);if(w)bad.push({n:n,why:w});return!w};
-  if(c&&c.enabled&&c.url&&c.key&&c.inst){const u=cloudCleanUrl(c.url);if(uw(u,'سحابة الأستاذ'))out.push({n:'سحابة الأستاذ',url:u,key:cloudCleanKey(c.key),inst:String(c.inst).trim(),sweep:c.sweep!==false});}
+  if(c&&c.url&&c.key&&c.inst){const u=cloudCleanUrl(c.url);if(uw(u,'سحابة الأستاذ'))out.push({n:'سحابة الأستاذ',url:u,key:cloudCleanKey(c.key),inst:String(c.inst).trim(),sweep:c.sweep!==false});}
   if(c&&c.privOn&&c.privUrl&&c.privAk&&c.inst){const u=cloudCleanUrl(c.privUrl);if(uw(u,'المستودع الخاص'))out.push({n:'المستودع الخاص',url:u,key:cloudCleanKey(c.privAk),inst:String(c.inst).trim(),sweep:true});}
   out.bad=bad;return out}
 async function cloudProbePriv(){
@@ -10623,6 +10742,9 @@ async function seedSocioLessons(){try{const flag=await DB.get('appMeta','socioLe
     let seqBack=0;
     try{seqBack=await backfillStudentSeq()}catch(e){console.warn('seq backfill fail',e)}
     if(seqBack)toast('تم ترتيب '+seqBack+' متعلمًا حسب ملفات الاستيراد');
+    let genBack=0;
+    try{genBack=await backfillStudentGender()}catch(e){console.warn('gender backfill fail',e)}
+    if(genBack)toast('صُنِّف جنس '+genBack+' متعلمًا تلقائيًا من الاسم');
     try{await loadWeights()}catch(e){console.error(e)}
     try{await loadBadgeThresholds()}catch(e){console.error(e)}
     try{await loadSubjectWeights()}catch(e){console.error(e)}
@@ -13103,6 +13225,13 @@ function cmpVer(a,b){a=String(a||'').split('.').map(Number);b=String(b||'').spli
 @media(max-width:520px){.subnav button{padding:8px 12px;font-size:12.5px}}
 @media(min-width:801px){.subnav{position:sticky;top:76px;z-index:4;background:var(--glass);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);border:1px solid var(--glass-bd);border-radius:14px;padding:6px 8px;margin:0 0 10px}}
 @media print{.subnav{display:none!important}.subblock[hidden]{display:block!important}}
+/* تبويبات الصفحات تأخذ كامل العرض دائمًا (كانت تنحصر في عمود واحد من شبكة التنسيق الذكي) */
+html[data-layout="smart"] #tracking.page.active{display:block}
+html[data-layout="smart"] .page.active>.tab-content,
+html[data-layout="smart"] .page.active>.sec-group>.tab-content,
+html[data-layout="smart"] .page.active>.sec-group:has(>.tab-content),
+html[data-layout="smart"] .page.active>.subblock.tab-content{grid-column:1/-1;min-width:0}
+.subnav{max-width:100%}
 </style>
 <script>
 (function(){
@@ -13206,13 +13335,15 @@ function mark(p,k){
  [].forEach.call(st.bar.children,function(c){c.classList.toggle('on',c.getAttribute('data-k')===k);});
  try{localStorage.setItem('sub:'+p.id,k);}catch(e){}
 }
+function resetHoriz(){try{var se=document.scrollingElement||document.documentElement;if(se&&se.scrollLeft)se.scrollLeft=0;var c=document.querySelector('.content');if(c&&c.scrollLeft)c.scrollLeft=0;}catch(e){}}
 function pick(p,k,write){
  var st=p.__subs;if(!st||!has(st,k))return;
  if(st.mode==='tabs'){
   var b=null;st.btns.forEach(function(x){if(keyOf(x)===k)b=x;});
   if(b&&!b.classList.contains('active'))b.click();
- }else show(p,k);
+ } else show(p,k);
  mark(p,k);
+ resetHoriz();
  if(!write)return;
  var h='#'+p.id+'/'+k;
  if(location.hash!==h){try{history.replaceState(null,'',h);}catch(e){location.hash=h;}}
