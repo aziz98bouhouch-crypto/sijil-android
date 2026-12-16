@@ -812,6 +812,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="card"><div class="form"><div class="field"><label>الاسم الكامل</label><input id="pfName"></div><div class="field"><label>الجنس</label><select id="pfGender"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div class="field"><label>رقم مسار / المعرف</label><input id="pfCode"></div><div class="field"><label>الرمز الخاص بالبوابة</label><div style="display:flex;gap:6px"><input id="pfSecret" type="text" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="regenPortalSecret()" style="width:auto;padding:0 14px;margin:0">توليد</button></div><div class="muted" style="font-size:11px;margin-top:2px">يعرّف به التلميذ نفسه وحده — لا يُشاركه أحد.</div></div><div class="field"><label>القسم الحالي</label><select id="pfClass"></select></div><div class="field"><label>رقم هاتف ولي الأمر</label><input id="pfPhone" type="tel" placeholder="06XXXXXXXX"></div><div class="field"><label>الحالة</label><select id="pfStatus"><option value="active">نشط</option><option value="archived">مؤرشف</option></select></div><div class="field"><label>ملاحظات تربوية</label><textarea id="pfNotes" rows="5" placeholder="ملاحظات عامة خاصة بملف المتعلم"></textarea></div></div><div class="actions"><button class="btn primary" id="saveProfile">حفظ التعديلات</button><button class="btn" id="archiveProfile">تغيير الحالة</button><button class="btn danger" id="deleteProfile">حذف الملف نهائيًا</button><button class="btn" id="backStudents">العودة إلى السجل</button></div></div>
 <div class="section-title"><h2>ملخص الملف</h2></div><div class="grid"><div class="card stat"><span class="muted">معرف داخلي</span><strong id="pfId">—</strong></div><div class="card stat"><span class="muted">تاريخ الإنشاء</span><strong id="pfCreated">—</strong></div><div class="card stat"><span class="muted">نقاط XP</span><strong id="pfXP">0</strong></div><div class="card stat"><span class="muted">الأوسمة</span><strong id="pfBadges">0</strong></div></div>
 <div class="section-title"><h2>الأوسمة المكتسبة</h2></div><div class="card" id="pfBadgeList"><p class="muted">لا توجد أوسمة بعد</p></div>
+<div class="section-title"><h2>🧠 فهم المتعلم — تشخيص وتوقعات وحلول</h2></div><div class="card"><p class="muted" style="margin:0 0 8px;font-size:12px">يحلّل البرنامج بيانات المتعلم (النتائج، الكفاءات، المواظبة، السلوك، المشاركة، الدفتر، الواجبات، الدافعية) ويبني صورة متعددة الأبعاد مع توقعات وحلول بيداغوجية ونفسية عملية. التوقعات تقديرية ومبنية على البيانات المسجّلة فقط.</p><div class="form"><div class="field"><label>الفترة</label><select id="pfInsightCycle"><option value="0">السنة الدراسية (كل البيانات)</option><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div></div><div class="actions"><button class="btn primary" id="genLearnerInsight">تحليل المتعلم وبناء الحلول</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="learnerInsightView"></div></div>
 <div class="section-title"><h2>التقرير الشامل</h2></div><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="pfReportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنة الدراسية</option></select></div></div><div class="actions"><button class="btn primary" id="genComprehensiveReport">إنشاء التقرير الشامل</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="comprehensiveReportView"></div></div></div>
 
 <!-- ASSESSMENT -->
@@ -876,7 +877,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="form three">
 <div class="field"><label>الفرض / الحصة</label><select id="seatExam"></select></div>
 </div>
-<div class="actions"><button class="btn primary" id="seatExamGo">توزيع المتعلمين عشوائيًا على المقاعد</button><button class="btn" id="seatExamSave">حفظ توزيع الفرض</button><button class="btn" id="seatExamClear">إفراغ توزيع الفرض</button></div>
+<div class="actions"><button class="btn primary" id="seatExamGo">توزيع المتعلمين على مقاعد الفرض</button><button class="btn" id="seatExamSave">حفظ توزيع الفرض</button><button class="btn" id="seatExamClear">إفراغ توزيع الفرض</button></div>
 <div id="seatExamStatus" class="muted" style="margin-top:6px"></div>
 <div class="seat-grid" id="seatExamGrid" style="margin-top:8px"></div>
 </div>
@@ -4126,6 +4127,7 @@ async function renderStudentProfile(){
  $('pfId').textContent=s.id;$('pfCreated').textContent=s.createdAt?new Date(s.createdAt).toLocaleDateString('ar-MA'):'—';$('pfXP').textContent=mot.totalXp||0;
  const badgeList=$('pfBadgeList'); if(studentBadges.length){badgeList.innerHTML=studentBadges.map(b=>{const def=BADGE_DEFS?.[b.badgeId];return def?'<span class="badge-icon '+def.color+'" style="font-size:16px;padding:4px 12px;margin:4px;">'+def.icon+' '+def.name+'</span>':'<span class="pill info">'+b.badgeId+'</span>';}).join(' ');}else{badgeList.innerHTML='<p class="muted">لم يتمكن هذا المتعلم من أوسمة بعد</p>';}
  $('pfBadges').textContent=studentBadges.length;
+ if($('learnerInsightView'))$('learnerInsightView').innerHTML='';
 }
 function genPortalSecret(){try{const c=window.crypto||window.msCrypto;let s='';const buf=new Uint8Array(32);while(s.length<12){c.getRandomValues(buf);for(let i=0;i<32&&s.length<12;i++){if(buf[i]<250)s+=String(buf[i]%10);}}return s;}catch(e){let s='';for(let i=0;i<12;i++)s+=Math.floor(Math.random()*10);return s;}}
 function regenPortalSecret(){try{const el=$('pfSecret');if(el)el.value=genPortalSecret();}catch(e){}}
@@ -4230,6 +4232,187 @@ const attRate=attTotal?Math.round((presentN+excusedN+lateN)/attTotal*100):0;
   +foot+'</div>';
  $('comprehensiveReportView').innerHTML=html;toast('تم إنشاء التقرير الشامل');
  }catch(e){console.error(e);try{toast('تعذّر إنشاء التقرير الشامل: '+(e&&e.message?e.message:e));}catch(_){}}
+}
+/* ===== فهم المتعلم: تشخيص متعدد الأبعاد + توقعات + حلول بيداغوجية ونفسية ===== */
+const LI_LIB=[
+ ['التقييم التكويني','التقويم من أجل التعلّم: جمع الأدلة أثناء الدرس (أسئلة، بطاقات خروج، مصغّرات) وتعديل التدريس فورًا بدل الاكتفاء بالعلامة.'],
+ ['عقلية النمو (Dweck)','القدرة قابلة للتطور بالجهد والاستراتيجية. امدح العملية والتحسّن لا «الذكاء»، واعرض الأخطاء كفرصة تعلّم.'],
+ ['الكفاءة الذاتية (Bandura)','إيمان المتعلم بأنه قادر يزيد المحاولة والاستمرار. ابنِه بمهام متدرجة قابلة للنجاح، ونماذج مشابهة، وتشجيع محدد.'],
+ ['منطقة النمو المرتقب (Vygotsky)','المسافة بين ما ينجزه المتعلم وحده وما ينجزه بمساعدة. حدّد الخطوة التالية القريبة، قدّم سقالة، ثم أزلها تدريجيًا.'],
+ ['البيداغوجيا المتمايزة','نفس الهدف بتكييف حسب الاستعداد والاهتمام: مستوى السقالة، حجم النص، نوع الممارسة، طرق إظهار التعلّم.'],
+ ['التصميم الشامل للتعلّم (UDL)','تخطيط يستوعب تنوع المتعلمين: تمثيلات متعددة (نص/صورة/شرح)، خيارات مشاركة، وطرق تعبير متعددة.'],
+ ['التغذية الراجعة الفعّالة (Hattie & Timperley)','تجيب على: إلى أين أذهب؟ كيف أسير؟ ما الخطوة التالية؟ محددة وفي وقتها ومصحوبة بوقت لتطبيقها.'],
+ ['علم نفس المراهقين','المراهقة مرحلة تطوّر للتنظيم الذاتي والدافعية والعلاقات. روتين واضح وعلاقة داعمة + خيارات ذات معنى + تحدٍّ مناسب، دون وصم بالعمر.'],
+ ['نظرية الدافعية (Deci & Ryan)','الدافعية الداخلية تزدهر بثلاث حاجات: الاستقلالية، الكفاءة، والارتباط. خيارات محدودة، تحدٍّ قابل للتحقيق، وعلاقة محترمة.'],
+ ['الدعم السلوكي الإيجابي (PBIS)','توقعات واضحة تُعلَّم وتُمارس، وتعزيز للسلوك المنتظر، وتدخل فردي عند الحاجة بدل الاقتصار على العقاب.'],
+ ['أهداف SMART وخطط فردية','هدف محدد، قابل للقياس، ممكن، ذو صلة، ومحدد زمنيًا. اشرك المتعلم في تحديده وسجّل مؤشرًا واحدًا للمراجعة.'],
+ ['تقنيات تنشيط الصف','فكّر–زاوج–شارك، بطاقة الخروج، الخبراء (Jigsaw)، الألواح الصغيرة، الأسئلة المتدرجة (استرجاع ← شرح ← ربط ← تبرير)، المحطات، خطأ متعمّد.']
+];
+function liSubjectAvgs(assessments,scores,subjects,attendance,behavior,studentId,classId,cycle,track,cc){
+ const sc={};scores.forEach(v=>{if(v)sc[v.studentId+'_'+v.assessmentId]=v.value});
+ const myAss=assessments.filter(a=>a&&a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
+ const sr={};
+ myAss.forEach(ass=>{const v=sc[studentId+'_'+ass.id];if(v!=null)bucketAss(sr,ass,v)});
+ bucketClassActs(sr,myAss,0);
+ const subMap=Object.fromEntries(subjects.map(x=>[x.id,x]));
+ const subs=[];let wAdj=0,wSum=0;
+ for(const [sid,data] of Object.entries(sr)){
+  if(sid===GENERAL_SUB)continue;
+  const sub=subMap[sid];if(!sub)continue;
+  const actAvg=actSum20(data.ass,sc,attendance,behavior,studentId,cycle,sid);
+  const examAvg=data.exams.length?data.exams.reduce((a,b)=>a+Number(b),0)/data.exams.length:null;
+  const f=gradeFinal(track,actAvg,examAvg,data.exams.length,sid);
+  if(f===null||f===undefined||isNaN(f))continue;
+  const coeff=cc[sid]||1;wAdj+=f*coeff;wSum+=coeff;
+  subs.push({sid,name:sub.name,avg:f,actAvg,examAvg,nExams:data.exams.length,coeff});
+ }
+ return {subs,avg:wSum?wAdj/wSum:null};
+}
+async function genLearnerInsight(){
+ try{
+  if(!selectedStudentId)return Router.go('students');
+  const box=$('learnerInsightView');if(!box)return;
+  const cycle=parseInt(($('pfInsightCycle')&&$('pfInsightCycle').value)||'0',10)||0;
+  const d=await Promise.all([DB.all('students'),DB.all('classes'),DB.all('levels'),DB.all('subjects'),DB.all('assessments'),DB.all('scores'),DB.all('attendance'),DB.all('behaviorRecords'),DB.all('participation'),DB.all('notebookCare'),DB.all('homework'),DB.all('homeworkSubmissions'),DB.all('competencies'),DB.all('competencyAssessments'),DB.all('motivation'),DB.all('badges'),profileGet(selectedStudentId)]);
+  const students=d[0]||[],subjects=d[3]||[],assessments=d[4]||[],scores=d[5]||[],attendance=d[6]||[],behaviors=d[7]||[],participation=d[8]||[],notebooks=d[9]||[],homework=d[10]||[],hwSubs=d[11]||[],competencies=d[12]||[],compAssess=d[13]||[],motives=d[14]||[],badges=d[15]||[],prof=d[16]||{};
+  const s=students.find(x=>x&&x.id===selectedStudentId);if(!s)return;
+  const sid=s.id;
+  const track=await classTrackOf(s.classId);
+  const cc=await classCoeffFor(s.classId,subjects);
+  const subMap=Object.fromEntries(subjects.map(x=>[x.id,x]));
+  const cur=liSubjectAvgs(assessments,scores,subjects,attendance,behaviors,sid,s.classId,cycle,track,cc);
+  const c1=liSubjectAvgs(assessments,scores,subjects,attendance,behaviors,sid,s.classId,1,track,cc);
+  const c2=liSubjectAvgs(assessments,scores,subjects,attendance,behaviors,sid,s.classId,2,track,cc);
+  const finalAvg=cur.avg;
+  const inCyc=r=>r&&r.studentId===sid&&(cycle===0||Number(r.cycle)===cycle);
+  const myAtt=attendance.filter(inCyc);
+  const presentN=myAtt.filter(a=>a.type==='present').length,absentN=myAtt.filter(a=>a.type==='absent').length,excusedN=myAtt.filter(a=>a.type==='excused').length,lateN=myAtt.filter(a=>a.type==='late').length;
+  const attTotal=myAtt.length,attRate=attTotal?Math.round((presentN+excusedN+lateN)/attTotal*100):null;
+  const myBeh=behaviors.filter(inCyc);
+  const posB=myBeh.filter(b=>b.type==='positive'),negB=myBeh.filter(b=>b.type==='negative');
+  const posPts=posB.reduce((a,b)=>a+(Math.abs(Number(b.points))||1),0),negPts=negB.reduce((a,b)=>a+(Math.abs(Number(b.points))||1),0);
+  const classHasPart=participation.some(r=>r&&r.classId===s.classId);
+  const myPart=participation.filter(r=>r&&r.studentId===sid&&(cycle===0||Number(r.cycle)===cycle)&&r.marked!==false);
+  const classHasNb=notebooks.some(r=>r&&r.classId===s.classId);
+  const myNb=notebooks.filter(r=>r&&r.studentId===sid&&(cycle===0||Number(r.cycle)===cycle)&&r.marked!==false);
+  const nbAvgF=myNb.length?myNb.reduce((a,r)=>a+(typeof nbFactor==='function'?nbFactor(r):1),0)/myNb.length:0;
+  const myHw=homework.filter(h=>h&&h.classId===s.classId&&(cycle===0||Number(h.cycle)===cycle));
+  const hwIds=new Set(myHw.map(h=>h.id));
+  const hwDone=hwSubs.filter(x=>x&&x.studentId===sid&&hwIds.has(x.homeworkId)&&x.submitted).length;
+  const hwRate=myHw.length?Math.round(hwDone/myHw.length*100):null;
+  const compMap=Object.fromEntries(competencies.map(c=>[c.id,c]));
+  const latest={};
+  compAssess.forEach(c=>{if(!c||c.studentId!==sid)return;const k=c.competencyId;if(!latest[k]||String(c.date||'')>String(latest[k].date||''))latest[k]=c});
+  const compVals=Object.entries(latest).map(([cid,ca])=>{const c=compMap[cid];const pct=ca.percent!=null?Number(ca.percent):(ca.score!=null&&Number(ca.maxScore)>0?Number(ca.score)/Number(ca.maxScore)*100:null);return (c&&pct!=null&&!isNaN(pct))?{name:c.name||'كفاءة',pct,cur:ca.level,tgt:c.targetLevel}:null}).filter(Boolean);
+  const compAvg=compVals.length?Math.round(compVals.reduce((a,x)=>a+x.pct,0)/compVals.length):null;
+  const gaps=compVals.filter(x=>x.tgt!=null&&x.cur!=null&&Number(x.tgt)>Number(x.cur));
+  const mot=motives.find(m=>m&&m.studentId===sid)||{totalXp:0};
+  const xp=Number(mot.totalXp)||0;
+  const myBadges=badges.filter(b=>b&&b.studentId===sid).length;
+  const colOf=sc=>sc>=75?'#10B981':sc>=50?'#3B82F6':sc>=35?'#F59E0B':'#EF4444';
+  const bandOf=sc=>sc>=75?'قوي':sc>=50?'متوسط':sc>=35?'هشّ':'يحتاج دعمًا';
+  const pill=(txt,col)=>'<span class="pill" style="background:'+col+'22;color:'+col+';border-color:'+col+'55">'+esc(txt)+'</span>';
+  const dims=[];
+  const pushDim=(label,score,detail,weight)=>{if(score==null||isNaN(score))return;score=Math.max(0,Math.min(100,Math.round(score)));dims.push({label,score,detail,weight:weight||1})};
+  if(finalAvg!==null)pushDim('التحصيل الدراسي',finalAvg*5,'المعدل '+finalAvg.toFixed(2)+'/20 — '+cur.subs.length+' مادة مقيّمة',3);
+  if(compAvg!==null)pushDim('الكفاءات',compAvg,compVals.length+' كفاءة مقيّمة'+(gaps.length?' — '+gaps.length+' دون المستهدف':''),2);
+  if(classHasPart)pushDim('المشاركة والانخراط',Math.min(100,myPart.length*17),myPart.length+' مشاركة مسجّلة',1.5);
+  if(classHasNb)pushDim('العناية بالدفتر',nbAvgF*100,myNb.length?myNb.length+' سجل، متوسط الجودة '+Math.round(nbAvgF*100)+'%':'لا توجد سجلات',1);
+  if(hwRate!==null)pushDim('إنجاز الواجبات',hwRate,hwDone+' من '+myHw.length+' واجبات',1.5);
+  if(attTotal)pushDim('المواظبة',attRate,presentN+' حاضر، '+absentN+' غائب، '+lateN+' متأخر',2);
+  if(behaviors.some(r=>r&&r.classId===s.classId))pushDim('السلوك',(posPts+negPts)?posPts/(posPts+negPts)*100:100,'إيجابي '+posPts+' / سلبي '+negPts,1.5);
+  if(xp>0||myBadges>0)pushDim('الدافعية والمشاركة التربوية',Math.min(100,myBadges*20+xp/4),xp+' XP، '+myBadges+' أوسمة (مؤشر تقديري)',1);
+  const wS=dims.reduce((a,x)=>a+x.weight*x.score,0),wT=dims.reduce((a,x)=>a+x.weight,0);
+  const overall=wT?Math.round(wS/wT):null;
+  const dataPoints=(cur.subs.length?2:0)+(cur.subs.reduce((a,x)=>a+x.nExams,0)?1:0)+((attTotal||0)>=5?1:0)+(myHw.length>=2?1:0)+(compVals.length?1:0)+(myBeh.length?1:0)+(c1.avg!==null&&c2.avg!==null?1:0);
+  const confTxt=dataPoints>=6?'عالية':dataPoints>=3?'متوسطة':'منخفضة';
+  const trend=(c1.avg!==null&&c2.avg!==null)?(c2.avg-c1.avg):null;
+  let proj=null,projRange=null;
+  if(finalAvg!==null){const adj=trend!==null?Math.max(-2,Math.min(2,trend*0.5)):0;proj=Math.max(0,Math.min(20,finalAvg+adj));projRange=[Math.max(0,proj-1.5),Math.min(20,proj+1.5)];}
+  let chance='—';
+  if(proj!==null){if(proj>=PASS+1&&(attRate===null||attRate>=85)&&(hwRate===null||hwRate>=60))chance='مرتفع';else if(proj>=PASS-0.5)chance='متوسط';else chance='منخفض';}
+  const risks=[],strengths=[];
+  const pushRisk=(lvl,title,ev,tag)=>risks.push({lvl,title,ev,tag:tag||''});
+  const subsSorted=[...cur.subs].sort((a,b)=>a.avg-b.avg);
+  if(finalAvg!==null){
+   if(finalAvg<PASS)pushRisk('high','تحصيل دراسي دون العتبة','المعدل '+finalAvg.toFixed(2)+'/20 في '+cur.subs.length+' مادة','acad');
+   else if(finalAvg<12)pushRisk('med','تحصيل دراسي هشّ','المعدل '+finalAvg.toFixed(2)+'/20 — قريب من العتبة','acad');
+   const weak=subsSorted.filter(x=>x.avg<PASS);
+   if(weak.length)pushRisk((weak.length>=2||(subsSorted[0]&&subsSorted[0].avg<PASS-3))?'high':'med','مواد دون العتبة: '+weak.map(x=>x.name+' '+x.avg.toFixed(1)).join('، '),'عدد '+weak.length+' من '+cur.subs.length+' مواد','acad');
+   if(subsSorted.length>1||(subsSorted.length===1&&subsSorted[0].avg>=12)){const top=subsSorted[subsSorted.length-1];if(top&&top.avg>=12)strengths.push('مادة قوية: '+top.name+' ('+top.avg.toFixed(2)+'/20)');}
+  }
+  if(compAvg!==null){if(compAvg<50||(gaps.length>=3&&compAvg<65))pushRisk(compAvg<50?'high':'med','فجوات في الكفاءات','متوسط تحقيق الكفاءات '+compAvg+'%'+(gaps.length?' — '+gaps.length+' كفاءة دون المستهدف':''),'comp');else if(compAvg>=75&&!gaps.length)strengths.push('تحقيق جيد للكفاءات ('+compAvg+'%)');}
+  if(attTotal){if(attRate<80||absentN>=3)pushRisk('high','مواظبة متدنية','نسبة الحضور '+attRate+'% — '+absentN+' غياب، '+lateN+' تأخر','att');else if(attRate<90)pushRisk('med','تغيّرات في المواظبة','نسبة الحضور '+attRate+'% — '+absentN+' غياب، '+lateN+' تأخر','att');else if(attRate>=95&&absentN===0)strengths.push('مواظبة ممتازة ('+attRate+'%)');}
+  if(negB.length){if(negPts>posPts||negB.length>=3)pushRisk('high','مخالفات سلوكية متكررة',negB.length+' تسجيل سلبي ('+negPts+' نقطة) مقابل '+posB.length+' إيجابي','beh');else pushRisk('med','مخالفات سلوكية معزولة',negB.length+' تسجيل سلبي ('+negPts+' نقطة) والرصيد الإيجابي '+posPts,'beh');}
+  if(posB.length&&!negB.length)strengths.push('سلوك إيجابي ('+posB.length+' تسجيل)');
+  if(hwRate!==null){if(hwRate<50)pushRisk('high','واجبات منزلية غير منجزة',hwDone+' من '+myHw.length+' واجبات فقط','hw');else if(hwRate<80)pushRisk('med','تأخر في إنجاز الواجبات',hwDone+' من '+myHw.length+' ('+hwRate+'%)','hw');else if(hwRate>=90)strengths.push('التزام بالواجبات ('+hwRate+'%)');}
+  if(classHasPart&&myPart.length===0)pushRisk('med','غياب المشاركة الصفية','لا مشاركة مسجّلة رغم وجود أنشطة بالقسم','part');
+  else if(myPart.length>=4)strengths.push('مشاركة نشيطة ('+myPart.length+' مشاركة)');
+  if(classHasNb){if(myNb.length===0)pushRisk('med','إهمال الدفتر المدرسي','لا سجلات عناية بالدفتر','nb');else if(nbAvgF<0.5)pushRisk('med','عناية ضعيفة بالدفتر','متوسط الجودة '+Math.round(nbAvgF*100)+'%','nb');else if(nbAvgF>=0.9)strengths.push('عناية جيدة بالدفتر');}
+  if(trend!==null&&trend<=-1)pushRisk(trend<=-2?'high':'med','تراجع بين الدورتين','الدورة 1: '+c1.avg.toFixed(2)+' ← الدورة 2: '+c2.avg.toFixed(2)+' ('+trend.toFixed(2)+')','trend');
+  if(trend!==null&&trend>=1.5)strengths.push('تحسّن بين الدورتين (+'+trend.toFixed(2)+' نقطة)');
+  if(xp===0&&myBadges===0&&classHasPart&&myPart.length<=1)pushRisk('low','ضعف مؤشرات الدافعية','لا نقاط تحفيز ولا أوسمة ولا مشاركة','mot');
+  const sols=[];
+  const addSol=(lvl,title,why,ped,psy,tech,ind)=>sols.push({lvl,title,why,ped,psy,tech,ind});
+  if(finalAvg!==null&&(finalAvg<12||subsSorted.some(x=>x.avg<PASS))){
+   const w=subsSorted.filter(x=>x.avg<PASS).slice(0,2);
+   const tgt=w.length?w.map(x=>x.name).join(' و '):(subsSorted[0]?subsSorted[0].name:'');
+   addSol((finalAvg<PASS||w.some(x=>x.avg<PASS-3))?'high':'med','دعم مركّز في: '+tgt,'أضعف نتيجة: '+tgt+(w.length?' ('+w[0].avg.toFixed(2)+'/20)':'')+' — المعدل العام '+finalAvg.toFixed(2)+'/20','فكّك الكفاءة غير المتحققة إلى خطوات صغيرة، قدّم مثالًا محلولًا ثم تمرينًا موجّهًا (منطقة النمو المرتقب: ما يقدر عليه المتعلم بمساعدة ثم يستقل به تدريجيًا). أعطِ تغذية راجعة فورية: نقطة نجاح واحدة + خطوة تالية واحدة.','ابنِ الكفاءة الذاتية بأهداف قصيرة قابلة للتحقيق؛ اربط الجهد بالتقدّم لا بالذكاء (عقلية النمو)، وتجنّب المقارنة العلنية مع الأقران.','«فكّر–زاوج–شارك» ثم «بطاقة الخروج» في آخر الحصة لقياس ما تحقّق.','يحلّ 3 تمارين من مستوى قريب دون مساعدة في حصتين متتاليتين — مراجعة بعد أسبوعين.');
+  }
+  if(compAvg!==null&&(compAvg<65||gaps.length)){
+   const g=gaps.slice().sort((a,b)=>(Number(b.tgt)-Number(b.cur))-(Number(a.tgt)-Number(a.cur))).slice(0,3).map(x=>x.name).join('، ');
+   addSol(compAvg<50?'high':'med','سدّ فجوة الكفاءات','متوسط تحقيق الكفاءات '+compAvg+'%'+(g?' — أبرز الفجوات: '+g:''),'حدّد الكفاءة الأكثر فجوة وابدأ بها وحدها؛ نشاط قصير مركّز ثم إعادة تقييم بعد أسبوع. استخدم التمايز: نفس الهدف بمستوى دعم مختلف.','قسّم الهدف الكبير إلى محطات يراها المتعلم؛ كل محطة تُنجز تعزّز إحساسه بالكفاءة (نظرية الدافعية: الكفاءة).','«المهام المتدرجة» و«الخبراء (Jigsaw)» لتمرين الكفاءة في مجموعات.','ارتفاع نسبة الكفاءة المستهدفة 10 نقاط على الأقل في التقييم القادم.');
+  }
+  const attR=risks.find(r=>r.tag==='att');
+  if(attR)addSol(attR.lvl,'المواظبة والانتظار',attR.ev,'ثبّت روتينًا واضحًا لبداية الحصة وسجّل الحضور بدقة؛ تواصل مع ولي الأمر عند تكرار الغياب.','حوار فردي هادئ: «ما الذي يجعلك تتغيّب؟ ما الذي يساعدك على الحضور؟» دون لوم علني. ابحث عن السبب (صحة، نقل، صعوبة مادة، علاقات) قبل الحكم.','«بطاقة الخروج» في بداية الحصة تمنح المتأخر فرصة للاندماج السريع.','صفر غياب غير مبرر خلال أسبوعين — متابعة أسبوعية.');
+  const behR=risks.find(r=>r.tag==='beh');
+  if(behR)addSol(behR.lvl,'ضبط السلوك بإيجابية',behR.ev,'ذكّر بالتوقعات الصفية بوضوح وثبات؛ عزّز السلوك المنتظر فور حدوثه؛ تجنّب المواجهة العلنية ووجّه بهدوء إلى المهمة.','حلّل السلسلة: ما الذي حدث قبل السلوك؟ وما الذي أعقبه؟ المتعلم قد يعبّر عن إحباط أو رغبة في الاهتمام؛ علّمه سلوكًا بديلًا مقبولًا (الدعم السلوكي الإيجابي).','«تعيين الأدوار»: أشركه في مهمة صفية مسؤولة (خبير مجموعة، مساعد توزيع) لتحويل الطاقة إلى مساهمة.','انخفاض التسجيلات السلبية إلى النصف خلال 3 أسابيع.');
+  const hwR=risks.find(r=>r.tag==='hw');
+  if(hwR)addSol(hwR.lvl,'تنظيم الواجبات المنزلية',hwR.ev,'قسّم الواجب إلى أجزاء صغيرة محددة زمنيًا، واكتب التعليمات في السبورة، وابدأ بواجب نموذجي قصير داخل الحصة.','أعطه اختيارًا محدودًا (أي تمرين يبدأ به؟) لدعم الاستقلالية، ووضّح الغاية من الواجب؛ تحقّق فرديًا من المعيقات (وقت، فضاء، فهم).','«تذكرة الخروج»: يكتب المتعلم خطوة واحدة سيبدأ بها الواجب قبل مغادرة القسم.','تسليم واجبين متتاليين في الموعد — متابعة أسبوعية.');
+  if(risks.some(r=>r.tag==='part'))addSol('med','إشراك المتعلم في الأنشطة','لا مشاركة صفية مسجّلة','ابدأ بسؤال مغلق أو خيار بين جوابين، ثم أسئلة متدرجة (استرجاع ← شرح ← ربط) مع وقت تفكير قبل الجواب.','خفّض قلق التحدث أمام الجماعة: امنحه مساحة آمنة عبر «فكّر–زاوج–شارك» فيشارك أمام زميل أولًا ثم أمام الجميع؛ عزّز أي محاولة.','«فكّر–زاوج–شارك» و«الألواح الصغيرة» لعرض الجواب دفعة واحدة.','مشاركة واحدة على الأقل في كل حصتين — متابعة أسبوعية.');
+  if(risks.some(r=>r.tag==='nb'))addSol('med','العناية بالدفتر المدرسي','لا عناية كافية مسجّلة بالدفتر','وضّح معايير الدفتر الجيد بمثال مرجعي، واجعل فحص الدفتر روتينًا قصيرًا أسبوعيًا.','قدّم المدح على التحسّن التدريجي لا على الكمال؛ تجنّب إحراج المتعلم أمام أقرانه.','«خطأ متعمّد»: اعرض صفحة دفتر غير مرتبة وناقش مع القسم كيف تُحسّن.','دفتر مرتب في فحصين متتاليين — متابعة أسبوعية.');
+  const trR=risks.find(r=>r.tag==='trend');
+  if(trR)addSol(trR.lvl,'وقف التراجع مبكرًا',trR.ev,'راجع نتائج الفروض الأخيرة لتحديد الكفاءة التي بدأ عندها الانخفاض، وأعد تدريسها بطريقة مختلفة، ثم تحقّق سريع.','التراجع قد يكون إشارة انفعالية أو اجتماعية (مرحلة المراهقة): حوار خاص قصير، طمأنة، واتفاق على هدف صغير.','«المثال المحلول ثم التطبيق المستقل» مع مراجعة أسبوعية قصيرة.','استقرار المعدل أو تحسّنه في الفرض القادم.');
+  if(risks.some(r=>r.tag==='mot'))addSol('low','تنشيط الدافعية','مؤشرات التحفيز ضعيفة','اربط الدرس باهتمامات المتعلم ومجاله، وأعطه مهمة قيادية صغيرة.','ادعم الحاجات الثلاث: الاستقلالية (خيارات محدودة)، الكفاءة (تحدٍّ قابل للتحقيق + تغذية راجعة)، الارتباط (علاقة داعمة معه ومع أقرانه).','«سؤال الانطلاق»: سؤال مثير مرتبط بحياته اليومية في بداية الحصة.','مشاركة أو إنجاز يتكرر أسبوعيًا — متابعة بعد أسبوعين.');
+  if(finalAvg!==null&&finalAvg>=14&&!risks.some(r=>r.lvl==='high'))addSol('info','تحدٍّ إضافي وتوسيع','المعدل '+finalAvg.toFixed(2)+'/20 ومؤشرات إيجابية','قدّم مهام إثراء مفتوحة (مشكلة بلا حل واحد، مشروع قصير) ودرّب مستويات تفكير أعلى: تحليل، تقويم، إبداع.','أشركه «خبيرًا» في مجموعة (Jigsaw) أو مُعلّمًا للأقران — يعزّز الارتباط والكفاءة.','«الخبراء (Jigsaw)» أو «المحطات» مع مهمة إثراء لكل محطة.','إنجاز مهمة إثراء واحدة مع تقديمها للقسم.');
+  if(!sols.length)addSol('low','جمع بيانات كافية للتحليل','لا توجد بيانات كافية في هذه الفترة','سجّل نتائج (فرض/نشاط)، الحضور، والواجبات ثم أعد التحليل.','حوار فردي قصير: ما الذي يسير جيدًا؟ ما الذي يعيقك؟ ما الذي يساعدك؟ ما هدفك؟','«بطاقة الخروج» كأول أداة لجمع مؤشرات القسم.','توفّر 3 مؤشرات بيانات على الأقل — بعد أسبوع.');
+  const rank={high:0,med:1,low:2,info:3};
+  const solsTop=sols.map((x,i)=>({x,i})).sort((a,b)=>((rank[a.x.lvl]-rank[b.x.lvl])||(a.i-b.i))).map(o=>o.x).slice(0,5);
+  const name=esc(s.name||'');
+  let summary='';
+  if(!dims.length)summary='لا توجد بيانات كافية بعد لتحليل هذا المتعلم في هذه الفترة. سجّل النتائج والمتابعة ثم أعد التحليل.';
+  else{
+   summary='المؤشر الشامل للمتعلم: <b>'+(overall!==null?overall+'/100':'—')+'</b> ('+(overall!==null?bandOf(overall):'—')+') وفق '+dims.length+' أبعاد. ';
+   summary+=strengths.length?('نقاط القوة: '+strengths.slice(0,3).map(x=>esc(x)).join('؛ ')+'. '):'لم تظهر بعد مؤشرات قوة واضحة في البيانات المتوفرة. ';
+   summary+=risks.length?('أبرز ما يحتاج دعمًا: '+risks.slice(0,2).map(r=>esc(r.title)).join('؛ ')+'.'):'لا توجد مؤشرات خطر بارزة.';
+  }
+  const blk=(icon,lab,txt)=>'<div style="padding:5px 0;border-bottom:1px dotted var(--l);font-size:12.5px"><b>'+icon+' '+lab+':</b> '+esc(txt)+'</div>';
+  let h='<div class="report-view">';
+  h+='<div class="r-section"><h3>الخلاصة التربوية — '+name+'</h3><p style="font-size:13px;margin:0 0 8px">'+summary+'</p>';
+  h+='<div class="r-kpi"><div class="kpi"><strong>'+(overall!==null?overall:'—')+'</strong><small>المؤشر الشامل /100</small></div><div class="kpi"><strong>'+(finalAvg!==null?finalAvg.toFixed(2):'—')+'</strong><small>المعدل /20</small></div><div class="kpi"><strong>'+(attRate!==null?attRate+'%':'—')+'</strong><small>المواظبة</small></div><div class="kpi"><strong>'+(hwRate!==null?hwRate+'%':'—')+'</strong><small>الواجبات</small></div><div class="kpi"><strong>'+(compAvg!==null?compAvg+'%':'—')+'</strong><small>الكفاءات</small></div><div class="kpi"><strong>'+confTxt+'</strong><small>درجة توفر البيانات</small></div></div></div>';
+  h+='<div class="r-section"><h3>الأبعاد</h3>';
+  if(dims.length){h+='<div class="tablewrap"><table class="table"><thead><tr><th>البعد</th><th>المؤشر</th><th>التقدير</th><th>الدليل</th></tr></thead><tbody>'+dims.map(x=>'<tr><td>'+esc(x.label)+'</td><td style="min-width:110px"><div style="background:var(--l);height:8px;border-radius:99px;overflow:hidden"><div style="width:'+x.score+'%;height:100%;background:'+colOf(x.score)+'"></div></div></td><td>'+pill(x.score+'/100 — '+bandOf(x.score),colOf(x.score))+'</td><td class="muted">'+esc(x.detail)+'</td></tr>').join('')+'</tbody></table></div>';}else h+='<div class="muted">لا توجد أبعاد قابلة للقياس بعد.</div>';
+  h+='</div>';
+  h+='<div class="r-section"><h3>نقاط القوة ومؤشرات الانتباه</h3><div class="r-fields"><div><h4 style="margin:0 0 6px;color:#10B981">نقاط القوة</h4>'+(strengths.length?strengths.map(x=>'<div class="r-field"><span>'+esc(x)+'</span></div>').join(''):'<div class="muted">لا مؤشرات قوة مسجّلة</div>')+'</div><div><h4 style="margin:0 0 6px;color:#EF4444">مؤشرات تستدعي الانتباه</h4>'+(risks.length?risks.map(r=>'<div class="r-field"><span>'+pill(r.lvl==='high'?'أولوية عالية':r.lvl==='med'?'أولوية متوسطة':'منخفضة',r.lvl==='high'?'#EF4444':r.lvl==='med'?'#F59E0B':'#3B82F6')+' '+esc(r.title)+'</span><span class="muted" style="text-align:left;font-size:12px">'+esc(r.ev)+'</span></div>').join(''):'<div class="muted">لا توجد مؤشرات خطر بارزة</div>')+'</div></div></div>';
+  h+='<div class="r-section"><h3>التوقعات (قراءة استشرافية)</h3>';
+  const trendTxt=trend!==null?((trend>0?'تحسّن ':'تراجع ')+Math.abs(trend).toFixed(2)+' نقطة بين الدورتين'):'لا توجد بيانات دورتين للمقارنة';
+  if(proj!==null){h+='<div class="r-kpi"><div class="kpi"><strong>'+proj.toFixed(1)+'/20</strong><small>المعدل المتوقع نهاية الفترة</small></div><div class="kpi"><strong>'+projRange[0].toFixed(1)+' → '+projRange[1].toFixed(1)+'</strong><small>مجال التقدير /20</small></div><div class="kpi"><strong>'+chance+'</strong><small>احتمال بلوغ العتبة</small></div></div><div class="r-field"><label>الاتجاه</label><span>'+esc(trendTxt)+'</span></div><div class="r-field"><label>السيناريو الحالي</label><span>استمرار الوضع: '+proj.toFixed(1)+'/20</span></div><div class="r-field"><label>السيناريو المحسّن</label><span>بتطبيق الحلول المقترحة (4–6 أسابيع): '+Math.min(20,proj+2).toFixed(1)+'/20</span></div>';}else h+='<div class="muted">لا تتوفر نتائج كافية لبناء توقع رقمي بعد. الاتجاه: '+esc(trendTxt)+'.</div>';
+  h+='<p class="muted" style="font-size:11px;margin:6px 0 0">التوقعات تقدير إرشادي مبني على البيانات المسجّلة في البرنامج (النتائج، المواظبة، السلوك، الواجبات، المشاركة)؛ وليست حكمًا نهائيًا على قدرات المتعلم.</p></div>';
+  h+='<div class="r-section"><h3>حلول مقترحة مرتّبة بالأولوية</h3>';
+  if(solsTop.length){
+   solsTop.forEach((so,i)=>{const lc=so.lvl==='high'?'#EF4444':so.lvl==='med'?'#F59E0B':so.lvl==='info'?'#8B5CF6':'#3B82F6';const lt=so.lvl==='high'?'أولوية عالية':so.lvl==='med'?'أولوية متوسطة':so.lvl==='info'?'إثراء':'أولوية منخفضة';h+='<div class="card" style="margin:8px 0;padding:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">'+pill((i+1)+'. '+so.title,lc)+pill(lt,lc)+'</div><div class="muted" style="font-size:12px;margin-bottom:6px">لماذا؟ '+esc(so.why)+'</div>'+blk('🧩','بيداغوجيًا',so.ped)+blk('💚','نفسيًا وعلائقيًا',so.psy)+blk('⚡','تقنية تنشيط',so.tech)+blk('🎯','مؤشر المتابعة',so.ind)+'</div>';});
+  }else h+='<div class="muted">—</div>';
+  h+='</div>';
+  h+='<div class="r-section"><h3>خطة فردية مقترحة</h3>';
+  const dDate=n=>new Date(Date.now()+n*86400000).toLocaleDateString('ar-MA');
+  if(solsTop.length){h+='<div class="tablewrap"><table class="table"><thead><tr><th>الهدف</th><th>التقنية في القسم</th><th>مؤشر النجاح</th><th>المراجعة</th></tr></thead><tbody>'+solsTop.slice(0,3).map(so=>'<tr><td>'+esc(so.title)+'</td><td>'+esc(so.tech)+'</td><td>'+esc(so.ind)+'</td><td>'+pill('بعد أسبوعين — '+dDate(14),'#3B82F6')+'</td></tr>').join('')+'</tbody></table></div>';}else h+='<div class="muted">—</div>';
+  h+='</div>';
+  h+='<div class="r-section"><h3>حوار فردي مع المتعلم (5 دقائق)</h3><ul style="margin:4px 0 0;padding-inline-start:20px;font-size:13px"><li>ما الذي يسير على ما يرام في الدراسة هذه الأيام؟</li><li>ما الذي يعيقك أكثر؟</li><li>ما الذي يساعدك على الفهم أو الدافعية؟</li><li>ما الهدف الصغير الذي تريد العمل عليه هذا الأسبوع؟</li></ul><p class="muted" style="font-size:11.5px;margin:6px 0 0">في مرحلة المراهقة: اسمع أولًا دون لوم علني، واعرض خيارات محدودة، واتفق على خطوة واحدة قابلة للقياس.</p></div>';
+  h+='<details class="info-more"><summary>📚 المراجع البيداغوجية والنفسية المستعملة في هذا التحليل — اضغط للعرض</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-top:8px">'+LI_LIB.map(x=>'<div class="card" style="padding:10px;margin:0"><b style="font-size:12.5px">'+esc(x[0])+'</b><div class="muted" style="font-size:12px;margin-top:3px">'+esc(x[1])+'</div></div>').join('')+'</div></details>';
+  h+='</div>';
+  box.innerHTML=h;
+  toast('تم تحليل المتعلم وبناء الحلول');
+ }catch(e){console.error(e);try{toast('تعذّر تحليل المتعلم: '+(e&&e.message?e.message:e));}catch(_){}}
 }
 /* ===== المرحلة 10: اقتراح نقل المتعلمين بين الأقسام عند إعادة الاستيراد ===== */
 function normStudName(v){return String(v==null?'':v).replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();}
@@ -4702,6 +4885,7 @@ function detectGenderSmart(fullName){
   return {gender:'m',confidence:'low',needsReview:true};
 }
 function autoGender(fullName){try{const r=detectGenderSmart(fullName);return r.gender==='m'||r.gender==='f'?r.gender:'';}catch(e){return '';}}
+try{window.autoGender=autoGender;}catch(e){}
 function genderOrAuto(v,name){return normGender(v)||autoGender(name);}
 async function backfillStudentGender(){const sts=await DB.all('students',{inactive:true});let n=0;for(const s of sts){if(normGender(s.gender))continue;const g=autoGender(s.name);if(g){await DB.put('students',{...s,gender:g});n++;}}return n;}
 
@@ -9739,7 +9923,7 @@ $('exPdfBtn').onclick=async()=>{
 $('save').onclick=saveContext;$('ids').onclick=()=>{$('code').value=[uid('level'),uid('branch'),uid('track')].join(' / ')};
 $('openAddClass').onclick=openAddClassForm;$('refreshManagement').onclick=renderManagement;$('openAddStudent').onclick=openAddStudentForm;$('drawerClose').onclick=closeDrawer;$('drawerBack').onclick=closeDrawer;bindPalette();$('paletteBtn').onclick=openPalette;$('printView').onclick=()=>{if(isLocked())return;window.print();};document.addEventListener('keydown',e=>{if(isLocked())return;if(e.key==='Escape'){var __so=$('syncScanOverlay');if(__so&&__so.style.display&&__so.style.display!=='none'){try{scanClose()}catch(err){}return;}if($('palette').classList.contains('open'))closePalette();else closeDrawer();}else if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.code==='KeyK')){e.preventDefault();openPalette();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){const ap=document.querySelector('.page.active');if(ap&&ap.id==='assessment'){e.preventDefault();if(scoreDirty){if($('scoreMultiMode').checked)saveScoresMulti();else saveScores();}}}});$('delClassGo').onclick=deleteClassGo;$('delClassCancel').onclick=deleteClassCancel;$('delLevelGo').onclick=delLevelGo;$('delLevelCancel').onclick=delLevelCancel;
 $('studentSearch').oninput=renderStudents;$('studentClassFilter').onchange=renderStudents;$('studentStatusFilter').onchange=renderStudents;
-$('importStudents').onclick=importStudentsCsv;$('exportStudents').onclick=exportStudentsCsv;$('exportFiltered').onclick=exportFilteredStudentsXls;$('exportTemplate').onclick=exportTemplate;$('saveProfile').onclick=saveStudentProfile;$('archiveProfile').onclick=toggleStudentArchive;if($('deleteProfile'))$('deleteProfile').onclick=deleteStudentProfile;if($('genComprehensiveReport'))$('genComprehensiveReport').onclick=genComprehensiveReport;$('backStudents').onclick=()=>Router.go('students');if($('dupeToggle'))$('dupeToggle').onclick=dupeToggleClick;
+$('importStudents').onclick=importStudentsCsv;$('exportStudents').onclick=exportStudentsCsv;$('exportFiltered').onclick=exportFilteredStudentsXls;$('exportTemplate').onclick=exportTemplate;$('saveProfile').onclick=saveStudentProfile;$('archiveProfile').onclick=toggleStudentArchive;if($('deleteProfile'))$('deleteProfile').onclick=deleteStudentProfile;if($('genComprehensiveReport'))$('genComprehensiveReport').onclick=genComprehensiveReport;if($('genLearnerInsight'))$('genLearnerInsight').onclick=genLearnerInsight;$('backStudents').onclick=()=>Router.go('students');if($('dupeToggle'))$('dupeToggle').onclick=dupeToggleClick;
 if($('addSubject'))$('addSubject').onclick=addSubject;$('addAssessment').onclick=addAssessment;$('saveScores').onclick=()=>{$('scoreMultiMode').checked?saveScoresMulti():saveScores()};$('showReport').onclick=showReport;$('importScores').onclick=importScoresCsv;$('importScoresBoth').onclick=importScoresBothCsv;$('exportScoreTemplate').onclick=exportScoreTemplate;if($('scoreStripBtn'))$('scoreStripBtn').onclick=printScoreStrip;if($('scoreScanBtn'))$('scoreScanBtn').onclick=()=>{if(typeof window.scoreScanOpen==='function')window.scoreScanOpen();else toast('الماسح غير متاح في هذه النسخة');};if($('scoreBatchScanBtn'))$('scoreBatchScanBtn').onclick=()=>{if(typeof window.batchScanOpen==='function')window.batchScanOpen();else toast('المسح الجماعي غير متاح في هذه النسخة');};if($('scoreBatchFiles'))$('scoreBatchFiles').onchange=e=>{const fs=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(fs.length&&typeof window.batchScanFiles==='function')window.batchScanFiles(fs);};if($('saveWeights'))$('saveWeights').onclick=saveWeights;
 
 $('saveAttendance').onclick=saveAttendance;if($('attApplyLegacy'))$('attApplyLegacy').onclick=attApplyRulesToLegacy;['attDate','attSession','attCycle'].forEach(rId=>{const rEl=$(rId);if(rEl)rEl.onchange=()=>renderAttRoll();});if($('attAllPresent'))$('attAllPresent').onclick=()=>attRollSetAll('present');$('saveBehavior').onclick=saveBehavior;$('saveHomework').onclick=saveHomework;$('showTrackingReport').onclick=showTrackingReport;if($('printTrackingReport'))$('printTrackingReport').onclick=printTrackingReport;if($('showRiskReport'))$('showRiskReport').onclick=showRiskReport;if($('exportRiskReport'))$('exportRiskReport').onclick=exportRiskReport;if($('showWarnReport'))$('showWarnReport').onclick=showWarnReport;if($('printWarnReport'))$('printWarnReport').onclick=printWarnReport;(async()=>{const wsel=$('warnWindow');if(!wsel)return;wsel.value=String(await warnWindowGet());wsel.onchange=async()=>{const d=await warnWindowSet(wsel.value);wsel.value=String(d);toast('حُفظت نافذة الغياب — '+warnWinTxt(d));if($('warnReportContainer').style.display!=='none')showWarnReport();};})();
@@ -14932,6 +15116,449 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "بنود الأسدوس الأول":["Éléments du 1er semestre","1st semester items"],
 "بنود الأسدوس الثاني":["Éléments du 2e semestre","2nd semester items"],
 "⚡ توزيع تلقائي":["⚡ Répartition auto","⚡ Auto-distribute"],
+"الجنس":["Sexe","Gender"],
+"ذكر":["Masculin","Male"],
+"أنثى":["Féminin","Female"],
+"🧠 فهم المتعلم — تشخيص وتوقعات وحلول":["🧠 Comprendre l'élève — diagnostic, prévisions et solutions","🧠 Understanding the learner — diagnosis, forecasts and solutions"],
+"يحلّل البرنامج بيانات المتعلم (النتائج، الكفاءات، المواظبة، السلوك، المشاركة، الدفتر، الواجبات، الدافعية) ويبني صورة متعددة الأبعاد مع توقعات وحلول بيداغوجية ونفسية عملية. التوقعات تقديرية ومبنية على البيانات المسجّلة فقط.":["Le programme analyse les données de l'élève (notes, compétences, assiduité, comportement, participation, cahier, devoirs, motivation) et construit un profil multidimensionnel avec des prévisions et des solutions pédagogiques et psychologiques concrètes. Les prévisions sont indicatives et reposent uniquement sur les données enregistrées.","The program analyses the learner's data (marks, competencies, attendance, behaviour, participation, notebook, homework, motivation) and builds a multidimensional profile with practical pedagogical and psychological forecasts and solutions. Forecasts are indicative and based only on recorded data."],
+"تحليل المتعلم وبناء الحلول":["Analyser l'élève et proposer des solutions","Analyse the learner and build solutions"],
+"مقاعد الفصل":["Places en classe","Classroom seating"],
+"توزيع المتعلمين في مقاعد الفصل":["Répartition des élèves dans les places de classe","Seating plan for the classroom"],
+"عدد الصفوف":["Nombre de rangées","Number of rows"],
+"عدد الطاولات المزدوجة في كل صف":["Nombre de tables doubles par rangée","Number of double desks per row"],
+"اتجاه المسح":["Sens du scan","Scan direction"],
+"أبدأ من الصف المقابل لمكتب الأستاذ (آخر صف)":["Je commence par la rangée face au bureau de l'enseignant (dernière rangée)","I start from the row opposite the teacher's desk (last row)"],
+"أبدأ من الصف الأول قرب المكتب":["Je commence par la première rangée près du bureau","I start from the first row near the desk"],
+"إنشاء / تحديث شبكة المقاعد":["Créer / actualiser la grille des places","Create / update the seating grid"],
+"بدء مسح رموز المتعلمين":["Démarrer le scan des codes des élèves","Start scanning learner codes"],
+"إيقاف المسح":["Arrêter le scan","Stop scanning"],
+"إنهاء المسح وتسجيل المقاعد الفارغة":["Terminer le scan et enregistrer les places vides","Finish scanning and record empty seats"],
+"تحليل الطاولات وإظهار المؤشرات":["Analyser les tables et afficher les indicateurs","Analyse desks and show indicators"],
+"إفراغ المقاعد":["Vider les places","Clear the seats"],
+"تنبيه: ابدأ المسح من الصف المقابل لمكتبك ثم تقدّم صفًّا صفًّا نحوه. يُثبَّت كل تلميذ في أول مقعد فارغ حسب هذا الترتيب، وتُحفظ البيانات مع كل رمز.":["Remarque : commencez le scan par la rangée face à votre bureau, puis avancez rangée par rangée vers lui. Chaque élève est placé à la première place libre selon cet ordre, et les données sont enregistrées à chaque code.","Note: start scanning from the row opposite your desk, then move row by row towards it. Each learner is placed in the first free seat in this order, and the data is saved with every code."],
+"توزيع المقاعد في حصص الفرض":["Répartition des places pour les épreuves","Seating for exam sessions"],
+"توزيع المتعلمين على مقاعد الفرض":["Répartir les élèves sur les places d'épreuve","Assign learners to exam seats"],
+"حفظ توزيع الفرض":["Enregistrer la répartition d'épreuve","Save exam seating"],
+"إفراغ توزيع الفرض":["Effacer la répartition d'épreuve","Clear exam seating"],
+"أنواع السلوك السلبي":["Types de comportement négatif","Types of negative behaviour"],
+"(يمكن تحديد أكثر من نوع في سجل واحد)":["(plusieurs types possibles dans un même enregistrement)","(several types can be selected in one record)"],
+"التقرير السلوكي التربوي":["Rapport comportemental éducatif","Educational behaviour report"],
+"يجمع السلوكيات السلبية المتشابهة في فئات موحّدة مع درجة الخطورة وخلاصة تربوية مستندة للمذكرات الوزارية — يُطبع أو يُشارك من صفحة التقرير.":["Regroupe les comportements négatifs similaires en catégories unifiées avec un degré de gravité et une synthèse éducative fondée sur les notes ministérielles — s'imprime ou se partage depuis la page du rapport.","Groups similar negative behaviours into unified categories with a severity level and an educational summary based on ministerial notes — print or share from the report page."],
+"نطاق التخصيص":["Portée de la personnalisation","Customisation scope"],
+"حذف تخصيص هذا النطاق (رجوع للوراثة)":["Supprimer la personnalisation de cette portée (retour à l'héritage)","Delete this scope's customisation (revert to inherited)"],
+"عدد مرات احتساب كل مشاركة":["Nombre de fois compté par participation","Number of times each participation counts"],
+"لا يُدرج تلميذ ليس عنده نقاط سلبية ولا غياب غير مبرر ولا واجب غير مسلَّم. السبب الأساسي هو الأعلى نسبة: نسبة الغياب في حصص التلميذ، ونسبة الواجبات غير المسلَّمة، والنقاط السلبية على 20. الاتجاه يقارن آخر 4 أسابيع بالأربعة التي قبلها. التأخر ملاحظة فقط، والغياب المبرر لا يُحتسب.":["N'inclut pas un élève qui n'a ni points négatifs, ni absence injustifiée, ni devoir non remis. La cause principale est le taux le plus élevé : taux d'absence de l'élève, taux de devoirs non remis, points négatifs sur 20. La tendance compare les 4 dernières semaines aux 4 précédentes. Le retard est une simple observation et l'absence justifiée n'est pas comptée.","Does not include a learner with no negative points, no unjustified absence and no missing homework. The main cause is the highest rate: the learner's absence rate, missing homework rate, negative points out of 20. The trend compares the last 4 weeks with the 4 before. Lateness is only an observation and excused absence is not counted."],
+"نافذة الغياب":["Fenêtre des absences","Absence window"],
+"آخر 30 يومًا":["30 derniers jours","Last 30 days"],
+"آخر 90 يومًا":["90 derniers jours","Last 90 days"],
+"طباعة تقرير الإنذار":["Imprimer le rapport d'alerte","Print the warning report"],
+"السبب الأساسي":["Cause principale","Main cause"],
+"الاتجاه (4 أسابيع)":["Tendance (4 semaines)","Trend (4 weeks)"],
+"💡 اقتراح فتحات":["💡 Proposer des créneaux","💡 Suggest slots"],
+"مثال: العطلة البينية لفصل الربيع":["Ex. : vacances intermédiaires de printemps","E.g.: spring mid-term holidays"],
+"بينية":["Intermédiaires","Mid-term"],
+"الخطط المحفوظة":["Plans enregistrés","Saved plans"],
+"مثال:\nالتيار الكهربائي\n[فرض] الفرض المحروس الأول\n[تصحيح] تصحيح الفروض\n[نشاط] mounting الدارة":["Ex. :\nCourant électrique\n[épreuve] Premier contrôle surveillé\n[correction] Correction des copies\n[activité] Montage du circuit","E.g.:\nElectric current\n[test] First supervised test\n[correction] Marking papers\n[activity] Circuit assembly"],
+"مثال:\nالأتمتة الصناعية\n[فرض] الفرض التأهيلي":["Ex. :\nAutomatisme industriel\n[épreuve] Épreuve de qualification","E.g.:\nIndustrial automation\n[test] Qualifying test"],
+"يجهّز مسودة الخطة في خانتَي الإدخال الجماعي — دروس المادة من المكتبة مع بنية تقييمات دورية وعلاج وهوامش مراجعة — تراجعها وتعدّلها ثم تضغط «توزيع تلقائي» للاعتماد":["Prépare le brouillon du plan dans les deux champs de saisie groupée — leçons de la matière depuis la bibliothèque avec une structure d'évaluations périodiques, de remédiation et des marges de révision — vous le vérifiez, le modifiez, puis appuyez sur « Répartition auto » pour valider","Prepares the plan draft in the two bulk-entry fields — subject lessons from the library with a structure of periodic assessments, remediation and review margins — you review and edit it, then press “Auto-distribute” to confirm"],
+"🧠 توزيع ذكي":["🧠 Répartition intelligente","🧠 Smart distribution"],
+"النطاق الدراسي":["Portée scolaire","School scope"],
+"(يقيّد الدرس في التوزيع الذكي)":["(restreint la leçon dans la répartition intelligente)","(restricts the lesson in smart distribution)"],
+"النطاق النصي":["Portée textuelle","Text scope"],
+"(اختياري — يُشتق تلقائيًا من المحدد أعلاه)":["(facultatif — déduit automatiquement des choix ci-dessus)","(optional — derived automatically from the choices above)"],
+"المكوّن":["Composante","Component"],
+"(من مكوّنات المادة في النطاق المصنّف)":["(parmi les composantes de la matière dans la portée classée)","(from the subject components in the classified scope)"],
+"— بدون مكوّن —":["— Sans composante —","— No component —"],
+"مكوّن آخر…":["Autre composante…","Other component…"],
+"إدخال جماعي لعناوين الدروس":["Saisie groupée des titres de leçons","Bulk entry of lesson titles"],
+"سطر لكل عنوان — بادئة اختيارية":["Une ligne par titre — préfixe facultatif","One line per title — optional prefix"],
+"[المكوّن]":["[Composante]","[Component]"],
+"تعيّن مكوّن ذلك السطر (وإلا يُطبَّق المكوّن الافتراضي). تُصنَّف الدروس بالنطاق المحدد أدناه وتُرقَّم تلقائيًا وفق ترتيب اللصق.":["Définit la composante de cette ligne (sinon la composante par défaut s'applique). Les leçons sont classées selon la portée définie ci-dessous et numérotées automatiquement selon l'ordre de collage.","Sets the component of that line (otherwise the default component applies). Lessons are classified by the scope set below and numbered automatically in paste order."],
+"(تصنيف النطاق)":["(classement de la portée)","(scope classification)"],
+"المكوّن الافتراضي":["Composante par défaut","Default component"],
+"(من مكوّنات المادة في هذا النطاق)":["(parmi les composantes de la matière dans cette portée)","(from the subject components in this scope)"],
+"عناوين الدروس — سطر لكل درس":["Titres des leçons — une ligne par leçon","Lesson titles — one line per lesson"],
+"مثال:\n[تاريخ] العالم غداة الحرب العالمية الأولى\n[جغرافيا] تنظيم المجال العالمي\nالثورة الروسية وأزمات الديمقراطيات":["Ex. :\n[histoire] Le monde au lendemain de la Première Guerre mondiale\n[géographie] Organisation de l'espace mondial\nLa Révolution russe et les crises des démocraties","E.g.:\n[history] The world after the First World War\n[geography] Organisation of the global space\nThe Russian Revolution and the crises of democracies"],
+"— كل المكوّنات —":["— Toutes les composantes —","— All components —"],
+"إظهار غير المصنّفة":["Afficher les non classées","Show unclassified"],
+"النطاق":["Portée","Scope"],
+"انشر تلقائيًا عند كل تحديث للبيانات (يشتغل تلقائيًا حين يكون الرابط والمفتاح محفوظين)":["Publier automatiquement à chaque mise à jour des données (fonctionne automatiquement quand le lien et la clé sont enregistrés)","Publish automatically on every data update (works automatically when the link and key are saved)"],
+"دفع بياناتي إلى جهاز آخر":["Envoyer mes données vers un autre appareil","Push my data to another device"],
+"سحب بيانات الجهاز الآخر إلى هنا":["Récupérer les données de l'autre appareil ici","Pull the other device's data here"],
+"التقييم التكويني":["Évaluation formative","Formative assessment"],
+"التقويم من أجل التعلّم: جمع الأدلة أثناء الدرس (أسئلة، بطاقات خروج، مصغّرات) وتعديل التدريس فورًا بدل الاكتفاء بالعلامة.":["L'évaluation au service de l'apprentissage : recueillir des preuves pendant le cours (questions, billets de sortie, mini-quiz) et ajuster l'enseignement immédiatement au lieu de se contenter de la note.","Assessment for learning: collect evidence during the lesson (questions, exit tickets, quick quizzes) and adjust teaching immediately instead of relying only on the mark."],
+"عقلية النمو (Dweck)":["État d'esprit de développement (Dweck)","Growth mindset (Dweck)"],
+"القدرة قابلة للتطور بالجهد والاستراتيجية. امدح العملية والتحسّن لا «الذكاء»، واعرض الأخطاء كفرصة تعلّم.":["La capacité se développe par l'effort et la stratégie. Louez le processus et le progrès, pas « l'intelligence », et présentez les erreurs comme une occasion d'apprendre.","Ability grows through effort and strategy. Praise the process and progress, not “intelligence”, and present mistakes as a learning opportunity."],
+"الكفاءة الذاتية (Bandura)":["Sentiment d'efficacité personnelle (Bandura)","Self-efficacy (Bandura)"],
+"إيمان المتعلم بأنه قادر يزيد المحاولة والاستمرار. ابنِه بمهام متدرجة قابلة للنجاح، ونماذج مشابهة، وتشجيع محدد.":["Croire en sa capacité augmente l'essai et la persévérance. Construisez-la par des tâches progressives réussissables, des modèles similaires et des encouragements précis.","Believing you can do it increases effort and persistence. Build it with graded achievable tasks, similar models and specific encouragement."],
+"منطقة النمو المرتقب (Vygotsky)":["Zone proximale de développement (Vygotsky)","Zone of proximal development (Vygotsky)"],
+"المسافة بين ما ينجزه المتعلم وحده وما ينجزه بمساعدة. حدّد الخطوة التالية القريبة، قدّم سقالة، ثم أزلها تدريجيًا.":["La distance entre ce que l'élève fait seul et ce qu'il fait avec aide. Fixez la prochaine étape proche, apportez un étayage, puis retirez-le progressivement.","The gap between what the learner does alone and with help. Set the next close step, give scaffolding, then remove it gradually."],
+"البيداغوجيا المتمايزة":["Pédagogie différenciée","Differentiated instruction"],
+"نفس الهدف بتكييف حسب الاستعداد والاهتمام: مستوى السقالة، حجم النص، نوع الممارسة، طرق إظهار التعلّم.":["Même objectif, adapté aux prérequis et aux intérêts : niveau d'étayage, taille du texte, type de pratique, façons de montrer l'apprentissage.","Same goal, adapted to readiness and interest: level of scaffolding, text size, type of practice, ways to show learning."],
+"التصميم الشامل للتعلّم (UDL)":["Conception universelle de l'apprentissage (UDL)","Universal Design for Learning (UDL)"],
+"تخطيط يستوعب تنوع المتعلمين: تمثيلات متعددة (نص/صورة/شرح)، خيارات مشاركة، وطرق تعبير متعددة.":["Une planification qui accueille la diversité des élèves : représentations multiples (texte/image/explication), options de participation et moyens d'expression multiples.","Planning that embraces learner diversity: multiple representations (text/image/explanation), participation options and multiple ways of expressing learning."],
+"التغذية الراجعة الفعّالة (Hattie & Timperley)":["Rétroaction efficace (Hattie & Timperley)","Effective feedback (Hattie & Timperley)"],
+"تجيب على: إلى أين أذهب؟ كيف أسير؟ ما الخطوة التالية؟ محددة وفي وقتها ومصحوبة بوقت لتطبيقها.":["Elle répond à : où vais-je ? comment j'avance ? quelle est la prochaine étape ? Précise, au bon moment et suivie d'un temps pour l'appliquer.","It answers: where am I going? how am I going? where to next? Specific, timely and followed by time to apply it."],
+"علم نفس المراهقين":["Psychologie de l'adolescent","Adolescent psychology"],
+"المراهقة مرحلة تطوّر للتنظيم الذاتي والدافعية والعلاقات. روتين واضح وعلاقة داعمة + خيارات ذات معنى + تحدٍّ مناسب، دون وصم بالعمر.":["L'adolescence est une étape de développement de l'autonomie, de la motivation et des relations. Routine claire, relation soutenante, choix porteurs de sens et défi adapté, sans étiqueter par l'âge.","Adolescence is a stage of developing self-regulation, motivation and relationships. Clear routine, supportive relationship, meaningful choices and an appropriate challenge, without age-based labelling."],
+"نظرية الدافعية (Deci & Ryan)":["Théorie de la motivation (Deci & Ryan)","Self-determination theory (Deci & Ryan)"],
+"الدافعية الداخلية تزدهر بثلاث حاجات: الاستقلالية، الكفاءة، والارتباط. خيارات محدودة، تحدٍّ قابل للتحقيق، وعلاقة محترمة.":["La motivation intrinsèque s'épanouit avec trois besoins : autonomie, compétence et lien. Choix limités, défi réalisable et relation respectueuse.","Intrinsic motivation thrives on three needs: autonomy, competence and relatedness. Limited choices, an achievable challenge and a respectful relationship."],
+"الدعم السلوكي الإيجابي (PBIS)":["Soutien comportemental positif (PBIS)","Positive Behavioural Support (PBIS)"],
+"توقعات واضحة تُعلَّم وتُمارس، وتعزيز للسلوك المنتظر، وتدخل فردي عند الحاجة بدل الاقتصار على العقاب.":["Des attentes claires, enseignées et pratiquées, un renforcement du comportement attendu et une intervention individuelle si besoin, au lieu de se limiter à la punition.","Clear expectations, taught and practised, reinforcement of the expected behaviour and individual support when needed, instead of punishment alone."],
+"أهداف SMART وخطط فردية":["Objectifs SMART et plans individuels","SMART goals and individual plans"],
+"هدف محدد، قابل للقياس، ممكن، ذو صلة، ومحدد زمنيًا. اشرك المتعلم في تحديده وسجّل مؤشرًا واحدًا للمراجعة.":["Objectif précis, mesurable, atteignable, pertinent et limité dans le temps. Associez l'élève à sa définition et notez un seul indicateur de suivi.","Specific, measurable, achievable, relevant and time-bound goal. Involve the learner in setting it and record one indicator to review."],
+"تقنيات تنشيط الصف":["Techniques d'animation de classe","Classroom activation techniques"],
+"فكّر–زاوج–شارك، بطاقة الخروج، الخبراء (Jigsaw)، الألواح الصغيرة، الأسئلة المتدرجة (استرجاع ← شرح ← ربط ← تبرير)، المحطات، خطأ متعمّد.":["Pense–échange–partage, billet de sortie, experts (Jigsaw), petites ardoises, questions graduées (rappel ← explication ← lien ← justification), ateliers, erreur intentionnelle.","Think–pair–share, exit ticket, jigsaw experts, mini whiteboards, graded questions (recall ← explain ← link ← justify), stations, deliberate mistake."],
+"كفاءة":["compétence","competency"],
+"قوي":["solide","strong"],
+"متوسط":["Moyen","Average"],
+"هشّ":["fragile","fragile"],
+"يحتاج دعمًا":["a besoin de soutien","needs support"],
+"التحصيل الدراسي":["Résultats scolaires","Academic achievement"],
+"المعدل":["Moyenne","Average"],
+"مادة مقيّمة":["matière évaluée","assessed subject"],
+"الكفاءات":["Compétences","Competencies"],
+"كفاءة مقيّمة":["compétence évaluée","assessed competency"],
+"دون المستهدف":["sous la cible","below target"],
+"المشاركة والانخراط":["Participation et engagement","Participation and engagement"],
+"مشاركة مسجّلة":["participation(s) enregistrée(s)","recorded participation(s)"],
+"العناية بالدفتر":["Soin du cahier","Notebook care"],
+"سجل، متوسط الجودة":["fiches, qualité moyenne","records, average quality"],
+"لا توجد سجلات":["Aucune fiche","No records"],
+"إنجاز الواجبات":["Réalisation des devoirs","Homework completion"],
+"من":["sur","of"],
+"واجبات":["Devoirs","Homework"],
+"المواظبة":["Assiduité","Attendance"],
+"حاضر،":["présent(s)","present"],
+"غائب،":["absent(s)","absent"],
+"متأخر":["retard(s)","late arrival(s)"],
+"السلوك":["Comportement","Behaviour"],
+"إيجابي":["Positif","Positive"],
+"/ سلبي":["négatif","negative"],
+"الدافعية والمشاركة التربوية":["Motivation et engagement éducatif","Motivation and educational engagement"],
+"أوسمة (مؤشر تقديري)":["badges (indicateur estimatif)","badges (indicative indicator)"],
+"عالية":["élevée","high"],
+"متوسطة":["moyenne","medium"],
+"منخفضة":["faible","low"],
+"مرتفع":["élevé","high"],
+"منخفض":["faible","low"],
+"تحصيل دراسي دون العتبة":["Résultats sous le seuil","Achievement below the threshold"],
+"مادة":["matière(s)","subject(s)"],
+"تحصيل دراسي هشّ":["Résultats fragiles","Fragile achievement"],
+"/20 — قريب من العتبة":["proche du seuil","close to the threshold"],
+"مواد دون العتبة:":["Matières sous le seuil :","Subjects below the threshold:"],
+"عدد":["nombre de","number of"],
+"مواد":["matière(s)","subject(s)"],
+"مادة قوية:":["Matière solide :","Strong subject:"],
+"فجوات في الكفاءات":["Lacunes dans les compétences","Gaps in competencies"],
+"متوسط تحقيق الكفاءات":["Taux moyen d'atteinte des compétences","Average competency attainment"],
+"كفاءة دون المستهدف":["compétence(s) sous la cible","competency(ies) below target"],
+"تحقيق جيد للكفاءات (":["Bonne atteinte des compétences (","Good competency attainment ("],
+"مواظبة متدنية":["Assiduité faible","Low attendance"],
+"نسبة الحضور":["Taux de présence","Attendance rate"],
+"غياب،":["absence(s)","absence(s)"],
+"تأخر":["retard(s)","late arrival(s)"],
+"تغيّرات في المواظبة":["Variations de l'assiduité","Attendance fluctuations"],
+"مواظبة ممتازة (":["Assiduité excellente (","Excellent attendance ("],
+"مخالفات سلوكية متكررة":["Manquements au comportement répétés","Repeated behaviour incidents"],
+"تسجيل سلبي (":["signalement(s) négatif(s) (","negative record(s) ("],
+"نقطة) مقابل":["point(s)) contre","point(s)) versus"],
+"مخالفات سلوكية معزولة":["Manquements au comportement isolés","Isolated behaviour incidents"],
+"نقطة) والرصيد الإيجابي":["point(s)) et solde positif","point(s)) and positive balance"],
+"سلوك إيجابي (":["Comportement positif (","Positive behaviour ("],
+"تسجيل)":["signalement(s))","record(s))"],
+"واجبات منزلية غير منجزة":["Devoirs non faits","Homework not done"],
+"واجبات فقط":["devoirs seulement","homework only"],
+"تأخر في إنجاز الواجبات":["Retard dans les devoirs","Late homework"],
+"التزام بالواجبات (":["Respect des devoirs (","Homework commitment ("],
+"غياب المشاركة الصفية":["Absence de participation en classe","No class participation"],
+"لا مشاركة مسجّلة رغم وجود أنشطة بالقسم":["Aucune participation enregistrée malgré des activités dans la classe","No recorded participation despite activities in the class"],
+"مشاركة نشيطة (":["Participation active (","Active participation ("],
+"مشاركة)":["participation(s))","participation(s))"],
+"إهمال الدفتر المدرسي":["Négligence du cahier scolaire","Neglected school notebook"],
+"لا سجلات عناية بالدفتر":["Aucune fiche de soin du cahier","No notebook care records"],
+"عناية ضعيفة بالدفتر":["Soin faible du cahier","Poor notebook care"],
+"متوسط الجودة":["Qualité moyenne","Average quality"],
+"عناية جيدة بالدفتر":["Bon soin du cahier","Good notebook care"],
+"تراجع بين الدورتين":["Baisse entre les deux cycles","Drop between the two terms"],
+"الدورة 1:":["Cycle 1 :","Term 1:"],
+"← الدورة 2:":["← Cycle 2 :","← Term 2:"],
+"تحسّن بين الدورتين (+":["Progrès entre les deux cycles (+","Improvement between the two terms (+"],
+"نقطة)":["point(s))","point(s))"],
+"ضعف مؤشرات الدافعية":["Faibles indicateurs de motivation","Weak motivation indicators"],
+"لا نقاط تحفيز ولا أوسمة ولا مشاركة":["Aucun point de motivation, aucun badge et aucune participation","No motivation points, no badges and no participation"],
+"دعم مركّز في:":["Soutien ciblé en :","Targeted support in:"],
+"أضعف نتيجة:":["Résultat le plus faible :","Weakest result:"],
+"— المعدل العام":["— moyenne générale","— overall average"],
+"فكّك الكفاءة غير المتحققة إلى خطوات صغيرة، قدّم مثالًا محلولًا ثم تمرينًا موجّهًا (منطقة النمو المرتقب: ما يقدر عليه المتعلم بمساعدة ثم يستقل به تدريجيًا). أعطِ تغذية راجعة فورية: نقطة نجاح واحدة + خطوة تالية واحدة.":["Décomposez la compétence non atteinte en petites étapes, donnez un exemple résolu puis un exercice guidé (zone proximale : ce que l'élève fait avec aide puis seul progressivement). Donnez une rétroaction immédiate : un point de réussite et une seule étape suivante.","Break the unmet competency into small steps, give a worked example then a guided exercise (zone of proximal development: what the learner can do with help and then alone). Give immediate feedback: one success point and one next step."],
+"ابنِ الكفاءة الذاتية بأهداف قصيرة قابلة للتحقيق؛ اربط الجهد بالتقدّم لا بالذكاء (عقلية النمو)، وتجنّب المقارنة العلنية مع الأقران.":["Construisez le sentiment d'efficacité par des objectifs courts et atteignables ; liez l'effort au progrès et non à l'intelligence (état d'esprit de développement), et évitez la comparaison publique avec les pairs.","Build self-efficacy with short achievable goals; link effort to progress, not intelligence (growth mindset), and avoid public comparison with peers."],
+"«فكّر–زاوج–شارك» ثم «بطاقة الخروج» في آخر الحصة لقياس ما تحقّق.":["« Pense–échange–partage » puis « billet de sortie » en fin de séance pour mesurer ce qui est acquis.","“Think–pair–share” then an “exit ticket” at the end of the lesson to check what was learned."],
+"يحلّ 3 تمارين من مستوى قريب دون مساعدة في حصتين متتاليتين — مراجعة بعد أسبوعين.":["Résout 3 exercices de niveau proche sans aide sur deux séances consécutives — suivi après deux semaines.","Solves 3 exercises at a similar level unaided in two consecutive lessons — review after two weeks."],
+"سدّ فجوة الكفاءات":["Combler la lacune de compétences","Close the competency gap"],
+"— أبرز الفجوات:":["— principales lacunes :","— main gaps:"],
+"حدّد الكفاءة الأكثر فجوة وابدأ بها وحدها؛ نشاط قصير مركّز ثم إعادة تقييم بعد أسبوع. استخدم التمايز: نفس الهدف بمستوى دعم مختلف.":["Identifiez la compétence la plus lacunaire et commencez par elle seule ; activité courte et ciblée puis réévaluation après une semaine. Utilisez la différenciation : même objectif avec un niveau d'aide différent.","Identify the competency with the biggest gap and start with it alone; a short focused activity then re-assessment after a week. Use differentiation: same goal with a different level of support."],
+"قسّم الهدف الكبير إلى محطات يراها المتعلم؛ كل محطة تُنجز تعزّز إحساسه بالكفاءة (نظرية الدافعية: الكفاءة).":["Découpez le grand objectif en étapes visibles par l'élève ; chaque étape franchie renforce son sentiment de compétence (théorie de la motivation : compétence).","Split the big goal into milestones the learner can see; each completed milestone strengthens their sense of competence (motivation theory: competence)."],
+"«المهام المتدرجة» و«الخبراء (Jigsaw)» لتمرين الكفاءة في مجموعات.":["« Tâches graduées » et « experts (Jigsaw) » pour exercer la compétence en groupes.","“Graded tasks” and “jigsaw experts” to practise the competency in groups."],
+"ارتفاع نسبة الكفاءة المستهدفة 10 نقاط على الأقل في التقييم القادم.":["Hausse du taux d'atteinte de la compétence cible d'au moins 10 points à la prochaine évaluation.","Increase in the target competency attainment by at least 10 points at the next assessment."],
+"المواظبة والانتظار":["Assiduité et ponctualité","Attendance and punctuality"],
+"ثبّت روتينًا واضحًا لبداية الحصة وسجّل الحضور بدقة؛ تواصل مع ولي الأمر عند تكرار الغياب.":["Fixez une routine claire en début de séance et notez la présence avec précision ; contactez le parent en cas d'absences répétées.","Set a clear routine at the start of the lesson and record attendance accurately; contact the parent if absences repeat."],
+"حوار فردي هادئ: «ما الذي يجعلك تتغيّب؟ ما الذي يساعدك على الحضور؟» دون لوم علني. ابحث عن السبب (صحة، نقل، صعوبة مادة، علاقات) قبل الحكم.":["Entretien individuel calme : « Qu'est-ce qui te fait manquer ? Qu'est-ce qui t'aide à venir ? » sans reproche public. Cherchez la cause (santé, transport, difficulté dans la matière, relations) avant de juger.","Calm one-to-one talk: “What makes you miss lessons? What helps you attend?” without public blame. Look for the cause (health, transport, subject difficulty, relationships) before judging."],
+"«بطاقة الخروج» في بداية الحصة تمنح المتأخر فرصة للاندماج السريع.":["Le « billet de sortie » en début de séance donne à l'élève en retard une occasion de s'intégrer vite.","An “exit ticket” at the start of the lesson gives the late learner a chance to join in quickly."],
+"صفر غياب غير مبرر خلال أسبوعين — متابعة أسبوعية.":["Zéro absence injustifiée pendant deux semaines — suivi hebdomadaire.","Zero unjustified absence for two weeks — weekly follow-up."],
+"ضبط السلوك بإيجابية":["Gérer le comportement positivement","Manage behaviour positively"],
+"ذكّر بالتوقعات الصفية بوضوح وثبات؛ عزّز السلوك المنتظر فور حدوثه؛ تجنّب المواجهة العلنية ووجّه بهدوء إلى المهمة.":["Rappelez les attentes de classe clairement et avec constance ; renforcez le comportement attendu dès qu'il apparaît ; évitez la confrontation publique et redirigez calmement vers la tâche.","Recall class expectations clearly and consistently; reinforce the expected behaviour as soon as it appears; avoid public confrontation and calmly redirect to the task."],
+"حلّل السلسلة: ما الذي حدث قبل السلوك؟ وما الذي أعقبه؟ المتعلم قد يعبّر عن إحباط أو رغبة في الاهتمام؛ علّمه سلوكًا بديلًا مقبولًا (الدعم السلوكي الإيجابي).":["Analysez la chaîne : qu'est-ce qui s'est passé avant le comportement ? et après ? L'élève exprime peut-être une frustration ou un besoin d'attention ; enseignez-lui un comportement de remplacement acceptable (soutien comportemental positif).","Analyse the chain: what happened before the behaviour? and after? The learner may be expressing frustration or a need for attention; teach an acceptable replacement behaviour (positive behavioural support)."],
+"«تعيين الأدوار»: أشركه في مهمة صفية مسؤولة (خبير مجموعة، مساعد توزيع) لتحويل الطاقة إلى مساهمة.":["« Attribution de rôles » : confiez-lui une tâche de classe responsable (expert de groupe, aide à la distribution) pour transformer l'énergie en contribution.","“Role assignment”: give them a responsible class task (group expert, distribution helper) to turn energy into contribution."],
+"انخفاض التسجيلات السلبية إلى النصف خلال 3 أسابيع.":["Baisse des signalements négatifs de moitié en 3 semaines.","Negative records halved within 3 weeks."],
+"تنظيم الواجبات المنزلية":["Organiser les devoirs","Organising homework"],
+"قسّم الواجب إلى أجزاء صغيرة محددة زمنيًا، واكتب التعليمات في السبورة، وابدأ بواجب نموذجي قصير داخل الحصة.":["Découpez le devoir en petites parties limitées dans le temps, écrivez les consignes au tableau et commencez par un devoir modèle court en classe.","Split the homework into small timed parts, write the instructions on the board and start with a short model homework in class."],
+"أعطه اختيارًا محدودًا (أي تمرين يبدأ به؟) لدعم الاستقلالية، ووضّح الغاية من الواجب؛ تحقّق فرديًا من المعيقات (وقت، فضاء، فهم).":["Donnez-lui un choix limité (par quel exercice commencer ?) pour soutenir l'autonomie et expliquez le but du devoir ; vérifiez individuellement les obstacles (temps, espace, compréhension).","Give a limited choice (which exercise to start with?) to support autonomy, and explain the purpose of the homework; check obstacles individually (time, space, understanding)."],
+"«تذكرة الخروج»: يكتب المتعلم خطوة واحدة سيبدأ بها الواجب قبل مغادرة القسم.":["« Ticket de sortie » : l'élève écrit une étape par laquelle il commencera le devoir avant de quitter la classe.","“Exit ticket”: the learner writes one step they will start the homework with before leaving the class."],
+"تسليم واجبين متتاليين في الموعد — متابعة أسبوعية.":["Remise de deux devoirs consécutifs à temps — suivi hebdomadaire.","Two consecutive homeworks handed in on time — weekly follow-up."],
+"إشراك المتعلم في الأنشطة":["Faire participer l'élève aux activités","Involve the learner in activities"],
+"لا مشاركة صفية مسجّلة":["Aucune participation en classe enregistrée","No recorded class participation"],
+"ابدأ بسؤال مغلق أو خيار بين جوابين، ثم أسئلة متدرجة (استرجاع ← شرح ← ربط) مع وقت تفكير قبل الجواب.":["Commencez par une question fermée ou un choix entre deux réponses, puis des questions graduées (rappel ← explication ← lien) avec un temps de réflexion avant la réponse.","Start with a closed question or a choice between two answers, then graded questions (recall ← explain ← link) with thinking time before answering."],
+"خفّض قلق التحدث أمام الجماعة: امنحه مساحة آمنة عبر «فكّر–زاوج–شارك» فيشارك أمام زميل أولًا ثم أمام الجميع؛ عزّز أي محاولة.":["Réduisez l'anxiété de parler devant le groupe : offrez un espace sûr par « pense–échange–partage » pour qu'il s'exprime d'abord devant un camarade puis devant tous ; renforcez toute tentative.","Reduce speaking anxiety in front of the group: give a safe space through “think–pair–share” so they speak first to a peer then to everyone; reinforce any attempt."],
+"«فكّر–زاوج–شارك» و«الألواح الصغيرة» لعرض الجواب دفعة واحدة.":["« Pense–échange–partage » et « petites ardoises » pour afficher la réponse en même temps.","“Think–pair–share” and “mini whiteboards” to show the answer all at once."],
+"مشاركة واحدة على الأقل في كل حصتين — متابعة أسبوعية.":["Au moins une participation toutes les deux séances — suivi hebdomadaire.","At least one participation every two lessons — weekly follow-up."],
+"العناية بالدفتر المدرسي":["Soin du cahier scolaire","School notebook care"],
+"لا عناية كافية مسجّلة بالدفتر":["Soin du cahier insuffisant","Insufficient notebook care recorded"],
+"وضّح معايير الدفتر الجيد بمثال مرجعي، واجعل فحص الدفتر روتينًا قصيرًا أسبوعيًا.":["Expliquez les critères d'un bon cahier avec un exemple de référence et faites du contrôle du cahier une courte routine hebdomadaire.","Explain the criteria of a good notebook with a reference example and make checking the notebook a short weekly routine."],
+"قدّم المدح على التحسّن التدريجي لا على الكمال؛ تجنّب إحراج المتعلم أمام أقرانه.":["Louez l'amélioration progressive plutôt que la perfection ; évitez de mettre l'élève mal à l'aise devant ses pairs.","Praise gradual improvement rather than perfection; avoid embarrassing the learner in front of peers."],
+"«خطأ متعمّد»: اعرض صفحة دفتر غير مرتبة وناقش مع القسم كيف تُحسّن.":["« Erreur intentionnelle » : montrez une page de cahier désordonnée et discutez avec la classe de la façon de l'améliorer.","“Deliberate mistake”: show an untidy notebook page and discuss with the class how to improve it."],
+"دفتر مرتب في فحصين متتاليين — متابعة أسبوعية.":["Cahier en ordre lors de deux contrôles consécutifs — suivi hebdomadaire.","Tidy notebook in two consecutive checks — weekly follow-up."],
+"وقف التراجع مبكرًا":["Stopper la baisse tôt","Stop the decline early"],
+"راجع نتائج الفروض الأخيرة لتحديد الكفاءة التي بدأ عندها الانخفاض، وأعد تدريسها بطريقة مختلفة، ثم تحقّق سريع.":["Revoyez les résultats des derniers devoirs pour repérer la compétence où la baisse a commencé, réenseignez-la autrement, puis vérifiez rapidement.","Review the last tests to find the competency where the drop began, re-teach it differently, then check quickly."],
+"التراجع قد يكون إشارة انفعالية أو اجتماعية (مرحلة المراهقة): حوار خاص قصير، طمأنة، واتفاق على هدف صغير.":["La baisse peut être un signe émotionnel ou social (adolescence) : un court entretien privé, une mise en confiance et un accord sur un petit objectif.","The decline may be an emotional or social sign (adolescence): a short private talk, reassurance and agreement on a small goal."],
+"«المثال المحلول ثم التطبيق المستقل» مع مراجعة أسبوعية قصيرة.":["« Exemple résolu puis application autonome » avec une courte révision hebdomadaire.","“Worked example then independent practice” with a short weekly review."],
+"استقرار المعدل أو تحسّنه في الفرض القادم.":["Stabilité ou amélioration de la moyenne au prochain devoir.","Average stable or improved in the next test."],
+"تنشيط الدافعية":["Stimuler la motivation","Boost motivation"],
+"مؤشرات التحفيز ضعيفة":["Indicateurs de motivation faibles","Weak motivation indicators"],
+"اربط الدرس باهتمامات المتعلم ومجاله، وأعطه مهمة قيادية صغيرة.":["Liez la leçon aux intérêts de l'élève et à son domaine, et confiez-lui une petite tâche de leadership.","Link the lesson to the learner's interests and field, and give a small leadership task."],
+"ادعم الحاجات الثلاث: الاستقلالية (خيارات محدودة)، الكفاءة (تحدٍّ قابل للتحقيق + تغذية راجعة)، الارتباط (علاقة داعمة معه ومع أقرانه).":["Soutenez les trois besoins : autonomie (choix limités), compétence (défi réalisable + rétroaction), lien (relation soutenante avec lui et ses pairs).","Support the three needs: autonomy (limited choices), competence (achievable challenge + feedback), relatedness (supportive relationship with them and their peers)."],
+"«سؤال الانطلاق»: سؤال مثير مرتبط بحياته اليومية في بداية الحصة.":["« Question de départ » : une question stimulante liée à sa vie quotidienne en début de séance.","“Opening question”: a thought-provoking question linked to their daily life at the start of the lesson."],
+"مشاركة أو إنجاز يتكرر أسبوعيًا — متابعة بعد أسبوعين.":["Une participation ou une réalisation répétée chaque semaine — suivi après deux semaines.","One participation or completed task repeated weekly — follow-up after two weeks."],
+"تحدٍّ إضافي وتوسيع":["Défi supplémentaire et enrichissement","Extra challenge and enrichment"],
+"/20 ومؤشرات إيجابية":["et indicateurs positifs","and positive indicators"],
+"قدّم مهام إثراء مفتوحة (مشكلة بلا حل واحد، مشروع قصير) ودرّب مستويات تفكير أعلى: تحليل، تقويم، إبداع.":["Proposez des tâches d'enrichissement ouvertes (problème à plusieurs solutions, projet court) et entraînez des niveaux de pensée supérieurs : analyse, évaluation, création.","Offer open enrichment tasks (a problem with no single answer, a short project) and train higher-order thinking: analysis, evaluation, creation."],
+"أشركه «خبيرًا» في مجموعة (Jigsaw) أو مُعلّمًا للأقران — يعزّز الارتباط والكفاءة.":["Faites-le « expert » dans un groupe (Jigsaw) ou tuteur de ses pairs — cela renforce le lien et la compétence.","Make them an “expert” in a group (Jigsaw) or a peer tutor — this strengthens relatedness and competence."],
+"«الخبراء (Jigsaw)» أو «المحطات» مع مهمة إثراء لكل محطة.":["« Experts (Jigsaw) » ou « ateliers » avec une tâche d'enrichissement par atelier.","“Jigsaw experts” or “stations” with an enrichment task at each station."],
+"إنجاز مهمة إثراء واحدة مع تقديمها للقسم.":["Réalisation d'une tâche d'enrichissement présentée à la classe.","Complete one enrichment task and present it to the class."],
+"جمع بيانات كافية للتحليل":["Collecter assez de données pour l'analyse","Collect enough data for analysis"],
+"لا توجد بيانات كافية في هذه الفترة":["Pas assez de données sur cette période","Not enough data in this period"],
+"سجّل نتائج (فرض/نشاط)، الحضور، والواجبات ثم أعد التحليل.":["Enregistrez des résultats (devoir/activité), la présence et les devoirs, puis relancez l'analyse.","Record results (test/activity), attendance and homework, then run the analysis again."],
+"حوار فردي قصير: ما الذي يسير جيدًا؟ ما الذي يعيقك؟ ما الذي يساعدك؟ ما هدفك؟":["Court entretien individuel : qu'est-ce qui va bien ? qu'est-ce qui te bloque ? qu'est-ce qui t'aide ? quel est ton objectif ?","Short one-to-one talk: what is going well? what is blocking you? what helps you? what is your goal?"],
+"«بطاقة الخروج» كأول أداة لجمع مؤشرات القسم.":["Le « billet de sortie » comme premier outil pour recueillir les indicateurs de la classe.","The “exit ticket” as a first tool to collect class indicators."],
+"توفّر 3 مؤشرات بيانات على الأقل — بعد أسبوع.":["Au moins 3 indicateurs de données disponibles — dans une semaine.","At least 3 data indicators available — within a week."],
+"لا توجد بيانات كافية بعد لتحليل هذا المتعلم في هذه الفترة. سجّل النتائج والمتابعة ثم أعد التحليل.":["Pas encore assez de données pour analyser cet élève sur cette période. Enregistrez les résultats et le suivi puis relancez l'analyse.","Not enough data yet to analyse this learner in this period. Record marks and follow-up, then run the analysis again."],
+") وفق":["selon","across"],
+"أبعاد.":["dimensions","dimensions"],
+"نقاط القوة:":["Points forts :","Strengths:"],
+"لم تظهر بعد مؤشرات قوة واضحة في البيانات المتوفرة.":["Aucun point fort clair n'apparaît encore dans les données disponibles.","No clear strengths appear yet in the available data."],
+"أبرز ما يحتاج دعمًا:":["Principaux besoins de soutien :","Main support needs:"],
+"لا توجد مؤشرات خطر بارزة.":["Aucun indicateur de risque notable.","No notable risk indicators."],
+"تم تحليل المتعلم وبناء الحلول":["Analyse de l'élève terminée et solutions proposées","Learner analysed and solutions built"],
+"تعذّر تحليل المتعلم:":["Impossible d'analyser l'élève :","Could not analyse the learner:"],
+"الخلاصة التربوية":["Synthèse éducative","Educational summary"],
+"المؤشر الشامل /100":["Score global /100","Overall score /100"],
+"المعدل /20":["Moyenne /20","Average /20"],
+"الواجبات":["Devoirs","Homework"],
+"درجة توفر البيانات":["Disponibilité des données","Data availability"],
+"الأبعاد":["Dimensions","Dimensions"],
+"البعد":["Dimension","Dimension"],
+"المؤشر":["Indicateur","Indicator"],
+"التقدير":["Niveau","Level"],
+"الدليل":["Preuve","Evidence"],
+"لا توجد أبعاد قابلة للقياس بعد.":["Aucune dimension mesurable pour l'instant.","No measurable dimension yet."],
+"نقاط القوة ومؤشرات الانتباه":["Points forts et signaux d'alerte","Strengths and warning signs"],
+"نقاط القوة":["Points forts","Strengths"],
+"لا مؤشرات قوة مسجّلة":["Aucun point fort enregistré","No recorded strengths"],
+"مؤشرات تستدعي الانتباه":["Signaux à surveiller","Signs needing attention"],
+"أولوية عالية":["Priorité élevée","High priority"],
+"أولوية متوسطة":["Priorité moyenne","Medium priority"],
+"أولوية منخفضة":["Priorité faible","Low priority"],
+"إثراء":["Enrichissement","Enrichment"],
+"لا توجد مؤشرات خطر بارزة":["Aucun indicateur de risque notable","No notable risk indicators"],
+"التوقعات (قراءة استشرافية)":["Prévisions (lecture prospective)","Forecasts (forward-looking view)"],
+"تحسّن":["Amélioration","Improvement"],
+"تراجع":["Baisse","Drop"],
+"نقطة بين الدورتين":["point(s) entre les deux cycles","point(s) between the two terms"],
+"لا توجد بيانات دورتين للمقارنة":["Pas de données des deux cycles pour comparer","No data for both terms to compare"],
+"المعدل المتوقع نهاية الفترة":["Moyenne prévue en fin de période","Expected average at the end of the period"],
+"مجال التقدير /20":["Plage d'estimation /20","Estimate range /20"],
+"احتمال بلوغ العتبة":["Probabilité d'atteindre le seuil","Chance of reaching the threshold"],
+"الاتجاه":["Tendance","Trend"],
+"السيناريو الحالي":["Scénario actuel","Current scenario"],
+"استمرار الوضع:":["Si la situation continue :","If the situation continues:"],
+"السيناريو المحسّن":["Scénario amélioré","Improved scenario"],
+"بتطبيق الحلول المقترحة (4–6 أسابيع):":["En appliquant les solutions proposées (4–6 semaines) :","Applying the suggested solutions (4–6 weeks):"],
+"لا تتوفر نتائج كافية لبناء توقع رقمي بعد.":["Pas encore assez de résultats pour une prévision chiffrée.","Not enough results yet for a numerical forecast."],
+"التوقعات تقدير إرشادي مبني على البيانات المسجّلة في البرنامج (النتائج، المواظبة، السلوك، الواجبات، المشاركة)؛ وليست حكمًا نهائيًا على قدرات المتعلم.":["Les prévisions sont une estimation indicative fondée sur les données enregistrées dans le programme (résultats, assiduité, comportement, devoirs, participation) ; elles ne constituent pas un jugement définitif sur les capacités de l'élève.","Forecasts are an indicative estimate based on the data recorded in the program (results, attendance, behaviour, homework, participation); they are not a final judgement on the learner's abilities."],
+"حلول مقترحة مرتّبة بالأولوية":["Solutions proposées par ordre de priorité","Suggested solutions by priority"],
+"لماذا؟":["Pourquoi ?","Why?"],
+"بيداغوجيًا":["Pédagogiquement","Pedagogically"],
+"نفسيًا وعلائقيًا":["Psychologiquement et relationnellement","Psychologically and relationally"],
+"تقنية تنشيط":["Technique d'animation","Activation technique"],
+"مؤشر المتابعة":["Indicateur de suivi","Follow-up indicator"],
+"خطة فردية مقترحة":["Plan individuel proposé","Suggested individual plan"],
+"الهدف":["Objectif","Goal"],
+"التقنية في القسم":["Technique en classe","Technique in class"],
+"مؤشر النجاح":["Indicateur de réussite","Success indicator"],
+"المراجعة":["Révision","Review"],
+"بعد أسبوعين —":["Dans deux semaines —","In two weeks —"],
+"حوار فردي مع المتعلم (5 دقائق)":["Entretien individuel avec l'élève (5 minutes)","One-to-one talk with the learner (5 minutes)"],
+"ما الذي يسير على ما يرام في الدراسة هذه الأيام؟":["Qu'est-ce qui va bien dans les études ces jours-ci ?","What is going well in your studies these days?"],
+"ما الذي يعيقك أكثر؟":["Qu'est-ce qui te bloque le plus ?","What blocks you the most?"],
+"ما الذي يساعدك على الفهم أو الدافعية؟":["Qu'est-ce qui t'aide à comprendre ou à te motiver ?","What helps you understand or stay motivated?"],
+"ما الهدف الصغير الذي تريد العمل عليه هذا الأسبوع؟":["Quel petit objectif veux-tu travailler cette semaine ?","What small goal do you want to work on this week?"],
+"في مرحلة المراهقة: اسمع أولًا دون لوم علني، واعرض خيارات محدودة، واتفق على خطوة واحدة قابلة للقياس.":["À l'adolescence : écoutez d'abord sans reproche public, proposez des choix limités et convenez d'une seule étape mesurable.","In adolescence: listen first without public blame, offer limited choices and agree on one measurable step."],
+"المراجع البيداغوجية والنفسية المستعملة في هذا التحليل — اضغط للعرض":["Références pédagogiques et psychologiques utilisées dans cette analyse — cliquez pour afficher","Pedagogical and psychological references used in this analysis — click to show"],
+"وفق":["selon","across"],
+"أبعاد":["dimensions","dimensions"],
+"المؤشر الشامل للمتعلم":["Score global de l'élève","Overall learner score"],
+"حاضر":["présent(s)","present"],
+"غائب":["absent(s)","absent"],
+"غياب":["absence(s)","absence(s)"],
+"قريب من العتبة":["proche du seuil","close to the threshold"],
+"في":["en","in"],
+"و":["et","and"],
+"أبرز الفجوات:":["principales lacunes :","main gaps:"],
+"معدل القسم":["Moyenne de la classe","Class average"],
+"أُفرغت المقاعد":["Places vidées","Seats cleared"],
+"الفرض / الحصة":["Épreuve / séance","Test / session"],
+"ذكور":["Garçons","Boys"],
+"إناث":["Filles","Girls"],
+"متعلم":["Élèves","Learners"],
+"مخطط":["Planifié","Planned"],
+"قيد التنفيذ":["En cours","In progress"],
+"مكتمل":["Terminé","Completed"],
+"المستوى/الجذع":["Niveau/Tronc commun","Level/Core"],
+"ربط الموارد":["Lier des ressources","Link resources"],
+"فتح المورد":["Ouvrir la ressource","Open resource"],
+"+ نص":["+ Texte","+ Text"],
+"+ وثيقة نصية":["+ Document texte","+ Text document"],
+"+ صورة":["+ Image","+ Image"],
+"+ خريطة":["+ Carte","+ Map"],
+"+ جدول":["+ Tableau","+ Table"],
+"+ إضافة سؤال":["+ Ajouter une question","+ Add a question"],
+"معاينة ورقة الأسئلة":["Aperçu de la feuille de questions","Preview question sheet"],
+"الأسئلة:":["Questions :","Questions:"],
+"· النقط:":["· Notes :","· Marks:"],
+"سحب إنجازات المتعلمين":["Récupérer les acquis des élèves","Pull learner achievements"],
+"الصف":["Rangée","Row"],
+"الطاولة":["Table","Table"],
+"المقعد":["Place","Seat"],
+"الأيمن":["droite","right"],
+"الأيسر":["gauche","left"],
+"السبورة":["Tableau","Board"],
+"مكتب الأستاذ":["Bureau de l'enseignant","Teacher's desk"],
+"قرب المكتب":["Près du bureau","Near the desk"],
+"بداية المسح":["Début du scan","Scan start"],
+"طاولة":["Table","Table"],
+"مقعد فارغ":["Place vide","Empty seat"],
+"مسجَّل فارغ":["Marquée vide","Marked empty"],
+"اختر القسم أولًا.":["Choisissez d'abord la classe.","Choose a class first."],
+"اختر القسم أولًا":["Choisissez d'abord la classe","Choose a class first"],
+"لم تُنشأ شبكة مقاعد لهذا القسم بعد.":["Aucune grille de places n'a encore été créée pour cette classe.","No seating grid has been created for this class yet."],
+"متعلمو القسم":["Élèves de la classe","Learners in the class"],
+"المثبَّتون":["Placés","Seated"],
+"المقاعد":["Places","Seats"],
+"المتبقي":["Restants","Remaining"],
+"المسجَّل فارغًا":["Marquées vides","Marked empty"],
+"المقعد التالي":["Place suivante","Next seat"],
+"توزيع عام (بلا فرض محدد)":["Répartition générale (sans épreuve précise)","General seating (no specific test)"],
+"فرض":["Épreuve","Test"],
+"الدورة":["Cycle","Term"],
+"عدد الصفوف بين 1 و20":["Le nombre de rangées doit être entre 1 et 20","Number of rows must be between 1 and 20"],
+"عدد الطاولات بين 1 و12":["Le nombre de tables doit être entre 1 et 12","Number of desks must be between 1 and 12"],
+"شبكة المقاعد":["Grille des places","Seating grid"],
+"صفوف ×":["rangées ×","rows ×"],
+"طاولات":["tables","desks"],
+"حدد القسم وعدد الصفوف وعدد الطاولات ثم اضغط «إنشاء شبكة المقاعد».":["Choisissez la classe, le nombre de rangées et de tables, puis appuyez sur « Créer la grille des places ».","Select the class, number of rows and desks, then press “Create the seating grid”."],
+"أنشئ شبكة المقاعد أولًا":["Créez d'abord la grille des places","Create the seating grid first"],
+"أنشئ شبكة المقاعد أولًا من القسم الأعلى.":["Créez d'abord la grille des places depuis la section ci-dessus.","Create the seating grid first from the section above."],
+"الماسح غير متاح في هذه النسخة":["Le scanner n'est pas disponible dans cette version","The scanner is not available in this version"],
+"كل المقاعد مملوءة — يمكنك النقل اليدوي":["Toutes les places sont occupées — vous pouvez déplacer manuellement","All seats are full — you can move manually"],
+"امسح رموز المتعلمين — ابدأ من الصف المقابل لمكتبك":["Scannez les codes des élèves — commencez par la rangée face à votre bureau","Scan learner codes — start from the row opposite your desk"],
+"رمز غير معروف — امسح بطاقة المتعلم":["Code inconnu — scannez la carte de l'élève","Unknown code — scan the learner's card"],
+"مثبَّت في":["placé en","seated in"],
+"لا توجد مقاعد فارغة — أوقف المسح":["Aucune place libre — arrêtez le scan","No free seat — stop scanning"],
+"ثُبِّت":["Placé","Seated"],
+"اكتمل القسم، سُجِّلت":["Classe complète, enregistré","Class complete, recorded"],
+"مقاعد فارغة":["places vides","empty seats"],
+"اكتمل المسح: سُجِّل":["Scan terminé : enregistré","Scan complete: recorded"],
+"مقعدًا فارغًا":["place vide","empty seat"],
+"امسح التالي":["Scannez le suivant","Scan the next"],
+"سُجِّل":["Enregistré","Recorded"],
+"أعد المحاولة":["Réessayez","Try again"],
+"سيُفرَّغ كل مقاعد هذا القسم مع سجل المقاعد الفارغة. هل تريد المتابعة؟":["Toutes les places de cette classe seront vidées avec le registre des places vides. Voulez-vous continuer ?","All seats of this class will be cleared along with the empty-seat record. Do you want to continue?"],
+"نعم، أفرغ المقاعد":["Oui, vider les places","Yes, clear the seats"],
+"إلغاء":["Annuler","Cancel"],
+"مشغول":["Occupée","Occupied"],
+"فارغ":["Vide","Empty"],
+"المقعد الهدف (يبدّل تلقائيًا إن كان مشغولًا)":["Place cible (échangée automatiquement si occupée)","Target seat (swapped automatically if occupied)"],
+"نقل / تبديل":["Déplacer / échanger","Move / swap"],
+"إفراغ المقعد":["Vider la place","Clear the seat"],
+"إغلاق":["Fermer","Close"],
+"المقعد فارغ.":["La place est vide.","The seat is empty."],
+"المقعد فارغ":["La place est vide","The seat is empty"],
+"تثبيت متعلم غير مثبَّت من القسم":["Placer un élève de la classe non encore placé","Seat a learner from the class not yet seated"],
+"لا يوجد متعلم غير مثبَّت":["Aucun élève non placé","No unseated learner"],
+"أو نقل متعلم من مقعد آخر إلى هنا":["Ou déplacer un élève d'une autre place vers ici","Or move a learner from another seat to here"],
+"تثبيت في هذا المقعد":["Placer à cette place","Seat in this place"],
+"نقل صاحب المقعد الهدف إلى هنا":["Déplacer l'occupant de la place cible ici","Move the target seat's occupant here"],
+"مقعد":["Place","Seat"],
+"تم تبادل":["Échange effectué entre","Swapped"],
+"نُقل":["Déplacé","Moved"],
+"أُفرغ المقعد وسُجِّل فارغًا":["Place vidée et marquée vide","Seat cleared and marked empty"],
+"اختر متعلمًا":["Choisissez un élève","Choose a learner"],
+"المقعد الهدف فارغ":["La place cible est vide","The target seat is empty"],
+"مشاركة":["Participation","Participation"],
+"سلوك":["Comportement","Behaviour"],
+"ثبِّت هذه التوليفة — مؤشر إيجابي، لا تُغيّرها.":["Gardez cette combinaison — indicateur positif, ne la changez pas.","Keep this pairing — positive indicator, do not change it."],
+"راقب هذه الطاولة — مؤشر متوسط.":["Surveillez cette table — indicateur moyen.","Watch this desk — average indicator."],
+"انقل":["Déplacer","Move"],
+"إلى المقعد الفارغ":["vers la place vide","to the empty seat"],
+"اقترح تبادل":["Proposer d'échanger","Suggest swapping"],
+"في الطاولة":["à la table","at desk"],
+"نفس الوضعية":["même situation","same situation"],
+"إلى مقعد آخر بعد إفراغه أو غيّر تركيب الطاولة.":["vers une autre place après l'avoir vidée, ou changez la composition de la table.","to another seat after clearing it, or change the desk composition."],
+"سلبي":["Négatif","Negative"],
+"المقاعد المسجَّلة فارغة":["Places marquées vides","Seats marked empty"],
+"تحليل كل طاولة ومؤشر النقل":["Analyse de chaque table et indicateur de déplacement","Analysis of each desk and movement indicator"],
+"وزن المشاركة 50%، السلوك الإيجابي والسلبي 30%، الواجبات 20%.":["pondération : participation 50 %, comportement positif et négatif 30 %, devoirs 20 %.","weighting: participation 50%, positive and negative behaviour 30%, homework 20%."],
+"المتعلم 1":["Élève 1","Learner 1"],
+"المتعلم 2":["Élève 2","Learner 2"],
+"مؤشر الطاولة":["Indicateur de la table","Desk indicator"],
+"التوصية":["Recommandation","Recommendation"],
+"لا توجد طاولات مشغولة":["Aucune table occupée","No occupied desk"],
+"يحتاج نقلًا":["À déplacer","Needs a move"],
+"اكتمل التحليل":["Analyse terminée","Analysis complete"],
+"الموزَّعون":["Répartis","Assigned"],
+"لا يوجد متعلمون في هذا القسم":["Aucun élève dans cette classe","No learners in this class"],
+"على مقاعد الفرض":["aux places d'épreuve","to exam seats"],
+"دون جمع الذكور والإناث في طاولة واحدة":["sans mélanger filles et garçons à la même table","without mixing boys and girls at the same desk"],
+"تعذّر فصل":["impossible de séparer","could not separate"],
+"لقلة الطاولات":["par manque de tables","due to too few desks"],
+"بقي":["restent","remaining"],
+"بلا مقعد: زد عدد الطاولات":["sans place : augmentez le nombre de tables","without a seat: increase the number of desks"],
+"حُفظ توزيع مقاعد الفرض":["Répartition des places d'épreuve enregistrée","Exam seating saved"],
+"أُفرغ توزيع الفرض — اضغط حفظ لتثبيت الإفراغ":["Répartition d'épreuve effacée — appuyez sur Enregistrer pour confirmer","Exam seating cleared — press Save to confirm"],
+"اختر القسم":["Choisissez la classe","Choose a class"],
+"حُفظ التوزيع":["Répartition enregistrée","Seating saved"],
+"فرض محروس":["Devoir surveillé","Supervised test"],
+"حفظ التوزيع":["Enregistrer la répartition","Save the seating"],
+"شرح":["explication","explanation"],
+"ربط":["lien","link"],
+"تبرير":["justification","justification"],
+"فكّر–زاوج–شارك، بطاقة الخروج، الخبراء (Jigsaw)، الألواح الصغيرة، الأسئلة المتدرجة (استرجاع":["Pense–échange–partage, billet de sortie, experts (Jigsaw), petites ardoises, questions graduées (rappel","Think–pair–share, exit ticket, jigsaw experts, mini whiteboards, graded questions (recall"],
+"تبرير)، المحطات، خطأ متعمّد.":["justification), ateliers, erreur intentionnelle.","justification), stations, deliberate mistake."],
+"ابدأ بسؤال مغلق أو خيار بين جوابين، ثم أسئلة متدرجة (استرجاع":["Commencez par une question fermée ou un choix entre deux réponses, puis des questions graduées (rappel","Start with a closed question or a choice between two answers, then graded questions (recall"],
+"ربط) مع وقت تفكير قبل الجواب.":["lien) avec un temps de réflexion avant la réponse.","link) with thinking time before answering."],
+"سجلات الغياب":["Registres des absences","Absence records"],
+"سجلات السلوك":["Registres du comportement","Behaviour records"],
+"الواجبات":["Devoirs","Homework"],
+"المتعلمون المتتبعون":["Élèves suivis","Tracked learners"],
 };
 var LANG='ar';
 function rd(){try{var s=JSON.parse(localStorage.getItem('coreSettings')||'{}')||{};var l=s.lang;return(l==='fr'||l==='en')?l:'ar'}catch(e){return'ar'}}
@@ -16265,12 +16892,78 @@ function renderExam(){
   var n=0,ks=Object.keys(W.examMap);ks.forEach(function(k){if(W.examMap[k])n++;});
   el.textContent='الموزَّعون: '+n+' — المقاعد: '+(W.rows*W.tables*2);
 }
+function examGenderOf(s){var g=(s&&s.gender)||'';if(g!=='m'&&g!=='f'){try{g=window.autoGender?(window.autoGender(s.name||'')||''):'';}catch(e){g='';}}return g==='m'||g==='f'?g:'';}
 function examGo(){
   if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
-  var seats=seatsAll(),list=W.students.slice(),i,j,tmp;
+  var R=W.rows,T=W.tables,list=W.students.slice(),i,j,tmp;
+  if(!list.length)return say('لا يوجد متعلمون في هذا القسم');
   for(i=list.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));tmp=list[i];list[i]=list[j];list[j]=tmp;}
-  var map={};list.forEach(function(s,idx){if(seats[idx])map[seats[idx]]=s.id;});
-  W.examMap=map;renderExam();say('وُزِّع '+list.length+' متعلمًا على مقاعد الفرض');
+  var N=list.length,map={},gOf={},NT=R*T;
+  list.forEach(function(s){gOf[String(s.id)]=examGenderOf(s)||'u';});
+  // ترتيب الطاولات: الأمامية أولاً ثم الخلفية في كل صف (t=1 أمام السبورة)
+  var tables=[];for(var t=1;t<=T;t++)for(var r=1;r<=R;r++)tables.push({r:r,t:t});
+  function put(tb,sid,seat){if(tb&&sid!=null)map[sk(tb.r,tb.t,seat)]=sid;}
+  var mixed=0;
+  if(N<=NT){
+    // عدد قليل: متعلم واحد لكل طاولة، وإن أمكن نباعد بين الطاولات المأهولة
+    var pool=tables;
+    if(N*2<=NT){
+      var chk=tables.filter(function(x){return ((x.r+x.t)%2)===0;});
+      if(chk.length>=N)pool=chk;
+    }
+    for(i=0;i<N;i++)put(pool[i],list[i].id,1);
+  }else{
+    // تجميع حسب الجنس: كل طاولة لجنس واحد فقط
+    var bm=[],bf=[],bu=[];
+    list.forEach(function(s){var g=gOf[String(s.id)];if(g==='m')bm.push(s);else if(g==='f')bf.push(s);else bu.push(s);});
+    var mT=Math.ceil(bm.length/2),fT=Math.ceil(bf.length/2),labels=[];
+    for(i=0;i<mT;i++)labels.push('m');
+    for(i=0;i<fT;i++)labels.push('f');
+    for(i=labels.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));tmp=labels[i];labels[i]=labels[j];labels[j]=tmp;}
+    var used=Math.min(labels.length,NT);
+    for(i=0;i<used;i++){
+      var tb=tables[i],q=labels[i]==='m'?bm:bf;
+      var a1=q.shift();if(!a1)continue;
+      put(tb,a1.id,1);
+      var a2=q.shift();if(a2)put(tb,a2.id,2);
+    }
+    // الجنس غير المحدد: أولاً في المقاعد الفردية الفارغة، ثم في طاولات جديدة
+    var freeSlots=[];
+    for(i=0;i<used;i++){var tbf=tables[i];if(map[sk(tbf.r,tbf.t,1)]!=null&&map[sk(tbf.r,tbf.t,2)]==null)freeSlots.push(tbf);}
+    while(bu.length&&freeSlots.length){put(freeSlots.shift(),bu.shift().id,2);}
+    for(i=used;i<NT&&bu.length;i++){
+      var tbu=tables[i],u1=bu.shift();if(!u1)break;
+      put(tbu,u1.id,1);
+      var u2=bu.shift();if(u2)put(tbu,u2.id,2);
+    }
+    // الفائض (عند قلة الطاولات): يوضع في المقاعد الحرة المتبقية
+    var overflow=bm.concat(bf,bu);
+    if(overflow.length){
+      var slots=[];
+      for(i=0;i<NT;i++){
+        var tbs=tables[i];
+        if(map[sk(tbs.r,tbs.t,1)]==null){slots.push({tb:tbs,seat:1});slots.push({tb:tbs,seat:2});}
+        else if(map[sk(tbs.r,tbs.t,2)]==null)slots.push({tb:tbs,seat:2});
+      }
+      overflow.forEach(function(s){
+        if(!slots.length)return;
+        var g=gOf[String(s.id)],pick=-1,k;
+        for(k=0;k<slots.length;k++){
+          var tb2=slots[k].tb,occ=map[sk(tb2.r,tb2.t,1)];if(occ==null)occ=map[sk(tb2.r,tb2.t,2)];
+          if(occ==null){pick=k;break;}
+          var og=gOf[String(occ)]||'u';
+          if(g==='u'||og==='u'||og===g){pick=k;break;}
+        }
+        if(pick<0)pick=0;
+        var sl=slots[pick],tb3=sl.tb,o=map[sk(tb3.r,tb3.t,1)];if(o==null)o=map[sk(tb3.r,tb3.t,2)];
+        if(o!=null){var og2=gOf[String(o)]||'u';if(og2!=='u'&&g!=='u'&&og2!==g)mixed++;}
+        put(tb3,s.id,sl.seat);slots.splice(pick,1);
+      });
+    }
+  }
+  W.examMap=map;renderExam();
+  var n=Object.keys(map).length;
+  say('وُزِّع '+n+' متعلمًا على مقاعد الفرض — دون جمع الذكور والإناث في طاولة واحدة'+(mixed?(' (تعذّر فصل '+mixed+' لقلة الطاولات)'):'')+(n<N?(' — بقي '+(N-n)+' بلا مقعد: زد عدد الطاولات'):''));
 }
 async function examSave(){
   if(!W.classId)return say('اختر القسم أولًا');
