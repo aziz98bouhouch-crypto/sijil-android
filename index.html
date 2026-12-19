@@ -809,7 +809,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 
 <!-- STUDENT PROFILE -->
 <div id="studentProfile" class="page"><div class="pf-hero"><div class="pf-ava" id="pfAvatar">؟</div><div class="pf-hero-txt"><span class="badge">سجل المتعلم</span><h1 id="profileTitle">ملف المتعلم</h1><p id="profileMeta">اختر متعلمًا من السجل.</p></div></div>
-<div class="card"><div class="form"><div class="field"><label>الاسم الكامل</label><input id="pfName"></div><div class="field"><label>الجنس</label><select id="pfGender"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div class="field"><label>رقم مسار / المعرف</label><input id="pfCode"></div><div class="field"><label>الرمز الخاص بالبوابة</label><div style="display:flex;gap:6px"><input id="pfSecret" type="text" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="regenPortalSecret()" style="width:auto;padding:0 14px;margin:0">توليد</button></div><div class="muted" style="font-size:11px;margin-top:2px">يعرّف به التلميذ نفسه وحده — لا يُشاركه أحد.</div></div><div class="field"><label>القسم الحالي</label><select id="pfClass"></select></div><div class="field"><label>رقم هاتف ولي الأمر</label><input id="pfPhone" type="tel" placeholder="06XXXXXXXX"></div><div class="field"><label>الحالة</label><select id="pfStatus"><option value="active">نشط</option><option value="archived">مؤرشف</option></select></div><div class="field"><label>ملاحظات تربوية</label><textarea id="pfNotes" rows="5" placeholder="ملاحظات عامة خاصة بملف المتعلم"></textarea></div></div><div class="actions"><button class="btn primary" id="saveProfile">حفظ التعديلات</button><button class="btn" id="archiveProfile">تغيير الحالة</button><button class="btn danger" id="deleteProfile">حذف الملف نهائيًا</button><button class="btn" id="backStudents">العودة إلى السجل</button></div></div>
+<div class="card"><div class="form"><div class="field"><label>الاسم الكامل</label><input id="pfName"></div><div class="field"><label>الجنس</label><select id="pfGender"><option value="">غير محدد</option><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div class="field"><label>رقم مسار / المعرف</label><input id="pfCode"></div><div class="field"><label>الرمز الخاص بالبوابة</label><div style="display:flex;gap:6px"><input id="pfSecret" type="text" autocomplete="off" style="flex:1"><button class="btn" type="button" onclick="regenPortalSecret()" style="width:auto;padding:0 14px;margin:0">توليد</button></div><div class="muted" style="font-size:11px;margin-top:2px">يعرّف به التلميذ نفسه وحده — لا يُشاركه أحد.</div></div><div class="field"><label>القسم الحالي</label><select id="pfClass"></select></div><div class="field"><label>رقم هاتف ولي الأمر</label><input id="pfPhone" type="tel" placeholder="06XXXXXXXX"></div><div class="field"><label>الحالة</label><select id="pfStatus"><option value="active">نشط</option><option value="archived">مؤرشف</option></select></div><div class="field"><label>ملاحظات تربوية</label><textarea id="pfNotes" rows="5" placeholder="ملاحظات عامة خاصة بملف المتعلم"></textarea></div><div class="field" style="grid-column:1/-1"><label>احتياجات صحية للتوزيع في المقاعد (اختياري)</label><div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:4px"><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="pfVision"> ضعف البصر</label><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="pfHearing"> ضعف السمع</label><label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" id="pfShort"> قصر القامة</label></div><div class="muted" style="font-size:11px;margin-top:3px">تُستعمل في التوزيع التلقائي: تُمنح الأولوية للصفوف الأمامية. إن لم تُحدَّد لا يُؤخذ بها.</div></div></div><div class="actions"><button class="btn primary" id="saveProfile">حفظ التعديلات</button><button class="btn" id="archiveProfile">تغيير الحالة</button><button class="btn danger" id="deleteProfile">حذف الملف نهائيًا</button><button class="btn" id="backStudents">العودة إلى السجل</button></div></div>
 <div class="section-title"><h2>ملخص الملف</h2></div><div class="grid"><div class="card stat"><span class="muted">معرف داخلي</span><strong id="pfId">—</strong></div><div class="card stat"><span class="muted">تاريخ الإنشاء</span><strong id="pfCreated">—</strong></div><div class="card stat"><span class="muted">نقاط XP</span><strong id="pfXP">0</strong></div><div class="card stat"><span class="muted">الأوسمة</span><strong id="pfBadges">0</strong></div></div>
 <div class="section-title"><h2>الأوسمة المكتسبة</h2></div><div class="card" id="pfBadgeList"><p class="muted">لا توجد أوسمة بعد</p></div>
 <div class="section-title"><h2>🧠 فهم المتعلم — تشخيص وتوقعات وحلول</h2></div><div class="card"><p class="muted" style="margin:0 0 8px;font-size:12px">يحلّل البرنامج بيانات المتعلم (النتائج، الكفاءات، المواظبة، السلوك، المشاركة، الدفتر، الواجبات، الدافعية) ويبني صورة متعددة الأبعاد مع توقعات وحلول بيداغوجية ونفسية عملية. التوقعات تقديرية ومبنية على البيانات المسجّلة فقط.</p><div class="form"><div class="field"><label>الفترة</label><select id="pfInsightCycle"><option value="0">السنة الدراسية (كل البيانات)</option><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div></div><div class="actions"><button class="btn primary" id="genLearnerInsight">تحليل المتعلم وبناء الحلول</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="learnerInsightView"></div></div>
@@ -829,12 +829,12 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="tab-group"><button class="active" data-tab="attendance">الحضور والغياب</button><button data-tab="behavior">السلوك</button><button data-tab="participation">المشاركة في الأنشطة</button><button data-tab="notebook">العناية بالدفتر</button><button data-tab="homework">الواجبات</button><button data-tab="settings-points">نقط المتابعة</button><button data-tab="tracking-report">التقارير</button><button data-tab="seating">مقاعد الفصل</button></div>
 <div id="tab-seating" class="tab-content" style="display:none">
 <style>
-.seat-grid{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:6px}
-.seat-cols{display:flex;gap:12px;align-items:flex-start}
-.seat-col{flex:1 1 0;min-width:124px;display:flex;flex-direction:column;gap:8px}
-.seat-colhead{text-align:center;font-size:12px;font-weight:800;border:1px dashed var(--l);border-radius:10px;padding:5px 4px;display:flex;flex-direction:column;gap:2px}
+.seat-grid{display:flex;flex-direction:column;gap:6px;overflow:auto;padding:4px}
+.seat-cols{display:flex;flex-direction:row;gap:8px;align-items:stretch}
+.seat-col{flex:1 1 0;min-width:142px;display:flex;flex-direction:column;gap:6px}
+.seat-colhead{text-align:center;font-size:12px;font-weight:800;border:1px dashed var(--l);border-radius:10px;padding:4px 6px;display:flex;flex-direction:column;gap:2px}
 .seat-colhead small{font-weight:600;font-size:10px;opacity:.75}
-.seat-tbl{border:1px dashed var(--l);border-radius:10px;padding:4px}
+.seat-tbl{border:1px dashed var(--l);border-radius:10px;padding:3px}
 .seat-tno{display:block;text-align:center;font-size:10px;opacity:.7;margin-bottom:3px}
 .seat-pair{display:flex;gap:4px}
 .seat{flex:1;min-width:0;text-align:start;border:1px solid var(--l);background:var(--bg2);border-radius:8px;padding:5px 7px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
@@ -869,6 +869,20 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 </div>
 <p class="muted" style="margin:8px 0 0">تنبيه: ابدأ المسح من الصف المقابل لمكتبك ثم تقدّم صفًّا صفًّا نحوه. يُثبَّت كل تلميذ في أول مقعد فارغ حسب هذا الترتيب، وتُحفظ البيانات مع كل رمز.</p>
 <div id="seatStatus" class="muted" style="margin-top:6px"></div>
+</div>
+<div class="card">
+<div class="section-title" style="margin-top:0"><h2>التوزيع التلقائي للتلاميذ في القسم</h2></div>
+<div class="form three">
+<div class="field"><label>شكل التوزيع</label><select id="seatAutoShape">
+<option value="vertical">1 — التناوب الصفي (عمودي): أعمدة تتناوب بين الذكور والإناث</option>
+<option value="wings">2 — توزيع الجناحين (يمين/يسار): جناح للذكور وجناح للإناث</option>
+<option value="chess">3 — التوزيع الشطرنجي المتقاطع: تبادل قطري بين النوعين</option>
+<option value="quartet">4 — الشطرنجي الرباعي: تناوب كل كتلتين من الصفوف والطاولات</option>
+</select></div>
+</div>
+<p class="muted" style="margin:8px 0 0;font-size:12px">يرتّب التلاميذ تلقائيًا وفق الشكل المختار مع مراعاة: الفصل بين الجنسين في الطاولة المزدوجة، تقريب مثيري الشغب إلى مكتب الأستاذ وإجلاسهم بجانب منضبطين وتفريقهم، توزيع المتفوقين على الصفوف الأمامية والوسطى والخلفية ودمجهم مع المتعثرين، وإجلاس ذوي ضعف البصر أو السمع وقصار القامة في الصفوف الأمامية إن كانت مسجلة في ملف التلميذ.</p>
+<div class="actions"><button class="btn primary" id="seatAuto">🎲 توزيع تلقائي</button></div>
+<div id="seatAutoMsg" class="muted" style="margin-top:6px"></div>
 </div>
 <div class="card"><div class="seat-grid" id="seatGrid"></div></div>
 <div id="seatAnalysis"></div>
@@ -4122,7 +4136,7 @@ async function renderStudentProfile(){
  const d=await studentData(), s=d.students.find(x=>x.id===selectedStudentId); if(!s)return Router.go('students');
  const p=await profileGet(s.id)||{}; const mot=await DB.get('motivation',s.id)||{totalXp:0}; const badges=await DB.all('badges'); const studentBadges=badges.filter(b=>b.studentId===s.id);
  $('profileTitle').textContent=s.name;$('profileMeta').textContent='رقم مسار: '+s.externalId;try{const av=$('pfAvatar');if(av){av.textContent=(s.name||'?').trim().charAt(0);av.style.background='var(--brand-grad)'}}catch(e){}
- $('pfName').value=s.name||'';if($('pfGender'))$('pfGender').value=s.gender||autoGender(s.name)||'';$('pfCode').value=s.externalId||'';$('pfSecret').value=s.portalSecret||'';$('pfPhone').value=s.phone||'';$('pfStatus').value=s.status||'active';$('pfNotes').value=p.notes||'';
+ $('pfName').value=s.name||'';if($('pfGender'))$('pfGender').value=s.gender||autoGender(s.name)||'';$('pfCode').value=s.externalId||'';$('pfSecret').value=s.portalSecret||'';$('pfPhone').value=s.phone||'';$('pfStatus').value=s.status||'active';$('pfNotes').value=p.notes||'';if($('pfVision'))$('pfVision').checked=!!s.healthVision;if($('pfHearing'))$('pfHearing').checked=!!s.healthHearing;if($('pfShort'))$('pfShort').checked=!!s.healthShort;
  $('pfClass').innerHTML=d.classes.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');$('pfClass').value=s.classId||'';
  $('pfId').textContent=s.id;$('pfCreated').textContent=s.createdAt?new Date(s.createdAt).toLocaleDateString('ar-MA'):'—';$('pfXP').textContent=mot.totalXp||0;
  const badgeList=$('pfBadgeList'); if(studentBadges.length){badgeList.innerHTML=studentBadges.map(b=>{const def=BADGE_DEFS?.[b.badgeId];return def?'<span class="badge-icon '+def.color+'" style="font-size:16px;padding:4px 12px;margin:4px;">'+def.icon+' '+def.name+'</span>':'<span class="pill info">'+b.badgeId+'</span>';}).join(' ');}else{badgeList.innerHTML='<p class="muted">لم يتمكن هذا المتعلم من أوسمة بعد</p>';}
@@ -4139,7 +4153,8 @@ async function saveStudentProfile(){
  if(!name||!code||!classId)return toast('أكمل البيانات');
  if(students.some(x=>x.id!==s.id&&normExt(x.externalId)===normExt(code)))return toast('رقم المسار مستعمل لمتعلم آخر — ادمج السجلين من لوحة «تكرارات المتعلمين»');
  const c=d.classes.find(x=>x.id===classId); if(!c)return toast('القسم غير موجود');
- Object.assign(s,{name,externalId:code,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,gender,portalSecret:secret,status,updatedAt:now()});
+ const healthVision=!!($('pfVision')&&$('pfVision').checked),healthHearing=!!($('pfHearing')&&$('pfHearing').checked),healthShort=!!($('pfShort')&&$('pfShort').checked);
+ Object.assign(s,{name,externalId:code,classId,levelId:c.levelId,branchId:c.branchId,trackId:c.trackId,phone,gender,portalSecret:secret,status,healthVision,healthHearing,healthShort,updatedAt:now()});
  await DB.put('students',s);await profilePut({id:s.id,studentId:s.id,notes:$('pfNotes').value.trim(),updatedAt:now()});
  Bus.emit('student:updated',{id:s.id});toast('تم حفظ الملف');renderStudentProfile();
 }
@@ -15559,41 +15574,613 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "سجلات السلوك":["Registres du comportement","Behaviour records"],
 "الواجبات":["Devoirs","Homework"],
 "المتعلمون المتتبعون":["Élèves suivis","Tracked learners"],
+"أستاذ(ة) المادة / القسم":["Enseignant(e) de la matière / classe","Subject / class teacher"],
+"ولي(ة) الأمر":["Parent / tuteur","Parent / guardian"],
+"المعلومات الأساسية":["Informations de base","Basic information"],
+"قائمة النتائج":["Liste des résultats","Results list"],
+"إلى المتعلم(ة) المتميز(ة):":["À l'élève distingué(e) :","To the distinguished learner:"],
+"الأستاذ(ة) المشرف":["Enseignant(e) superviseur","Supervising teacher"],
+"مدير(ة) المؤسسة":["Directeur(trice) de l'établissement","School principal"],
+"لا توجد علامات مسجلة":["Aucune note enregistrée","No grades recorded"],
+"تعذّر حساب المعدلات":["Impossible de calculer les moyennes","Could not calculate averages"],
+"لا متعلمين بعد":["Aucun élève pour le moment","No learners yet"],
+"لا أنشطة مندمجة بعد":["Aucune activité intégrée pour le moment","No integrated activities yet"],
+"نقطة فرض مسجلة":["note d'épreuve enregistrée","test scores recorded"],
+"لا نقط فروض بعد":["Aucune note d'épreuve pour le moment","No test scores yet"],
+"متوسط النجاح في الفروض":["Moyenne de réussite aux épreuves","Average success in tests"],
+"نقطة بلغت العتبة":["note a atteint le seuil","score reached the threshold"],
+"تغطية الأنشطة المندمجة":["Couverture des activités intégrées","Integrated activities coverage"],
+"متعلمًا لديهم نقط أنشطة":["élèves ayant une note d'activité","learners with activity scores"],
+"لا توجد أقسام بها متعلمون":["Aucune classe avec des élèves","No classes with learners"],
+"% من متعلمي القسم":["% des élèves de la classe","% of class learners"],
+"المشاركة الفعالة (متوسط نقط الأنشطة المندمجة) · السلوكيات حسب النوع":["Participation active (moyenne des activités intégrées) · Comportements par type","Active participation (average integrated activity score) · Behaviours by type"],
+"لا توجد نقط أنشطة مندمجة بعد":["Aucune note d'activités intégrées pour le moment","No integrated activity scores yet"],
+"لا توجد سلوكيات مسجلة في هذه الدورة":["Aucun comportement enregistré pour cette session","No behaviours recorded in this term"],
+"لا توجد معدلات عامة بعد":["Aucune moyenne générale pour le moment","No overall averages yet"],
+"تعذّر حساب إحصاءات الدورات.":["Impossible de calculer les statistiques des sessions.","Could not calculate term statistics."],
+"لا توجد فروض بنقط بعد":["Aucune épreuve notée pour le moment","No graded tests yet"],
+"لا توجد فروض منجزة بنقط في":["Aucune épreuve réalisée et notée dans","No completed graded tests in"],
+"بقية الأقسام":["Autres classes","Other classes"],
+"الفرق":["Écart","Difference"],
+"تشخيصي":["Diagnostique","Diagnostic"],
+"دورة ":["Session ","Term "],
+"أعلى 25 من ":["Top 25 sur ","Top 25 of "],
+"متعلمًا — حسب صافي الرصيد":["élèves — selon le solde net","learners — by net balance"],
+"نسبة التحصل على معدل الأنشطة":["Taux d'obtention de la moyenne des activités","Rate of learners reaching the activity average"],
+"لا توجد بيانات كافية للمقارنة":["Données insuffisantes pour la comparaison","Not enough data to compare"],
+"المعدل العام (مرجّح بالمعاملات)":["Moyenne générale (pondérée par coefficients)","Overall average (weighted by coefficients)"],
+"التشخيص التربوي":["Diagnostic pédagogique","Educational diagnosis"],
+"الرسالة المرسلة: «السلام عليكم، بخصوص ":["Message envoyé : « Bonjour, concernant ","Message sent: « Hello, regarding "],
+"» — انقر فتح الكل لفتح جميع المحادثات (قد يُطلب السماح بالنوافذ المنبثقة).":["» — cliquez sur Tout ouvrir pour ouvrir toutes les conversations (une autorisation de fenêtres pop-up peut être demandée).","» — click Open all to open all conversations (pop-up permission may be requested)."],
+"⚠ غير مصنّف — لن يدخل التوزيع الذكي":["⚠ Non classé — n'entrera pas dans la répartition intelligente","⚠ Unclassified — will not enter smart distribution"],
+"لا توجد دروس مطابقة — صنّف الدرس أو فعّل «إظهار غير المصنّفة»":["Aucune leçon correspondante — classez la leçon ou activez « Afficher les non classées »","No matching lessons — classify the lesson or enable « Show unclassified »"],
+"أدخل عنوانًا واحدًا على الأقل":["Saisissez au moins un titre","Enter at least one title"],
+"أُضيف":["Ajouté","Added"],
+"درسًا":["leçon(s)","lesson(s)"],
+"باك":["Bac","Bac"],
+"جذوع":["Troncs communs","Common cores"],
+"جذع":["Tronc commun","Common core"],
+"بك":["Bac","Bac"],
+"مشتركه":["Tronc commun","Common core"],
+"تاهيلي":["Qualifiant","High school"],
+"اعدادي":["Collégial","Middle school"],
+"اعداديه":["Collégial","Middle school"],
+"تجاه":["Ignorer","Ignore"],
+"— المستوى —":["— Niveau —","— Level —"],
+"— الشعبة —":["— Branche —","— Branch —"],
+"— المسلك —":["— Filière —","— Track —"],
+"السلك / المستوى / الشعبة / المسلك":["Cycle / niveau / branche / filière","Cycle / level / branch / track"],
+"إضافة الدروس":["Ajouter des leçons","Add lessons"],
+"— كل المستويات —":["— Tous les niveaux —","— All levels —"],
+"— كل الشعب —":["— Toutes les branches —","— All branches —"],
+"— كل المسالك —":["— Toutes les filières —","— All tracks —"],
+"حصص/أسبوع":["Séances/semaine","Periods/week"],
+"حُفظت المادة الأساسية للمعلم":["Matière principale de l'enseignant enregistrée","Teacher's main subject saved"],
+"عند تغيير عدد الحصص تُضاف حصص جديدة تلقائيًا بجوار سابقتها — عدّل أوقاتها ثم احفظ.":["Lors d'un changement du nombre de séances, de nouvelles séances sont ajoutées automatiquement après les précédentes — modifiez leurs horaires puis enregistrez.","When the number of periods changes, new periods are added automatically after the previous ones — adjust their times, then save."],
+"الوضع الليلي مفعّل":["Mode sombre activé","Dark mode enabled"],
+"الوضع النهاري مفعّل":["Mode clair activé","Light mode enabled"],
+"تم تجاوز الحد — انتظر":["Limite dépassée — patientez","Limit exceeded — wait"],
+"لم يُضبط اسم مستخدم بعد — ثبّت الحماية من صفحة الإعدادات":["Aucun nom d'utilisateur défini — activez la protection depuis la page Paramètres","No username set yet — set up protection in Settings"],
+"مرحبًا،":["Bonjour,","Hello,"],
+"اسم المستخدم أو كلمة المرور غير صحيحة — متبقي":["Nom d'utilisateur ou mot de passe incorrect — restant","Incorrect username or password — remaining"],
+"محاولة":["tentative(s)","attempt(s)"],
+"القفل التلقائي — أدخل بياناتك للمتابعة":["Verrouillage automatique — saisissez vos identifiants pour continuer","Auto-lock — enter your credentials to continue"],
+"⚠️ رُصد":["⚠️ Détecté","⚠️ Detected"],
+"محتوى مشبوه في البيانات — راجع قائمة الفحص":["Contenu suspect dans les données — consultez la liste de vérification","Suspicious content in the data — check the scan list"],
+"مشتبه به":["Suspect","Suspicious"],
+"رُصد":["Détecté","Detected"],
+"محتوى مشبوه":["Contenu suspect","Suspicious content"],
+"الفحص سليم — لا توجد مخاطر":["Vérification OK — aucun risque","Scan clean — no risks"],
+"لم يُنفَّذ بعد":["Pas encore exécuté","Not run yet"],
+"حدد اسم المستخدم لتشغيل القفل":["Définissez un nom d'utilisateur pour activer le verrou","Set a username to enable the lock"],
+"كلمة المرور قصيرة — 4 رموز على الأقل":["Mot de passe trop court — au moins 4 caractères","Password too short — at least 4 characters"],
+"فعّل القفل باسم المستخدم أولاً":["Activez d'abord le verrou avec un nom d'utilisateur","First enable the lock with a username"],
+"البرنامج مقفل — أدخل بياناتك للمتابعة":["Application verrouillée — saisissez vos identifiants pour continuer","App locked — enter your credentials to continue"],
+"المادة النشطة:":["Matière active :","Active subject:"],
+"لا توجد مواد في قاعدة البيانات بعد.":["Aucune matière dans la base de données pour le moment.","No subjects in the database yet."],
+"مادة تدريسية — تُطبَّق تلقائيًا في كل الوظائف":["Matière enseignée — appliquée automatiquement partout","Teaching subject — applied automatically everywhere"],
+"تم الحفظ — لم تُحدَّد مادة (ستطلبها الوظائف)":["Enregistré — aucune matière sélectionnée (les fonctions la demanderont)","Saved — no subject selected (functions will ask for it)"],
+"لا عناصر هنا بعد — استعمل زر «إضافة».":["Aucun élément pour le moment — utilisez le bouton « Ajouter ».","No items yet — use the « Add » button."],
+"المواد مكوّن أخير — لا يمكن إضافة أبناء لها":["Les matières sont des composantes finales — impossible d'y ajouter des sous-éléments","Subjects are leaf components — cannot add children"],
+"مكوّنات المادة (افصل بـ«،»)":["Composantes de la matière (séparées par « , »)","Subject components (separated by « , »)"],
+"تمت إضافة العنصر":["Élément ajouté","Item added"],
+"سيُحذف معه ":["Sera supprimé avec lui : ","Will be deleted along with: "],
+" عناصر تابعة.":[" éléments associés."," related items."],
+"هذا الإجراء نهائي.":["Cette action est définitive.","This action is final."],
+"لا يمكن — العنصر في طرف الترتيب":["Impossible — l'élément est à l'extrémité de l'ordre","Impossible — the item is at the end of the order"],
+"تعذّر تحميل المنهاج.":["Impossible de charger le programme.","Could not load the curriculum."],
+"عام — كل الأقسام والمستويات":["Général — toutes les classes et niveaux","General — all classes and levels"],
+"انقر خانة فارغة لتمنع التدريس فيها (🚫). وانقر خانة فيها حصة لتعليمها 🟧 ثم اضغط «🪄 توزيع المتاح» لنقلها إلى أول خانة مسموحة.":["Cliquez sur une case vide pour y interdire l'enseignement (🚫). Cliquez sur une case contenant une séance pour la marquer 🟧, puis cliquez sur « 🪄 Répartir les disponibles » pour la déplacer vers la première case autorisée.","Click an empty cell to block teaching there (🚫). Click a cell with a period to mark it 🟧, then click « 🪄 Distribute available » to move it to the first allowed cell."],
+"انقر حصة لاختيارها، فتُظلَّل الخانات الممكنة (فارغة عندك، غير ممنوعة، وفارغة في استعمال القسم). انقر المظللة للنقل، أو انقر حصة أخرى للتبادل.":["Cliquez sur une séance pour la sélectionner : les cases possibles sont surlignées (vides chez vous, non bloquées et vides dans l'emploi de la classe). Cliquez sur une case surlignée pour déplacer, ou sur une autre séance pour échanger.","Click a period to select it: possible cells are highlighted (free for you, not blocked, and free in the class timetable). Click a highlighted cell to move, or another period to swap."],
+"🟧 عُلّمت هذه الحصة للنقل — اضغط «🪄 توزيع المتاح»":["🟧 Cette séance est marquée pour déplacement — cliquez sur « 🪄 Répartir les disponibles »","🟧 This period is marked for moving — click « 🪄 Distribute available »"],
+"أُلغي تعليم النقل":["Marquage de déplacement annulé","Move mark removed"],
+"رُفع المنع عن الخانة":["Blocage retiré de la case","Block removed from cell"],
+"🚫 الخانة ممنوعة الآن":["🚫 Case désormais bloquée","🚫 Cell now blocked"],
+"⚠️ لا يمكن التبادل: أحد القسمين مشغول في الخانة الأخرى":["⚠️ Échange impossible : l'une des classes est occupée dans l'autre case","⚠️ Swap not possible: one class is busy in the other cell"],
+"🔄 تبادلت الحصتان":["🔄 Les deux séances ont été échangées","🔄 The two periods were swapped"],
+"🚫 هذه الخانة ممنوعة لديك — ارفع المنع بالنقر عليها في وضع «🚫 منع»":["🚫 Cette case est bloquée pour vous — retirez le blocage en cliquant dessus en mode « 🚫 Bloquer »","🚫 This cell is blocked for you — remove the block by clicking it in « 🚫 Block » mode"],
+"لا يمكن النقل إلى خانة فيها حصة: استخدم التبادل بالنقر على الحصة الأخرى":["Impossible de déplacer vers une case occupée : utilisez l'échange en cliquant sur l'autre séance","Cannot move to a cell with a period: use swap by clicking the other period"],
+"🟧 مطلوب للنقل":["🟧 À déplacer","🟧 Needs moving"],
+"خانة مرفوضة":["case refusée","rejected cell"],
+"معلّمة للنقل":["marquée pour déplacement","marked for moving"],
+"خانة مخالفة لاستعمال القسم":["case en conflit avec l'emploi de la classe","cell conflicting with class timetable"],
+"⚠️ انحراف:":["⚠️ Écart :","⚠️ Deviation:"],
+"— اضغط 📌 ل'اعتماد الجديد":["— cliquez sur 📌 pour valider le nouveau","— click 📌 to accept the new"],
+"— اضغط 📌 لاعتماد الجديد":["— cliquez sur 📌 pour valider le nouveau","— click 📌 to accept the new"],
+"يومًا":["jour(s)","day(s)"],
+"زمان الأستاذ":["Emploi du temps de l'enseignant","Teacher timetable"],
+"ملء خانة":["Remplir une case","Fill a cell"],
+"لا أُدرّس هنا":["Je n'enseigne pas ici","I do not teach here"],
+"نقل وتبادل":["Déplacer et échanger","Move and swap"],
+"توزيع المتاح":["Répartir les disponibles","Distribute available"],
+"تثبيت العدد":["Fixer le nombre","Set the count"],
+"حفظ اللوحة":["Enregistrer le tableau","Save the board"],
+"لا توجد حصص مسجلة":["Aucune séance enregistrée","No periods recorded"],
+"لا توجد حصص بانتظار التعويض.":["Aucune séance en attente de rattrapage.","No periods awaiting make-up."],
+"اقتراح فتحات":["Suggérer des créneaux","Suggest slots"],
+"لا توجد حصص ناقصة بانتظار التعويض.":["Aucune séance manquante en attente de rattrapage.","No missing periods awaiting make-up."],
+"توزيع تلقائي":["Répartition automatique","Automatic distribution"],
+"توزيع ذكي":["Répartition intelligente","Smart distribution"],
+"إعادة التوليد":["Régénérer","Regenerate"],
+"إدخال جماعي":["Saisie groupée","Bulk entry"],
+"النظام وسير الحصة":["Ordre et déroulement du cours","Order and lesson flow"],
+"إحداث ضجيج":["Faire du bruit","Making noise"],
+"النوم داخل الفصل":["Dormir en classe","Sleeping in class"],
+"التأخر عن دخول الحصة":["Retard à l'entrée du cours","Late to enter class"],
+"الخروج من الفصل دون استئذان":["Sortir de classe sans permission","Leaving class without permission"],
+"استعمال ساعات ذكية أو سماعات أذن":["Utiliser une montre connectée ou des écouteurs","Using a smartwatch or earphones"],
+"الواجبات والمتطلبات":["Devoirs et exigences","Homework and requirements"],
+"عدم إنجاز التمارين":["Ne pas faire les exercices","Not completing exercises"],
+"عدم أو التخلف عن كتابة الدروس":["Ne pas écrire ou être en retard dans la prise des leçons","Not writing or falling behind in lesson notes"],
+"الاحترام والآداب":["Respect et savoir-vivre","Respect and manners"],
+"التهديد أو السخرية من الآخرين":["Menacer ou se moquer des autres","Threatening or mocking others"],
+"تنمر أو تحرش":["Harcèlement ou intimidation","Bullying or harassment"],
+"تنمر إلكتروني أو منشورات مسيئة":["Cyberharcèlement ou publications offensantes","Cyberbullying or offensive posts"],
+"ملابس أو مظهر غير لائق":["Tenue ou apparence inappropriée","Inappropriate clothing or appearance"],
+"إتلاف ممتلكات الغير أو المدرسة":["Détérioration des biens d'autrui ou de l'école","Damaging others' or school property"],
+"الأكل أو الشرب داخل الفصل":["Manger ou boire en classe","Eating or drinking in class"],
+"مضغ العلكة أو إلقاء بقاياها":["Mâcher du chewing-gum ou jeter les restes","Chewing gum or throwing leftovers"],
+"الممنوعات الخطيرة":["Interdictions graves","Serious prohibitions"],
+"تصوير أو تسجيل دون إذن":["Filmer ou enregistrer sans autorisation","Filming or recording without permission"],
+"حيازة أسلحة أو أدوات خطرة":["Détenir des armes ou objets dangereux","Possessing weapons or dangerous objects"],
+"تدخين أو حيازة سجائر/مخدرات":["Fumer ou détenir cigarettes/drogues","Smoking or possessing cigarettes/drugs"],
+"دعاية سياسية أو خطاب كراهية":["Propagande politique ou discours de haine","Political propaganda or hate speech"],
+"حيازة هاتف أو جهاز إلكتروني في قاعة الامتحان أو الفرض":["Détenir un téléphone ou appareil électronique en salle d'examen ou d'épreuve","Possessing a phone or electronic device in the exam or test room"],
+"أخرى…":["Autre…","Other…"],
+"(اكتبها في الخانة المجاورة)":["(à préciser dans le champ voisin)","(write it in the next field)"],
+"اختياري — خصم من المجموع (مثال: -5 لخصم 5 نقاط)":["Facultatif — déduction du total (ex. : -5 pour déduire 5 points)","Optional — deducted from the total (e.g. -5 to deduct 5 points)"],
+"اختياري — إن تُترك فارغًا تُغذَّى نقطة السلوك":["Facultatif — si vide, le point de comportement est utilisé","Optional — if empty, the behaviour point is used"],
+"المحظورون من التنقيط —":["Exclus de la notation —","Blocked from grading —"],
+"تبرير ورفع الحظر":["Justifier et lever le blocage","Justify and unblock"],
+"لا أحد محظورًا في ":["Personne n'est bloqué le ","No one is blocked on "],
+"الدفتر":["Cahier","Notebook"],
+"بلا أي سجل دفتر":["Sans aucun enregistrement de cahier","No notebook record"],
+"عرض الملخص":["Voir le résumé","Show summary"],
+"إلغاء التصفية":["Annuler le filtre","Clear filter"],
+"العرض التفصيلي لكل سجل هو الجدول أسفل — للعودة إلى الملخص استعمل «عرض الملخص».":["L'affichage détaillé de chaque enregistrement est le tableau ci-dessous — pour revenir au résumé, utilisez « Voir le résumé ».","Detailed view of each record is in the table below — to return to the summary, use « Show summary »."],
+"لا يوجد متعلم مطابق للتصفية الحالية في هذا القسم — اختر «كل الأقسام» لعرض البقية.":["Aucun élève ne correspond au filtre actuel dans cette classe — choisissez « Toutes les classes » pour voir le reste.","No learner matches the current filter in this class — choose « All classes » to see the rest."],
+"بعد الأجل":["Après l'échéance","After deadline"],
+"سبب الرفض":["Motif du refus","Reason for rejection"],
+"✔ اعتماد الإنجاز":["✔ Valider le travail","✔ Approve the work"],
+"📷 طلب إعادة الإرسال":["📷 Demander un nouvel envoi","📷 Request resubmission"],
+"حذف الإرسال":["Supprimer l'envoi","Delete submission"],
+"إنجاز مصوّر —":["Travail photographié —","Photo submission —"],
+"↩ العودة إلى المعاينة":["↩ Retour à l'aperçu","↩ Back to preview"],
+"حذف إنجاز مصوّر":["Supprimer un travail photographié","Delete a photo submission"],
+"📷 مراجعة":["📷 Réviser","📷 Review"],
+"✔ اعتماد":["✔ Valider","✔ Approve"],
+"تأكيد الرفض":["Confirmer le refus","Confirm rejection"],
+"📷 إنجازات المتعلمين — المراجعة والاعتماد":["📷 Travaux des élèves — révision et validation","📷 Learner work — review and approval"],
+"تصفير":["Réinitialiser","Reset"],
+"بلا أجل":["Sans échéance","No deadline"],
+"الأجل:":["Échéance :","Deadline:"],
+"📷 إنجاز مُرسَل":["📷 Travail envoyé","📷 Submission sent"],
+"تسليم متأخر":["Remise en retard","Late submission"],
+"تم التسليم":["Remis","Submitted"],
+"حالة التسليم":["État de remise","Submission status"],
+"وقت التسليم":["Heure de remise","Submission time"],
+"سلّم في الأجل":["Remis dans les délais","Submitted on time"],
+"سلّم متأخرًا":["Remis en retard","Submitted late"],
+"لم يسلّم":["Non remis","Not submitted"],
+"غياب غير مبرر":["Absence injustifiée","Unexcused absence"],
+"استدعاء ولي أمر التلميذ(ة)":["Convocation du parent de l'élève","Learner's parent summons"],
+"موجّه إلى السيد(ة) ولي(ة) الأمر":["Adressé à Madame/Monsieur le parent","Addressed to the parent"],
+"المعني:":["Concerné :","Regarding:"],
+"الحارس العام":["Surveillant général","Supervisor"],
+"السيد المدير":["Monsieur le directeur","The principal"],
+"ولي أمر التلميذ(ة)":["Parent de l'élève","Learner's parent"],
+"لا توجد سجلات غياب أو تأخر لهذا المتعلم":["Aucun enregistrement d'absence ou de retard pour cet élève","No absence or lateness records for this learner"],
+"لا توجد سلوكيات سلبية لهذا التلميذ":["Aucun comportement négatif pour cet élève","No negative behaviours for this learner"],
+"تم حذف السجل":["Enregistrement supprimé","Record deleted"],
+"التلميذ":["Élève","Learner"],
+"المخزن":["Stockage","Storage"],
+"جارٍ تجهيز الطباعة…":["Préparation de l'impression…","Preparing print…"],
+"تعذّر تجهيز الطباعة":["Impossible de préparer l'impression","Could not prepare print"],
+"تم إرسال التقرير إلى الطابعة":["Rapport envoyé à l'imprimante","Report sent to printer"],
+"أُلغيت الطباعة":["Impression annulée","Print cancelled"],
+"تم تجهيز الملف — اختر طابعة أو «حفظ كـ PDF»":["Fichier prêt — choisissez une imprimante ou « Enregistrer en PDF »","File ready — choose a printer or « Save as PDF »"],
+"الأيام":["Jours","Days"],
+"موقوف":["Suspendu","Suspended"],
+"الدرس الحالي / المقبل":["Leçon actuelle / suivante","Current / next lesson"],
+"اسم المتعلم الكامل":["Nom complet de l'élève","Learner full name"],
+"⚠️ خطأ في الواجهة:":["⚠️ Erreur d'interface :","⚠️ Interface error:"],
+"لا توجد سجلات غياب.":["Aucun enregistrement d'absence.","No absence records."],
+"تطبيق القواعد على السجلات القديمة":["Appliquer les règles aux anciens enregistrements","Apply rules to old records"],
+"تقرير استدعاء ولي أمر التلميذ":["Rapport de convocation du parent de l'élève","Learner's parent summons report"],
+"موجّه إلى السيد المدير — تحت إشراف السيد الحارس العام":["Adressé à Monsieur le directeur — sous la supervision du surveillant général","Addressed to the principal — under the supervisor's authority"],
+"أُنشئ التقرير السلوكي لـ":["Rapport comportemental généré pour","Behaviour report generated for"],
+"مشاركة التقرير":["Partager le rapport","Share report"],
+"نسخ نص التقرير إلى الحافظة (سطح المكتب)":["Texte du rapport copié dans le presse-papiers (bureau)","Report text copied to clipboard (desktop)"],
+"تعذّرت المشاركة":["Partage impossible","Sharing failed"],
+"التاريخ والجغرافيا":["Histoire-Géographie","History and Geography"],
+"📄 نص":["📄 Texte","📄 Text"],
+"🖼️ صورة":["🖼️ Image","🖼️ Image"],
+"🗺️ خريطة":["🗺️ Carte","🗺️ Map"],
+"📋 جدول":["📋 Tableau","📋 Table"],
+"📅 خط زمني بسيط":["📅 Frise chronologique simple","📅 Simple timeline"],
+"🕰️ خط زمني مركب":["🕰️ Frise chronologique composée","🕰️ Compound timeline"],
+"🌳 خطاطة":["🌳 Schéma","🌳 Diagram"],
+"🥧 مبيان دائري":["🥧 Diagramme circulaire","🥧 Pie chart"],
+"🌓 مبيان نصف دائري":["🌓 Diagramme semi-circulaire","🌓 Half-pie chart"],
+"📊 مبيان بالأعمدة":["📊 Diagramme en barres","📊 Bar chart"],
+"📈 مبيان بالمنحنى":["📈 Courbe","📈 Line chart"],
+"المؤسسة: ثانوية عمر بن الخطاب التأهيلية":["Établissement : Lycée qualifiant Omar Ibn Al-Khattab","School: Omar Ibn Al-Khattab High School"],
+"وثيقة 1: نص":["Document 1 : texte","Document 1: text"],
+"تمثل الوثيقة الأولى معطيات حول الموضوع. اقرأها بتمعّن ثم أجب عن الأسئلة.":["Le premier document présente des données sur le sujet. Lisez-le attentivement puis répondez aux questions.","The first document presents data on the topic. Read it carefully, then answer the questions."],
+"بتصرف من مرجع مدرسي":["Adapté d'un manuel scolaire","Adapted from a school textbook"],
+"وثيقة 2: جدول إحصائي":["Document 2 : tableau statistique","Document 2: statistical table"],
+"القيمة 1":["Valeur 1","Value 1"],
+"القيمة 2":["Valeur 2","Value 2"],
+"انطلاقًا من الوثيقة 1، عيّن ثلاث أفكار أساسية وردت فيها.":["À partir du document 1, dégagez trois idées principales.","From document 1, identify three main ideas."],
+"انطلاقًا من الوثيقة 2، صِف تطور الظاهرة ثم استخلص نتيجة.":["À partir du document 2, décrivez l'évolution du phénomène puis tirez une conclusion.","From document 2, describe how the phenomenon evolved, then draw a conclusion."],
+"أكمل ما يلي: ___ هي العملية التي ... ويبرز ذلك في الوثيقة ___.":["Complétez : ___ est l'opération qui ... et cela apparaît dans le document ___.","Complete: ___ is the process that ... and this appears in document ___."],
+"اعتمادًا على معطيات الوثائق ومكتسباتك، اكتب موضوعًا مقاليًا تراعي فيه المقدمة والعرض والخاتمة.":["À partir des données des documents et de vos acquis, rédigez un sujet de dissertation en respectant l'introduction, le développement et la conclusion.","Using the documents and what you have learned, write an essay with an introduction, body and conclusion."],
+"الموضوع الأول: … (اكتب هنا نص الموضوع الأول)":["Sujet 1 : … (rédigez ici le texte du premier sujet)","Topic 1: … (write the first topic here)"],
+"الموضوع الثاني: … (اكتب هنا نص الموضوع الثاني)":["Sujet 2 : … (rédigez ici le texte du deuxième sujet)","Topic 2: … (write the second topic here)"],
+"الامتحان الموحد":["Examen unifié","Unified exam"],
+"وثيقة 2: صورة / خريطة":["Document 2 : image / carte","Document 2: image / map"],
+"وثيقة 3: جدول":["Document 3 : tableau","Document 3: table"],
+"المعطى 1":["Donnée 1","Data 1"],
+"المعطى 2":["Donnée 2","Data 2"],
+"عرّف المفاهيم الواردة في الوثيقة 1.":["Définissez les concepts du document 1.","Define the concepts in document 1."],
+"حلّل معطيات الوثيقة 2 وحدّد دلالتها.":["Analysez les données du document 2 et précisez leur portée.","Analyse the data in document 2 and explain its meaning."],
+"قارن بين معطيات الوثيقة 3 مع ما درسته.":["Comparez les données du document 3 avec ce que vous avez étudié.","Compare the data in document 3 with what you have studied."],
+"اكتب في أحد الموضوعات الآتية موضوعًا مقاليًا مبنيًا على الوثائق:":["Rédigez une dissertation sur l'un des sujets suivants en vous appuyant sur les documents :","Write an essay on one of the following topics, based on the documents:"],
+"النص: عنوان النص":["Texte : titre du texte","Text: title of the text"],
+"اكتب نص الانطلاق هنا…":["Rédigez ici le texte de départ…","Write the starting text here…"],
+"بتصرف":["Adapté","Adapted"],
+"اشرح المفردات الآتية حسب سياق النص: …":["Expliquez les mots suivants selon le contexte du texte : …","Explain the following words according to the text context: …"],
+"حدّد الفكرة المحورية للنص وأبرز أفكاره الأساسية.":["Dégagez l'idée centrale du texte et ses idées essentielles.","Identify the main idea of the text and its key ideas."],
+"اختر الإجابة الصحيحة:":["Choisissez la bonne réponse :","Choose the correct answer:"],
+"اعتمادًا على فهمك للنص، اكتب إنشاءً متكاملًا (مقدمة، عرض، خاتمة).":["À partir de votre compréhension du texte, rédigez une composition complète (introduction, développement, conclusion).","Based on your understanding of the text, write a full composition (introduction, body, conclusion)."],
+"التمرين الأول: أدرس تطور الدالة f المعرّفة بـ f(x)=…":["Exercice 1 : étudier les variations de la fonction f définie par f(x)=…","Exercise 1: study the variation of the function f defined by f(x)=…"],
+"التمرين الثاني: بيّن أنّ … ثم استنتج…":["Exercice 2 : montrer que … puis déduire…","Exercise 2: show that … then deduce…"],
+"اختر الجواب الصحيح:":["Choisissez la bonne réponse :","Choose the correct answer:"],
+"أكمل: تسمى النقطة … بـ ___ عندما ___.":["Complétez : le point … est appelé ___ lorsque ___.","Complete: point … is called ___ when ___."],
+"وثيقة 1: نتائج التجربة":["Document 1 : résultats de l'expérience","Document 1: experiment results"],
+"المعطى":["Donnée","Data"],
+"الأنبوب 1":["Tube 1","Tube 1"],
+"الأنبوب 2":["Tube 2","Tube 2"],
+"الأنبوب 3":["Tube 3","Tube 3"],
+"من التجربة":["De l'expérience","From the experiment"],
+"وثيقة 2: مبيان النتائج":["Document 2 : graphique des résultats","Document 2: results chart"],
+"انطلاقًا من الوثيقة 1، استخرج النتيجة المستخلصة.":["À partir du document 1, dégagez le résultat obtenu.","From document 1, state the result obtained."],
+"فسّر معطيات الوثيقة 2.":["Interprétez les données du document 2.","Explain the data in document 2."],
+"تتحول الطاقة في الخلية إلى ___ بفضل ___.":["L'énergie dans la cellule se transforme en ___ grâce à ___.","Energy in the cell is converted into ___ thanks to ___."],
+"وثيقة":["Document","Document"],
+"السؤال":["Question","Question"],
+"تم تطبيق القالب — أكمل النصوص الوثائق والأسئلة":["Modèle appliqué — complétez les textes, documents et questions","Template applied — complete the texts, documents and questions"],
+"المصدر / المرجع":["Source / référence","Source / reference"],
+"محتوى الوثيقة":["Contenu du document","Document content"],
+"الصورة":["Image","Image"],
+"التسمية التوضيحية":["Légende","Caption"],
+"الأحداث (تاريخ — تسمية)":["Événements (date — libellé)","Events (date — label)"],
+"➕ حدث":["➕ Événement","➕ Event"],
+"السلاسل الزمنية المركبة":["Frises chronologiques composées","Compound timelines"],
+"➕ سلسلة":["➕ Série","➕ Series"],
+"خطاطة (مسافة = مستوى، كل سطر عقدة)":["Schéma (espace = niveau, une ligne par nœud)","Diagram (space = level, one node per line)"],
+"الأصناف (تسمية — قيمة)":["Catégories (libellé — valeur)","Categories (label — value)"],
+"➕ صنف":["➕ Catégorie","➕ Category"],
+"المراحل (مفصولة بفاصلة)":["Étapes (séparées par une virgule)","Stages (comma-separated)"],
+"السلاسل":["Séries","Series"],
+"الشكل في الورقة":["Forme sur la copie","Form on the paper"],
+"من الحجم العام":["Taille générale","General size"],
+"حجم الوثيقة (العرض) —":["Taille du document (largeur) —","Document size (width) —"],
+"من 0٪ إلى 400٪ من عرض الورقة — اتركه فارغًا لاتّباع «الحجم العام» فوق المعاينة.":["De 0 % à 400 % de la largeur de la page — laissez vide pour suivre la « Taille générale » au-dessus de l'aperçu.","From 0% to 400% of the page width — leave empty to follow the « General size » above the preview."],
+"موقع الوثيقة في الورقة":["Position du document sur la copie","Document position on the paper"],
+"حجم خط الوثيقة":["Taille de police du document","Document font size"],
+"درجة اللون (سواد الحبر)":["Niveau de contraste (noirceur de l'encre)","Contrast level (ink darkness)"],
+"— 100٪ عادي، وأقلّ منه يخفّف السواد لتوفير الحبر، وأكثر يعمّق الأوراق الباهتة":["— 100 % normal ; moins atténue l'encre pour économiser, plus fonce les copies pâles","— 100% normal; lower lightens ink to save it, higher darkens faded copies"],
+"المطلب غير محدد":["Exigence non définie","Requirement not set"],
+"الوثيقة المرتبطة":["Document associé","Linked document"],
+"الوثيقة ":["Document ","Document "],
+"الموضوع الإنشائي":["Sujet de dissertation","Essay topic"],
+"السؤال (انطلاقًا من الوثيقة):":["Question (à partir du document) :","Question (from the document):"],
+"نص السؤال (استعمل ___ للفراغ):":["Texte de la question (utilisez ___ pour un blanc) :","Question text (use ___ for a blank):"],
+"مقدمة سؤال الاختيار:":["Introduction de la question à choix :","Multiple-choice question intro:"],
+"نص السؤال:":["Texte de la question :","Question text:"],
+"الخيارات (علّم الإجابة الصحيحة — تظهر في سلم التنقيط)":["Options (cochez la bonne réponse — affichée dans le barème)","Options (mark the correct answer — shown in the answer key)"],
+"الخيار":["Option","Option"],
+"الإجابة الصحيحة":["Bonne réponse","Correct answer"],
+"التمهيد (تقديم للأستاذ يظهر قبل المواضيع)":["Préambule (introduction pour l'enseignant, avant les sujets)","Preamble (teacher intro shown before topics)"],
+"المواضيع المقترحة (يكتب المتعلم في أحدها)":["Sujets proposés (l'élève en rédige un)","Proposed topics (learner writes on one)"],
+"إظهار «رقم الموضوع» ليكتبه المتعلم":["Afficher le « numéro du sujet » à écrire par l'élève","Show the « topic number » for the learner to write"],
+"موضوع واحد = سؤال مقالي عادي؛ موضوعان أو ثلاثة = اختيار. تظهر مطبوعة بتباعد ضيّق.":["Un sujet = question de dissertation simple ; deux ou trois = choix. Ils apparaissent imprimés avec un interligne réduit.","One topic = a standard essay question; two or three = a choice. They print with tight spacing."],
+"العدد المقترح من الكلمات":["Nombre de mots conseillé","Suggested word count"],
+"توجيه للتلميذ":["Consigne pour l'élève","Instruction for the learner"],
+"فضاء الإجابة (مم) —":["Espace de réponse (mm) —","Answer space (mm) —"],
+"شكل الفضاء":["Forme de l'espace","Space style"],
+"0 = بلا فضاء؛ اتركه فارغًا لاتّباع الإعداد العام فوق المعاينة.":["0 = sans espace ; laissez vide pour suivre le réglage général au-dessus de l'aperçu.","0 = no space; leave empty to follow the general setting above the preview."],
+"الإجابة النموذجية وعناصر التنقيط (تظهر في سلم التنقيط فقط)":["Réponse modèle et éléments de barème (affichés dans le barème seulement)","Model answer and marking points (shown in the answer key only)"],
+"لا يوجد نموذج":["Aucun modèle","No template"],
+"نُسخ النموذج — اضغط «حفظ» لتخزينه":["Modèle copié — cliquez sur « Enregistrer » pour le stocker","Template copied — click « Save » to store it"],
+"فشل التصدير:":["Échec de l'export :","Export failed:"],
+"الملف ليس نموذج امتحان صالحًا":["Le fichier n'est pas un modèle d'examen valide","The file is not a valid exam template"],
+"(مستورد)":["(importé)","(imported)"],
+"تم استيراد النموذج — راجعه ثم اضغط «حفظ»":["Modèle importé — vérifiez-le puis cliquez sur « Enregistrer »","Template imported — review it, then click « Save »"],
+"فشل الاستيراد:":["Échec de l'import :","Import failed:"],
+"تعذّر قراءة الملف":["Impossible de lire le fichier","Could not read the file"],
+"لا يوجد نموذج للعن الحذف":["Aucun modèle à supprimer","No template to delete"],
+"حذف النموذج الحالي نهائيًا؟":["Supprimer définitivement le modèle actuel ?","Delete the current template permanently?"],
+"تم إرجاع الحجم إلى التلقائي":["Taille remise sur automatique","Size reset to automatic"],
+"حدّد حجمًا أولًا":["Définissez d'abord une taille","Set a size first"],
+"طُبّق الحجم":["Taille appliquée","Size applied"],
+"٪ على كل الوثائق":["% à tous les documents","% to all documents"],
+"أُلغي فضاء الإجابة":["Espace de réponse annulé","Answer space cleared"],
+"حدّد الارتفاع أولًا":["Définissez d'abord la hauteur","Set the height first"],
+"طُبّق فضاء الإجابة":["Espace de réponse appliqué","Answer space applied"],
+"مم على كل الأسئلة":["mm à toutes les questions","mm to all questions"],
+"اختر قالبًا أولًا":["Choisissez d'abord un modèle","Choose a template first"],
+"سيُستبدل النموذج الحالي بالقالب — متابعة؟":["Le modèle actuel sera remplacé par le modèle prédéfini — continuer ?","The current template will be replaced by the preset — continue?"],
+"أنشئ نموذج الامتحان أولًا":["Créez d'abord le modèle d'examen","Create the exam template first"],
+"تعذّر تجهيز الأوراق في":["Impossible de préparer les copies dans","Could not prepare the papers in"],
+"لا يوجد متعلمون في الأقسام المختارة":["Aucun élève dans les classes sélectionnées","No learners in the selected classes"],
+"— تعذّر قسم:":["— classe en échec :","— failed class:"],
+"— تعذّر":["— échec","— failed"],
+"تعذّر التوليد:":["Échec de la génération :","Generation failed:"],
+"❓":["❓","❓"],
+"🗝️ سلم التنقيط وعناصر الإجابة — وثيقة خاصة بالأستاذ(ة)":["🗝️ Barème et éléments de réponse — document réservé à l'enseignant(e)","🗝️ Marking scheme and answer key — teacher's copy"],
+"الجزء الأول: الوثائق":["Partie 1 : documents","Part 1: documents"],
+"الوثيقة رقم ":["Document n° ","Document no. "],
+"الجزء الثاني: الأسئلة":["Partie 2 : questions","Part 2: questions"],
+"وثائق ملحقة":["Documents annexes","Annex documents"],
+"الخيار الصحيح:":["Bonne réponse :","Correct answer:"],
+"الإجابة:":["Réponse :","Answer:"],
+"عناصر الإجابة والتنقيط:":["Éléments de réponse et barème :","Answer key and marking:"],
+"(انطلاقًا من الوثيقة رقم ":["(à partir du document n° ","(from document no. "],
+"(اختر الإجابة الصحيحة)":["(choisissez la bonne réponse)","(choose the correct answer)"],
+"(قيم العبارة)":["(évaluez l'affirmation)","(judge the statement)"],
+"(أكمل الفراغات)":["(complétez les blancs)","(fill in the blanks)"],
+"السؤال ":["Question ","Question "],
+"غير صحيح":["Faux","Incorrect"],
+"اكتب موضوعك هنا…":["Rédigez votre sujet ici…","Write your essay here…"],
+"عدد الكلمات: حوالي":["Nombre de mots : environ","Word count: about"],
+"السؤال رقم":["Question n°","Question no."],
+"مرتبط بوثيقة محذوفة أو غير محددة — حدّد الوثيقة.":["Lié à un document supprimé ou non défini — précisez le document.","Linked to a deleted or undefined document — set the document."],
+"مرتبط بوثيقة مخفية — لن تظهر في الورقة.":["Lié à un document masqué — n'apparaîtra pas sur la copie.","Linked to a hidden document — will not appear on the paper."],
+"مرتبط بوثيقة حجمها 0٪ (مخفية) — لن تظهر.":["Lié à un document de taille 0 % (masqué) — n'apparaîtra pas.","Linked to a 0% size document (hidden) — will not appear."],
+"سؤال الاختيار رقم":["Question à choix n°","Multiple-choice question no."],
+"يحتاج خيارين على الأقل.":["Nécessite au moins deux options.","Needs at least two options."],
+"لم تُحدَّد الإجابة الصحيحة لسؤال الاختيار رقم":["La bonne réponse n'est pas définie pour la question à choix n°","Correct answer not set for multiple-choice question no."],
+"— مهم لسلم التنقيط.":["— important pour le barème.","— important for the answer key."],
+"هناك خيار فارغ في سؤال الاختيار رقم":["Une option est vide dans la question à choix n°","An option is empty in multiple-choice question no."],
+"لم تُحدَّد الإجابة الصحيحة لسؤال صح/خطأ رقم":["La bonne réponse n'est pas définie pour la question vrai/faux n°","Correct answer not set for true/false question no."],
+"نقطة السؤال رقم":["Note de la question n°","Mark of question no."],
+"— المعتاد /20 أو /10. راجع توزيع النقط إن أردت.":["— habituellement /20 ou /10. Vérifiez le barème si besoin.","— usually /20 or /10. Check the mark allocation if needed."],
+"بعض الأسئلة بدون إجابة نموذجية — سلم التنقيط سيخرج ناقصًا.":["Certaines questions n'ont pas de réponse modèle — le barème sera incomplet.","Some questions have no model answer — the answer key will be incomplete."],
+"النموذج سليم وجاهز للطباعة والتصدير.":["Le modèle est valide et prêt pour l'impression et l'export.","The template is valid and ready to print and export."],
+"صورة غير مرفوعة":["Image non importée","Image not uploaded"],
+"لا يوجد أحداث":["Aucun événement","No events"],
+"لا توجد سلاسل":["Aucune série","No series"],
+"لا توجد قيم":["Aucune valeur","No values"],
+"أدخل المراحل ثم السلاسل":["Saisissez les étapes puis les séries","Enter the stages, then the series"],
+"سيُفتح خيار الطباعة — اختر «حفظ كـ PDF»":["L'option d'impression va s'ouvrir — choisissez « Enregistrer en PDF »","The print dialog will open — choose « Save as PDF »"],
+"تعذّرت الطباعة —":["Impression impossible —","Print failed —"],
+"تعذّرت الطباعة داخل التطبيق — سيُفتح مستند مستقل":["Impression impossible dans l'application — un document autonome va s'ouvrir","Print failed in the app — a standalone document will open"],
+"اسمح بالنوافذ المنبثقة ثم أعد المحاولة":["Autorisez les fenêtres pop-up puis réessayez","Allow pop-ups, then try again"],
+"تعذّر فتح نافذة الطباعة:":["Impossible d'ouvrir la fenêtre d'impression :","Could not open the print window:"],
+"أضف سؤالًا واحدًا على الأقل قبل الطباعة":["Ajoutez au moins une question avant d'imprimer","Add at least one question before printing"],
+"تم إرسال الورقة إلى الطابعة":["Copie envoyée à l'imprimante","Paper sent to printer"],
+"تعذّرت الطباعة الأصلية — سيُفتح مستند مستقل":["Impression native impossible — un document autonome va s'ouvrir","Native print failed — a standalone document will open"],
+"تعذّرت الطباعة:":["Impression impossible :","Print failed:"],
+"لا يوجد نموذج جاهز للتصدير":["Aucun modèle prêt à exporter","No template ready to export"],
+"المسح الجماعي غير متاح في هذه النسخة":["Le scan groupé n'est pas disponible dans cette version","Bulk scan is not available in this version"],
+"حُفظت نافذة الغياب —":["Fenêtre d'absence enregistrée —","Absence window saved —"],
+"— متفرغ":["— libre","— free"],
+"فعّل يومًا واحدًا على الأقل":["Activez au moins un jour","Enable at least one day"],
+"حدّد من وإلى للفترة":["Définissez le début et la fin de la période","Set the period start and end"],
+"يجب أن تكون بعد بدايتها":["Doit être après le début","Must be after the start"],
+"حُفظت بنية الأسبوع بأوقاتها":["Structure de la semaine enregistrée avec ses horaires","Week structure saved with its times"],
+"أُلغيت العملية":["Opération annulée","Operation cancelled"],
+"PDF يتطلب النسخة المثبّتة — استعمل الطباعة":["Le PDF nécessite la version installée — utilisez l'impression","PDF requires the installed version — use print"],
+"أضف أسئلة أولًا":["Ajoutez d'abord des questions","Add questions first"],
+"حدّد تلميذًا واحدًا على الأقل":["Sélectionnez au moins un élève","Select at least one learner"],
+"لا يوجد متعلمون":["Aucun élève","No learners"],
+"الأعمدة (افصل بفاصلة)":["Colonnes (séparées par une virgule)","Columns (comma-separated)"],
+"الصفوف (كل سطر صف، افصل الخلايا بـ |)":["Lignes (une par ligne, cellules séparées par |)","Rows (one per line, cells separated by |)"],
+"علّم الإجابة الصحيحة":["Cochez la bonne réponse","Mark the correct answer"],
+"← رجوع للمنشئ":["← Retour au générateur","← Back to builder"],
+"سؤالًا":["question(s)","question(s)"],
+"تُولَّد ورقة إجابة مستقلة لكل متعلم (مربعات تُملأ + رمز QR ومعلومات تعريفية + علامات زوايا للتصحيح الآلي). حدّد التلاميذ الذين تريد طباعة أوراقهم فقط.":["Une feuille de réponse indépendante est générée pour chaque élève (cases à cocher + QR et informations + repères de coins pour la correction automatique). Sélectionnez seulement les élèves dont vous voulez imprimer les feuilles.","A separate answer sheet is generated for each learner (bubbles to fill + QR and details + corner marks for auto-grading). Select only the learners whose sheets you want to print."],
+"أضف أسئلة أولًا في منشئ الامتحان.":["Ajoutez d'abord des questions dans le générateur d'examen.","Add questions first in the exam builder."],
+"معاينة ورقة أول تلميذ محدد — سيتم طباعة":["Aperçu de la feuille du premier élève sélectionné — impression de","Preview of the first selected learner's sheet — printing"],
+"ورقة من":["feuille(s) sur","sheet(s) of"],
+"لم تحدد أي تلميذ — حدّد واحدًا على الأقل لتظهر المعاينة وتُتاح الطباعة.":["Aucun élève sélectionné — sélectionnez-en au moins un pour afficher l'aperçu et activer l'impression.","No learner selected — select at least one to show the preview and enable printing."],
+"صورة غير صالحة":["Image invalide","Invalid image"],
+"إخفاق مرتفع":["Échec élevé","High failure"],
+"الكفاية المرتبطة":["Compétence associée","Linked competency"],
+"أجابوا":["Ont répondu","Answered"],
+"الحكم":["Jugement","Verdict"],
+"الأخضر ≥70% · البرتقالي 50–69% · الأحمر <50% — الأسئلة الحمراء مرشّحة لربطها بالكفاءات المتعثرة.":["Vert ≥70 % · Orange 50–69 % · Rouge <50 % — les questions rouges sont à relier aux compétences en difficulté.","Green ≥70% · Orange 50–69% · Red <50% — red questions should be linked to weak competencies."],
+"صحيحة":["Correcte","Correct"],
+"متعددة":["Multiples","Multiple"],
+"فارغة":["Vide","Empty"],
+"تعذّر تحديد الزوايا":["Impossible de détecter les coins","Could not detect corners"],
+"مراجعة النتائج (":["Révision des résultats (","Results review ("],
+"صورة · ":["image · ","image · "],
+"معتمدة)":["validée(s))","approved)"],
+"اعتماد":["Validation","Approve"],
+"الملف":["Fichier","File"],
+"راجع العلامات المتعددة/الفارغة يدويًا قبل الحفظ. تُحسب النقطة آليًا من مفتاح الإجابات، ويمكن إسناد متعلم يدويًا عند تعذّر قراءة QR.":["Vérifiez manuellement les marques multiples/vides avant d'enregistrer. La note est calculée automatiquement depuis le corrigé, et un élève peut être attribué manuellement si le QR est illisible.","Check multiple/empty marks manually before saving. The score is calculated automatically from the answer key, and a learner can be assigned manually if the QR cannot be read."],
+"(ارفعها للعلامات الخفيفة، اخفضها لتجنب الشطب)":["(augmentez pour les marques claires, diminuez pour éviter la rature)","(raise for faint marks, lower to avoid crossing)"],
+"تُحفظ النقطة الإجمالية في سجل الفروض للدورة المحددة":["La note globale est enregistrée dans le registre des épreuves pour la session choisie","Total score is saved in the tests record for the selected term"],
+"تُوزَّع النقاط على الكفاءات حسب أوزانها وتُغذّي actSum20":["Les points sont répartis entre les compétences selon leurs poids et alimentent actSum20","Points are distributed across competencies by weight and feed actSum20"],
+"تُحفَظ نتائج كل كفاية في diagnostic_results دون المساس بالنقاط الرسمية":["Les résultats de chaque compétence sont enregistrés dans diagnostic_results sans toucher aux notes officielles","Each competency result is saved in diagnostic_results without touching official grades"],
+"الغاية:":["Finalité :","Purpose:"],
+"اسحب صور النماذج المملوءة هنا، أو":["Glissez ici les images des feuilles remplies, ou","Drag filled sheet images here, or"],
+"اضغط للاختيار":["cliquez pour choisir","click to choose"],
+"(عدة صور دفعة واحدة)":["(plusieurs images à la fois)","(multiple images at once)"],
+"جارٍ تصحيح الصور… يرجى الانتظار.":["Correction des images en cours… veuillez patienter.","Grading images… please wait."],
+"اختر امتحانًا فيه أسئلة":["Choisissez un examen avec des questions","Choose an exam with questions"],
+"لا توجد نتائج معتمدة للحفظ":["Aucun résultat validé à enregistrer","No approved results to save"],
+"اربط الأسئلة بالكفاءات أولًا من منشئ الامتحان":["Associez d'abord les questions aux compétences depuis le générateur d'examen","First link the questions to competencies in the exam builder"],
+"لا يوجد مخطط كفاءات محفوظ لهذا القسم والمادة — عرّفه من «التشخيص ← إعداد كفاءات المادة»":["Aucun schéma de compétences enregistré pour cette classe et matière — définissez-le dans « Diagnostic ← Configuration des compétences »","No competency scheme saved for this class and subject — define it in « Diagnosis ← Subject competencies setup »"],
+"أنشطة مندمجة —":["Activités intégrées —","Integrated activities —"],
+"QCM مدمج —":["QCM intégré —","Integrated QCM —"],
+"تم تحديث الأنشطة المندمجة (actSum20) لـ":["Activités intégrées (actSum20) mises à jour pour","Integrated activities (actSum20) updated for"],
+"QCM تشخيصي —":["QCM diagnostique —","Diagnostic QCM —"],
+"حُفظت":["Enregistré","Saved"],
+"نتيجة كفاية تشخيصية — لا تمسّ نقاط الفروض أو الأنشطة":["Résultat de compétence diagnostique — ne modifie pas les notes des épreuves ou activités","Diagnostic competency result — does not change test or activity scores"],
+"حذف النموذج المصحح يزيل تقويمه وجميع نقطه من التقويم والنتائج نهائيًا.":["Supprimer le modèle corrigé supprime définitivement son évaluation et toutes ses notes du calendrier et des résultats.","Deleting the graded template permanently removes its assessment and all its scores from the calendar and results."],
+"تم حذف النموذج المصحح و":["Modèle corrigé supprimé et","Graded template deleted and"],
+"فشل الحذف:":["Échec de la suppression :","Delete failed:"],
+"مسح كل نتائج التصحيح الحالية (":["Effacer tous les résultats de correction actuels (","Clear all current grading results ("],
+")؟":[") ?",")?"],
+"حذف النموذج المصحح «":["Supprimer le modèle corrigé « ","Delete graded template « "],
+"» وكل نقطه (":["» et toutes ses notes (","» and all its scores ("],
+") من التقويم والنتائج؟":[") du calendrier et des résultats ?",") from the calendar and results?"],
+"حدد «الغاية من الاختبار» أولًا":["Choisissez d'abord la « Finalité du test »","First choose the « Test purpose »"],
+"تعذّر الحفظ:":["Échec de l'enregistrement :","Save failed:"],
+"حذف هذا الامتحان؟":["Supprimer cet examen ?","Delete this exam?"],
+"ذكرى المسيرة الخضراء":["Anniversaire de la Marche verte","Green March anniversary"],
+"عيد الاستقلال":["Fête de l'Indépendance","Independence Day"],
+"فاتح السنة الميلادية":["Nouvel An grégorien","New Year's Day"],
+"ذكرى تقديم وثيقة الاستقلال":["Anniversaire du Manifeste de l'Indépendance","Independence Manifesto anniversary"],
+"فاتح السنة الأمازيغية":["Nouvel An amazigh","Amazigh New Year"],
+"عيد الشغل":["Fête du Travail","Labour Day"],
+"» من اللائحة؟":["» de la liste ?","» from the list?"],
+"(عطلة مدمجة — لن تظهر مجددًا)":["(congé intégré — n'apparaîtra plus)","(built-in holiday — will not reappear)"],
+"ستعود حصصها إلى «غير منجزة» إن كانت ملغاة.":["Ses séances redeviendront « non faites » si elles étaient annulées.","Its sessions return to « not done » if cancelled."],
+"— تتمة":["— suite","— continued"],
+"كل الخطط":["Tous les plans","All plans"],
+"حصص أخرى / متابعة (بدون مكوّن)":["Autres séances / suivi (sans composante)","Other sessions / follow-up (no component)"],
+"مدّد السنة أو زد الحصص الأسبوعية":["Prolongez l'année ou augmentez les séances hebdomadaires","Extend the year or increase weekly periods"],
+"الحالة محسوبة تلقائيًا من حصص تتبع الحصص المرتبطة بهذا البند":["Statut calculé automatiquement à partir des séances de suivi liées à cet élément","Status calculated automatically from tracking sessions linked to this item"],
+"فيه عطلة:":["Congé : ","Holiday: "],
+"تقويم":["Évaluation","Assessment"],
+"تحصيلي":["Acquis","Attainment"],
+"فائض":["Excédent","Surplus"],
+"مراجعة":["Révision","Review"],
+"لا توجد دروس لهذه المادة — أضفها من قسم الدروس أو اكتبها في الإدخال الجماعي":["Aucune leçon pour cette matière — ajoutez-les depuis la section Leçons ou saisissez-les en saisie groupée","No lessons for this subject — add them from Lessons or enter them in bulk"],
+"راجع بنود الخطة وعدّلها حسب الحاجة ثم اضغط «توزيع تلقائي» للاعتماد":["Vérifiez et ajustez les lignes du plan si besoin, puis cliquez sur « Répartition automatique » pour valider","Review and adjust the plan items as needed, then click « Automatic distribution » to confirm"],
+"التوزيع الذكي جهّز مسودة الخطة —":["La répartition intelligente a préparé un brouillon du plan —","Smart distribution prepared a plan draft —"],
+"بند محتوى":["ligne de contenu","content item"],
+"بندًا لم يجد خانة":["ligne(s) sans créneau","item(s) with no slot"],
+"راجعها ثم وزّع":["vérifiez-la puis répartissez","review it, then distribute"],
+"مقترح من الاستعمال:":["Suggestion basée sur l'emploi du temps :","Suggestion from the timetable:"],
+"الاقتراح مبني على عدد الحصص الفعلية للمادة في هذا المسار":["La suggestion est basée sur le nombre réel de séances de la matière dans cette filière","The suggestion is based on the actual number of subject periods in this track"],
+"حُذفت الخطة وفُكّت روابط حصصها":["Plan supprimé et liens de ses séances retirés","Plan deleted and its session links removed"],
+"فُتحت الخطة":["Plan ouvert","Plan opened"],
+"سُجّل بدء الإنجاز — الأسبوع السابق اعتُبر منجزًا":["Début de réalisation enregistré — la semaine précédente est considérée faite","Progress start recorded — the previous week is considered done"],
+"وُزِّع":["Réparti","Assigned"],
+"✦ زجاجي 2.0: مُفعّل — إلغاء":["✦ Verre 2.0 : activé — annuler","✦ Glass 2.0: enabled — cancel"],
+"✧ جرّب التصميم الزجاجي 2.0":["✧ Essayez le design Verre 2.0","✧ Try the Glass 2.0 design"],
+"▦ التنسيق الذكي: مُفعّل — إلغاء":["▦ Mise en forme intelligente : activée — annuler","▦ Smart layout: enabled — cancel"],
+"▥ فعّل التنسيق الذكي للبطاقات":["▥ Activer la mise en forme intelligente des cartes","▥ Enable smart card layout"],
+"المواكبة":["Accompagnement","Support"],
+"انقر أي خانة لملئها: اختر القسم ثم المادة (تُعرض موادك في ذلك القسم). «":["Cliquez sur une case pour la remplir : choisissez la classe puis la matière (vos matières de cette classe sont affichées). « ","Click a cell to fill it: choose the class then the subject (your subjects for that class are shown). « "],
+"إفراغ» يخليها.":["Vider » la vide.","Clear » empties it."],
+"إجمالي حصصك:":["Total de vos séances :","Total of your periods:"],
+"اختر قسمًا أولًا لعرض استعماله.":["Choisissez d'abord une classe pour afficher son emploi du temps.","First choose a class to show its timetable."],
+"عطلة: عطلة بينية خريفية":["Congé : vacances intermédiaires d'automne","Holiday: autumn mid-term break"],
+"مشغول في هذه الخانة حسب جدوله":["Occupé dans cette case selon son emploi du temps","Busy in this cell according to their timetable"],
+"✔️ نُقلت الحصة إلى":["✔️ Séance déplacée vers","✔️ Period moved to"],
+"لا توجد خانة ممكنة لهذا القسم: جرّب يومًا آخر أو أفرغ خانة أو ارفع 🚫":["Aucune case possible pour cette classe : essayez un autre jour, videz une case ou retirez 🚫","No possible cell for this class: try another day, clear a cell or remove 🚫"],
+"الخانة فارغة — استعمل «➕ ملء خانة» لإضافة حصة":["Case vide — utilisez « ➕ Remplir une case » pour ajouter une séance","Empty cell — use « ➕ Fill a cell » to add a period"],
+"معلّمة":["Marquée","Marked"],
+"تعارض مع القسم":["Conflit avec la classe","Conflicts with the class"],
+"لا شيء ينقل: لا حصص معلّمة 🟧 ولا تعارض ⚠️":["Rien à déplacer : aucune séance marquée 🟧 ni conflit ⚠️","Nothing to move: no marked periods 🟧 or conflicts ⚠️"],
+"نُقلت":["Déplacée(s)","Moved"],
+"حصة إلى أول خانة مسموحة (فارغة عندك وغير ممنوعة وفارغة في استعمال القسم).":["séance(s) vers la première case autorisée (libre chez vous, non bloquée et libre dans l'emploi de la classe).","period(s) to the first allowed cell (free for you, not blocked and free in the class timetable)."],
+"كل الخانات الممكنة ممتلئة":["Toutes les cases possibles sont occupées","All possible cells are full"],
+"ارفع 🚫 عن بعض الخانات أو أفرغ خانة ثم أعد المحاولة، أو ارجع «↶ تراجع».":["Retirez 🚫 de certaines cases ou videz une case puis réessayez, ou revenez via « ↶ Annuler ».","Remove 🚫 from some cells or clear a cell then try again, or go back via « ↶ Undo »."],
+"✔️ نُقلت":["✔️ Déplacées","✔️ Moved"],
+"حصة إلى الخانات المتاحة، وعدد الحصص لم يتغيّر":["séance(s) vers les cases disponibles, le nombre de séances n'a pas changé","period(s) to available cells, the number of periods did not change"],
+"↶ رجعنا خطوة":["↶ Retour d'une étape","↶ One step back"],
+"📌 ثُبّت العدد:":["📌 Nombre fixé :","📌 Count set:"],
+"💾 حُفظ استعمال زمان الأستاذ":["💾 Emploi du temps de l'enseignant enregistré","💾 Teacher timetable saved"],
+"— ومُزامت":["— et synchronisé","— and synced"],
+"⚠️ تعارض مع استعمال القسم":["⚠️ Conflit avec l'emploi de la classe","⚠️ Conflict with class timetable"],
+"هذه الحصص موضوعة في خانات يرى استعمال القسم أنها مشغولة. إن كان جدول القسم هو الصحيح فالأفضل «إلغاء» ونقل الحصة؛ وإن كان جدول القسم أنقص من الواقع فاحفظ رغم ذلك.":["Ces séances sont placées dans des cases que l'emploi de la classe voit occupées. Si l'emploi de la classe est correct, mieux vaut « Annuler » et déplacer la séance ; s'il lui manque des séances, enregistrez quand même.","These periods are placed in cells that the class timetable shows as busy. If the class timetable is correct, better « Cancel » and move the period; if it is missing periods, save anyway."],
+"حفظ رغم التعارض":["Enregistrer malgré le conflit","Save despite conflict"],
+"عدد الحصص الأسبوعية لـ":["Nombre de séances hebdomadaires pour","Weekly periods for"],
+"حُفظ استعمال زمان القسم":["Emploi du temps de la classe enregistré","Class timetable saved"],
+"لا توجد حصص للأستاذ هذا اليوم":["Aucune séance pour l'enseignant ce jour","No periods for the teacher today"],
+"(الحصص ملغاة)":["(séances annulées)","(periods cancelled)"],
+"حصة من استعمال الأستاذ ومُثبِّت":["séance(s) de l'emploi de l'enseignant et fixée(s)","period(s) from teacher timetable and locked"],
+"لم تُحدَّث أي حصة":["Aucune séance mise à jour","No periods updated"],
+"حُذفت الحصة":["Séance supprimée","Period deleted"],
+"لا توجد فتحة ملائمة":["Aucun créneau approprié","No suitable slot"],
+"الحصة غير موجودة":["Séance introuvable","Period not found"],
+"أكمل القسم والمادة والتاريخ":["Complétez la classe, la matière et la date","Complete the class, subject and date"],
+"يتعارض مع حصة مسجّلة بالفعل في نفس القسم والتاريخ والفترة":["Entre en conflit avec une séance déjà enregistrée pour la même classe, date et période","Conflicts with a period already recorded for the same class, date and slot"],
+"حُدِّثت الحصة":["Séance mise à jour","Period updated"],
+"الفترة مشغولة ذلك اليوم":["La période est occupée ce jour-là","The slot is busy that day"],
+"الفتحات المتاحة (أقرب موعد أولًا — قسم متفرغ وأستاذ متفرغ وبلا حصة مسجلة):":["Créneaux disponibles (le plus proche d'abord — classe libre, enseignant libre et sans séance enregistrée) :","Available slots (nearest first — class free, teacher free and no recorded period):"],
+"لا توجد فتحة ملائمة — القسم أو الأستاذ مشغول في كل الفترات المتاحة.":["Aucun créneau approprié — la classe ou l'enseignant est occupé sur toutes les périodes disponibles.","No suitable slot — class or teacher is busy in all available periods."],
+"اختيرت الفتحة — راجع ثم «تسجيل حصة دعم»":["Créneau choisi — vérifiez puis « Enregistrer une séance de soutien »","Slot selected — check then « Record a support session »"],
+"أكمل بيانات حصة الدعم":["Complétez les données de la séance de soutien","Complete the support session details"],
+"— أُعد بتاريخ":["— établi le","— prepared on"],
+"لا توجد حصص تعويض أو دعم مسجّلة بعد.":["Aucune séance de rattrapage ou de soutien enregistrée pour le moment.","No make-up or support sessions recorded yet."],
+"استعمال زمان الحصص التعويضية وحصص الدعم":["Emploi du temps des séances de rattrapage et de soutien","Timetable of make-up and support sessions"],
+"القسم: ":["Classe : ","Class: "],
+"تعذّر إنشاء PDF:":["Impossible de créer le PDF :","Could not create PDF:"],
+"تعذّر إنشاء PDF":["Impossible de créer le PDF","Could not create PDF"],
+"كافة_الأقسام":["toutes_les_classes","all_classes"],
+"التحديث داخل التطبيق غير متاح في هذا الإصدار — ثبّت الإصدار الجديد مرة واحدة ثم ستعمل التحديثات القادمة داخل التطبيق.":["La mise à jour dans l'application n'est pas disponible dans cette version — installez une fois la nouvelle version, puis les prochaines mises à jour fonctionneront dans l'application.","In-app update is not available in this version — install the new version once, then future updates will work in-app."],
+"إنقاص الوزن":["Diminuer le poids","Decrease weight"],
+"استيراد من قسم آخر (نفس المادة والسلك)":["Importer depuis une autre classe (même matière et cycle)","Import from another class (same subject and cycle)"],
+"حدد القسم والمادة، ثم أدخل كفاءات المادة وأوزانها. يجب أن يساوي مجموع الأوزان":["Choisissez la classe et la matière, puis saisissez les compétences de la matière et leurs poids. La somme des poids doit être égale à","Choose the class and subject, then enter the subject's competencies and weights. The weights must add up to"],
+"تمامًا. النتائج التشخيصية تُحفظ في مخزن مستقل ولا تمسّ نقط المراقبة المستمرة.":["exactement. Les résultats diagnostiques sont enregistrés dans un stockage séparé et ne touchent pas les notes d'évaluation continue.","exactly. Diagnostic results are saved in a separate store and do not affect continuous assessment grades."],
+"⚖️ توزيع متساوٍ للنقط":["⚖️ Répartition égale des points","⚖️ Equal point distribution"],
+"اضغط «استيراد من قسم آخر» لعرض الأقسام التي لها مخطط جاهز لنفس المادة والسلك.":["Cliquez sur « Importer depuis une autre classe » pour afficher les classes ayant un schéma prêt pour la même matière et le même cycle.","Click « Import from another class » to list classes with a ready scheme for the same subject and cycle."],
+"⚙️ إنشاء الشبكة الآن":["⚙️ Créer le réseau maintenant","⚙️ Create the grid now"],
+"نشاط الدعم المقترح":["Activité de soutien proposée","Suggested support activity"],
+"معاينة الطباعة":["Aperçu avant impression","Print preview"],
+"جارٍ تجهيز PDF…":["Préparation du PDF…","Preparing PDF…"],
+"التوزيع التلقائي للتلاميذ في القسم":["Répartition automatique des élèves en classe","Automatic distribution of students in class"],
+"شكل التوزيع":["Forme de répartition","Distribution shape"],
+"1 — التناوب الصفي (عمودي): أعمدة تتناوب بين الذكور والإناث":["1 — Alternance en colonnes : colonnes alternant garçons et filles","1 — Column alternation: columns alternating boys and girls"],
+"2 — توزيع الجناحين (يمين/يسار): جناح للذكور وجناح للإناث":["2 — Répartition en deux ailes (droite/gauche) : une aile pour les garçons, une pour les filles","2 — Two-wing distribution (right/left): one wing for boys, one for girls"],
+"3 — التوزيع الشطرنجي المتقاطع: تبادل قطري بين النوعين":["3 — Répartition en damier croisé : alternance diagonale entre les deux sexes","3 — Crossed checkerboard: diagonal alternation between the two sexes"],
+"4 — الشطرنجي الرباعي: تناوب كل كتلتين من الصفوف والطاولات":["4 — Damier par quatre : alternance par blocs de deux rangées et deux tables","4 — Quartet checkerboard: alternation per blocks of two rows and two desks"],
+"يرتّب التلاميذ تلقائيًا وفق الشكل المختار مع مراعاة: الفصل بين الجنسين في الطاولة المزدوجة، تقريب مثيري الشغب إلى مكتب الأستاذ وإجلاسهم بجانب منضبطين وتفريقهم، توزيع المتفوقين على الصفوف الأمامية والوسطى والخلفية ودمجهم مع المتعثرين، وإجلاس ذوي ضعف البصر أو السمع وقصار القامة في الصفوف الأمامية إن كانت مسجلة في ملف التلميذ.":["Place les élèves automatiquement selon la forme choisie en respectant : la séparation des sexes à la table double, le rapprochement des perturbateurs du bureau de l'enseignant à côté d'élèves disciplinés et leur dispersion, la répartition des meilleurs élèves entre rangées avant, centrale et arrière avec tutorat par les pairs, et la priorité aux rangées avant pour les élèves ayant une faiblesse visuelle ou auditive ou de petite taille si ces informations sont renseignées dans leur dossier.","Arranges students automatically in the chosen shape while respecting: gender separation at double desks, placing troublemakers near the teacher's desk next to disciplined students and spreading them out, balancing high achievers across front, middle and back rows with peer tutoring, and giving front-row priority to students with weak sight, weak hearing or short stature if recorded in their file."],
+"🎲 توزيع تلقائي":["🎲 Répartition automatique","🎲 Automatic distribution"],
+"احتياجات صحية للتوزيع في المقاعد (اختياري)":["Besoins de santé pour la répartition des places (optionnel)","Health needs for seat distribution (optional)"],
+"ضعف البصر":["Faible vue","Weak sight"],
+"ضعف السمع":["Faible audition","Weak hearing"],
+"قصر القامة":["Petite taille","Short stature"],
+"تُستعمل في التوزيع التلقائي: تُمنح الأولوية للصفوف الأمامية. إن لم تُحدَّد لا يُؤخذ بها.":["Utilisés dans la répartition automatique : priorité aux rangées avant. Si non renseignés, ils ne sont pas pris en compte.","Used in automatic distribution: priority for front rows. If not set, they are ignored."],
+"تم التوزيع التلقائي":["Répartition automatique effectuée","Automatic distribution done"],
+"الدورة الاولى":["1ère session","1st term"],
 };
 var LANG='ar';
 function rd(){try{var s=JSON.parse(localStorage.getItem('coreSettings')||'{}')||{};var l=s.lang;return(l==='fr'||l==='en')?l:'ar'}catch(e){return'ar'}}
 function applyAll(){try{scan(document.body)}catch(e){}}
 function fixTitle(){try{var t=document.title,i=t.lastIndexOf(' \u2014 ');if(i>0){var tail=t.slice(i+3),w=tr(tail);if(w!==tail)document.title=t.slice(0,i+3)+w;}}catch(e){}}
-function tr(ar){if(!ar)return ar;var dk=dig(ar),e=D[dk]||D[ar]||dd()[dk];if(!e)return LANG==='ar'?dk:punct(dk);var w=dig(LANG==='ar'?ar:(e[LANG==='fr'?0:1]||ar));return LANG==='ar'?w:punct(w);}
+function tr(ar){if(!ar)return ar;var dk=dig(ar),e=D[dk]||D[ar]||dd()[dk];if(!e){var rk=rv()[dk];if(rk){if(LANG==='ar')return rk;var re=D[rk];return punct(dig(re?(re[LANG==='fr'?0:1]||rk):rk));}return LANG==='ar'?dk:punct(dk);}var w=dig(LANG==='ar'?ar:(e[LANG==='fr'?0:1]||ar));return LANG==='ar'?w:punct(w);}
 function skipEl(el){try{return !!(el&&el.closest&&el.closest('script,style,textarea,noscript,[data-no-i18n],[contenteditable="true"]'))}catch(e){return true}}
 function lookup(t){t=dig(t);var e=D[t]||dd()[t];if(e)return{pre:'',key:t,ent:e};var m=t.match(/^(\s*[^؀-ۿ\s][^؀-ۿ]*\s*)([؀-ۿ][\s\S]*)$/);if(m){var k=m[2].trim(),e2=D[k]||dd()[k];if(e2)return{pre:m[1],key:k,ent:e2};}return null;}
 function trKey(orig){var L=lookup(orig);if(!L)return orig;var e=L.ent||D[L.key];var w=e?(e[LANG==='fr'?0:1]||L.key):L.key;return LANG==='ar'?L.pre+w:punct(L.pre+w);}
 var SUB=null;
 function subList(){if(SUB)return SUB;var ks=Object.keys(D).filter(function(k){return k.length>=2&&k.length<=90}).sort(function(a,b){return b.length-a.length});var esc=function(x){return x.replace(/[|\\{}()[\]^$+*?.-]/g,function(c){return'\\'+c})};var parts=[],map={};for(var i=0;i<ks.length;i++){var k=ks[i],e=D[k],w=e?(e[LANG==='fr'?0:1]||''):'';if(!w||w===k)continue;var kd=dig(k);parts.push(esc(kd));map[kd]=w;}try{SUB={re:parts.length?new RegExp('(?<![ء-ي])('+parts.join('|')+')(?![ء-ي])','g'):null,map:map};}catch(x){SUB={re:null,map:map};}return SUB;}
 function isComposite(t){return /[0-9٠-٩۰-۹A-Za-z—·:|()\[\]«»]/.test(t);}
-function applySubs(t){if(LANG==='ar'||t.length>750)return t;t=dig(t);var L=subList();if(!L.re)return t;return dig(t.replace(L.re,function(m){return L.map[m]||m;}));}
+function applySubs(t){if(LANG==='ar'||t.length>750)return t;t=dig(t);var L=subList();if(!L.re)return t;var total=(t.match(/[ء-ي]/g)||[]).length,got=0;var out=t.replace(L.re,function(m){var w=L.map[m];if(w){got+=(m.match(/[ء-ي]/g)||[]).length;return w;}return m;});if(total>0&&got/total<0.5)return t;out=out.replace(/(^|[\s(])و(?=[0-9A-Za-z])/g,function(m,p){return p+(LANG==='fr'?'et ':'and ');});return dig(out);}
 function dig(t){return t.replace(/[٠-٩۰-۹]/g,function(c){return String(c.charCodeAt(0)&15)})}
 function punct(t){return t.replace(/[،؛؟٪٫‎‏؜]/g,function(c){return c==='،'?',':c==='؛'?';':c==='؟'?'?':c==='٪'?'%':c==='٫'?'.':''})}
 var DD=null;
 function dd(){if(DD)return DD;DD={};for(var k in D){var dk=dig(k);if(dk!==k&&!DD[dk])DD[dk]=D[k];}return DD;}
+var RV=null;
+function rv(){if(RV)return RV;RV={};for(var k in D){var e=D[k];if(!e)continue;for(var i=0;i<2;i++){var v=e[i];if(!v)continue;var dv=dig(String(v)).trim();if(dv&&!RV[dv])RV[dv]=k;var dq=punct(dig(String(v))).trim();if(dq&&!RV[dq])RV[dq]=k;}}return RV;}
 function fixNode(node){var v=node.nodeValue;if(v==null||!v.trim())return;var p=node.parentNode;if(!p||skipEl(p))return;
 if(/[٠-٩۰-۹]/.test(v)){var dv=dig(v);if(dv!==v){node.nodeValue=dv;v=dv;}}
 var orig=node.__i18nOrig;
-if(orig!=null&&/[؀-ۿ]/.test(v)&&!/[A-Za-zÀ-ɏͰ-Ͽ]/.test(v)&&v!==(node.__i18nFull||'')){delete node.__i18nOrig;delete node.__i18nFull;delete node.__i18nKey;delete node.__i18nPre;delete node.__i18nSub;delete node.__i18nEnt;orig=null;}
-if(orig==null){if(LANG==='ar')return;var t=v.trim();var L=lookup(t);if(L){orig=t;node.__i18nOrig=orig;node.__i18nFull=v;node.__i18nKey=L.key;node.__i18nPre=L.pre;node.__i18nEnt=L.ent;}else{if(!isComposite(t)||!/[؀-ۿ]/.test(t))return;orig=t;node.__i18nOrig=orig;node.__i18nFull=v;node.__i18nSub=1;applySubs(t);}}
+if(orig!=null&&v!==node.__i18nWant){delete node.__i18nOrig;delete node.__i18nFull;delete node.__i18nKey;delete node.__i18nPre;delete node.__i18nSub;delete node.__i18nEnt;delete node.__i18nWant;orig=null;}
+if(orig==null){if(LANG==='ar')return;var t=v.trim();var L=lookup(t);if(L){orig=t;node.__i18nOrig=orig;node.__i18nFull=v;node.__i18nKey=L.key;node.__i18nPre=L.pre;node.__i18nEnt=L.ent;}else{var rk=rv()[dig(t)];if(rk){orig=rk;node.__i18nOrig=orig;node.__i18nFull=rk;node.__i18nKey=rk;node.__i18nPre='';node.__i18nEnt=D[rk];}else{if(!isComposite(t)||!/[؀-ۿ]/.test(t))return;orig=t;node.__i18nOrig=orig;node.__i18nFull=v;node.__i18nSub=1;applySubs(t);}}}
 var want;
 if(LANG==='ar'){want=dig(node.__i18nFull||v);}
 else{var full=node.__i18nFull||v;var lead=full.match(/^\s*/)[0],tail=full.match(/\s*$/)[0];var inner=full.slice(lead.length,full.length-tail.length);var w;if(node.__i18nSub){w=applySubs(inner);}else{var e=node.__i18nEnt||D[node.__i18nKey||orig],t2=e?(e[LANG==='fr'?0:1]||orig):orig;w=(node.__i18nPre||'')+t2;}want=LANG==='ar'?dig(lead+w+tail):punct(dig(lead+w+tail));}
-if(node.nodeValue!==want)node.nodeValue=want;}
+node.__i18nWant=want;if(node.nodeValue!==want)node.nodeValue=want;}
 function fixAttrs(el){if(el.closest('script,style,noscript,[data-no-i18n],[contenteditable="true"]'))return;var st=el.__i18nA;if(!st)st=el.__i18nA={};
 ['placeholder','title','aria-label','alt','data-ask','label'].forEach(function(a){var v=el.getAttribute(a);if(v==null)return;if(/[٠-٩۰-۹]/.test(v)){var dv=dig(v);if(dv!==v)el.setAttribute(a,dv);v=dv;}var rec=st[a];
-if(rec==null){if(LANG==='ar')return;var t=v.trim();var L=lookup(t);if(L){rec={o:v,k:L.key,pre:L.pre};}else{if(!isComposite(t)){st[a]={skip:1};return;}var out0=applySubs(t);if(out0===t){st[a]={skip:1};return;}rec={o:v,sub:1};}st[a]=rec;}
+if(rec!=null){var cur=el.getAttribute(a);if(rec.skip){if(cur!==rec.o){delete st[a];rec=null;}else return;}else if(rec.out!==undefined&&cur!==rec.out){delete st[a];rec=null;}}
+if(rec==null){if(LANG==='ar')return;var t=v.trim();var L=lookup(t);if(L){rec={o:v,k:L.key,pre:L.pre};}else{var rk=rv()[dig(t)];if(rk){rec={o:rk,k:rk,pre:''};}else{if(!isComposite(t)){st[a]={skip:1,o:v};return;}var out0=applySubs(t);if(out0===t){st[a]={skip:1,o:v};return;}rec={o:v,sub:1};}}st[a]=rec;}
 if(rec.skip)return;
 var w;
 if(rec.sub){if(LANG==='ar'){w=rec.o;}else{var lf=rec.o.match(/^\s*/)[0],tf=rec.o.match(/\s*$/)[0],inn=rec.o.slice(lf.length,rec.o.length-tf.length);w=lf+applySubs(inn)+tf;}}
 else{w=LANG==='ar'?rec.o:((D[rec.k]&&(D[rec.k][LANG==='fr'?0:1]))||rec.k);if(LANG!=='ar'&&rec.pre)w=rec.pre+w;}
 if(LANG!=='ar')w=punct(dig(w));
-if(el.getAttribute(a)!==w)el.setAttribute(a,w);});}
+rec.out=w;if(el.getAttribute(a)!==w)el.setAttribute(a,w);});}
 function scan(root){if(!root)return;if(root.nodeType===3){fixNode(root);return;}if(root.nodeType!==1)return;if(skipEl(root))return;fixAttrs(root);var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT),n;while(n=w.nextNode()){if(n.nodeType===3){fixNode(n)}else if(n.nodeType===1){fixAttrs(n)}}}
 var pending=[],timer=null;
 function flush(){timer=null;if(LANG==='ar'){pending=[];return;}var list=pending;pending=[];for(var i=0;i<list.length;i++){try{scan(list[i])}catch(e){}}}
@@ -16685,7 +17272,8 @@ function status(){
   el.textContent='متعلمو القسم: '+W.students.length+' — المثبَّتون: '+fill+' — المقاعد: '+total+' — المتبقي: '+(total-fill)+' — المسجَّل فارغًا: '+W.emptySeats.length+(nx?' — المقعد التالي: '+sname(nx)+'.':'.');
 }
 function renderGrid(){var g=G('seatGrid');if(!g)return;g.innerHTML=gridHTML(W.seats,W.metrics,nextSeat());status();}
-function save(){return DB.put('appMeta',{id:'seating:'+W.classId,value:{rows:W.rows,tables:W.tables,startFar:W.startFar,seats:W.seats,emptySeats:W.emptySeats}});}
+function seatShape(){var e=G('seatAutoShape');return e?e.value:'vertical';}
+function save(){return DB.put('appMeta',{id:'seating:'+W.classId,value:{rows:W.rows,tables:W.tables,startFar:W.startFar,autoShape:seatShape(),seats:W.seats,emptySeats:W.emptySeats}});}
 async function loadExams(){
   var sel=G('seatExam');if(!sel)return;
   sel.innerHTML='<option value="">توزيع عام (بلا فرض محدد)</option>';
@@ -16708,7 +17296,7 @@ async function loadPlan(){
   W.students=all.filter(function(s){return String(s.classId)===String(W.classId)&&s.status!=='archived';});
   var rec=null;try{rec=await DB.get('appMeta','seating:'+W.classId);}catch(e){}
   if(rec&&rec.value){
-    W.rows=rec.value.rows||0;W.tables=rec.value.tables||0;W.startFar=rec.value.startFar!==false;W.seats=rec.value.seats||{};W.emptySeats=rec.value.emptySeats||[];
+    W.rows=rec.value.rows||0;W.tables=rec.value.tables||0;W.startFar=rec.value.startFar!==false;W.seats=rec.value.seats||{};W.emptySeats=rec.value.emptySeats||[];if(rec.value.autoShape&&G('seatAutoShape'))G('seatAutoShape').value=rec.value.autoShape;
     if(W.rows)G('seatRows').value=W.rows;if(W.tables)G('seatTables').value=W.tables;G('seatStart').value=W.startFar?'far':'near';
   }else{
     W.rows=0;W.tables=0;W.startFar=G('seatStart').value!=='near';
@@ -16851,6 +17439,226 @@ function renderAnalysis(){
   var emptyList=W.emptySeats.length?('<p class="muted">المقاعد المسجَّلة فارغة ('+W.emptySeats.length+'): '+W.emptySeats.map(function(k){return E(sname(k));}).join(' ، ')+'.</p>'):'';
   box.innerHTML='<div class="section-title"><h2>تحليل كل طاولة ومؤشر النقل</h2></div><div class="card"><p class="muted">معدل القسم: '+W.avg+'/100 — وزن المشاركة 50%، السلوك الإيجابي والسلبي 30%، الواجبات 20%.</p>'+emptyList+'<div class="tablewrap"><table class="table"><thead><tr><th>الطاولة</th><th>المتعلم 1</th><th>المتعلم 2</th><th>مؤشر الطاولة</th><th>التوصية</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">لا توجد طاولات مشغولة</td></tr>')+'</tbody></table></div></div>';
 }
+function autoDeskGender(shape,r,t,T,flip){var v;if(shape==='wings')v=(t<=Math.ceil(T/2))?0:1;else if(shape==='chess')v=((r-1)+(t-1))%2;else if(shape==='quartet')v=(Math.floor((r-1)/2)+Math.floor((t-1)/2))%2;else v=(t-1)%2;return ((v^(flip?1:0))===0)?'f':'m';}
+function spreadCols(T){var a=[],l=1,r=T,turn=0;while(l<=r){if(!turn){a.push(l);l++;}else{a.push(r);r--;}turn=!turn;}return a;}
+function autoIsHealth(s){return !!(s&&(s.healthVision||s.healthHearing||s.healthShort));}
+async function autoDistribute(){
+  if(!W.classId)return say('اختر القسم أولًا');
+  if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
+  if(!W.students.length)return say('لا يوجد متعلمون في هذا القسم');
+  var shape=seatShape(),R=W.rows,T=W.tables;
+  var part=[],beh=[],hw=[],subs=[],att=[];
+  try{part=await DB.all('participation')||[];}catch(e){}
+  try{beh=await DB.all('behaviorRecords')||[];}catch(e){}
+  try{hw=await DB.all('homework')||[];}catch(e){}
+  try{subs=await DB.all('homeworkSubmissions')||[];}catch(e){}
+  try{att=await DB.all('attendance')||[];}catch(e){}
+  var hws=hw.filter(function(h){return String(h.classId)===String(W.classId);});
+  var hwIds={};hws.forEach(function(h){hwIds[String(h.id)]=1;});
+  var met={};
+  W.students.forEach(function(s){met[String(s.id)]={part:0,pos:0,neg:0,hw:0,score:0};});
+  part.forEach(function(p){if(String(p.classId)!==String(W.classId))return;var m=met[String(p.studentId)];if(m)m.part++;});
+  beh.forEach(function(b){if(String(b.classId)!==String(W.classId))return;var m=met[String(b.studentId)];if(!m)return;var pts=Math.abs(Number(b.points||0))||1;if(b.type==='negative')m.neg+=pts;else m.pos+=pts;});
+  subs.forEach(function(x){if(!hwIds[String(x.homeworkId)]||!x.submitted)return;var m=met[String(x.studentId)];if(m)m.hw++;});
+  var maxPart=1,totalHw=Math.max(1,hws.length);
+  Object.keys(met).forEach(function(k){if(met[k].part>maxPart)maxPart=met[k].part;});
+  var sum=0;
+  W.students.forEach(function(s){var m=met[String(s.id)],partRate=Math.min(1,m.part/maxPart),hwRate=Math.min(1,m.hw/totalHw);var b=(m.pos+m.neg)>0?((m.pos-m.neg)/(m.pos+m.neg)):0;var bRate=(b+1)/2;m.score=Math.round(100*(0.5*partRate+0.3*bRate+0.2*hwRate));sum+=m.score;});
+  W.avg=W.students.length?Math.round(sum/W.students.length):0;
+  Object.keys(met).forEach(function(id){var m=met[id];m.band=m.score>=W.avg?'ok':(m.score>=Math.round(W.avg*0.7)?'mid':'bad');m.bandText=m.band==='ok'?'إيجابي':(m.band==='mid'?'متوسط':'يحتاج نقلًا');});
+  W.metrics=met;
+  var attStat={};
+  att.forEach(function(a){if(String(a.classId)!==String(W.classId))return;var k=String(a.studentId);if(!met[k])return;var st=attStat[k]||(attStat[k]={n:0,on:0});st.n++;if(a.type==='present'||a.type==='late')st.on++;});
+  var rareIds={};
+  Object.keys(attStat).forEach(function(k){var st=attStat[k];if(st.n>=3&&(st.on/st.n)<=0.25)rareIds[k]=1;});
+  var groups={m:[],f:[],u:[]},gOfId={};
+  W.students.forEach(function(s){var g=examGenderOf(s);if(g!=='m'&&g!=='f')g='u';groups[g].push(s);gOfId[String(s.id)]=g;});
+  var bestFlip=0,bestCost=1e9,fl;
+  for(fl=0;fl<2;fl++){
+    var cm=0,cf=0;
+    for(var rr=1;rr<=R;rr++)for(var tt=1;tt<=T;tt++){if(autoDeskGender(shape,rr,tt,T,fl)==='m')cm++;else cf++;}
+    var cost=Math.abs(cm-Math.ceil(groups.m.length/2))+Math.abs(cf-Math.ceil(groups.f.length/2));
+    if(cost<bestCost){bestCost=cost;bestFlip=fl;}
+  }
+  var map={},stats={health:0,trouble:0,strong:0,rare:0,unplaced:0};
+  function putDesk(d,sid){var k1=sk(d.r,d.t,1),k2=sk(d.r,d.t,2);if(!map[k1])map[k1]=sid;else if(!map[k2])map[k2]=sid;else return false;return true;}
+  function deskKeys(g){var a=[];for(var r=1;r<=R;r++){var cols=spreadCols(T);for(var i=0;i<cols.length;i++){var t=cols[i];if(autoDeskGender(shape,r,t,T,bestFlip)===g)a.push({r:r,t:t});}}return a;}
+  var allDesks=[];for(var ar=1;ar<=R;ar++){var acs=spreadCols(T);for(var ai=0;ai<acs.length;ai++)allDesks.push({r:ar,t:acs[ai]});}
+  var dm=deskKeys('m'),df=deskKeys('f');
+  if(!groups.m.length)df=allDesks.slice();
+  if(!groups.f.length)dm=allDesks.slice();
+  function arrange(stu,gDesks,g){
+    if(!stu.length)return;
+    var sorted=stu.slice().sort(function(a,b){return met[String(a.id)].score-met[String(b.id)].score;});
+    var n=sorted.length,p33=met[String(sorted[Math.floor((n-1)*0.33)].id)].score,p67=met[String(sorted[Math.floor((n-1)*0.67)].id)].score,hasSpread=p67>p33;
+    var placed={},troubleIds={},strongIds={},lockedDesk={},troubleCols={},troubleAt={},strongRow={};
+    function isPlaced(s){return !!placed[String(s.id)];}
+    function mark(s){placed[String(s.id)]=1;}
+    function occOf(d){return [map[sk(d.r,d.t,1)]||'',map[sk(d.r,d.t,2)]||''].filter(Boolean);}
+    function freeOf(d){return 2-occOf(d).length;}
+    function put(d,s){if(putDesk(d,s.id)){mark(s);return true;}return false;}
+    function rowLoad(r){var c=0;for(var t=1;t<=T;t++){if(map[sk(r,t,1)])c++;if(map[sk(r,t,2)])c++;}return c;}
+    var health=[],trouble=[],strong=[],low=[],mid=[],rare=[];
+    stu.forEach(function(s){
+      if(rareIds[String(s.id)]){rare.push(s);return;}
+      if(autoIsHealth(s))health.push(s);
+      var m=met[String(s.id)];
+      if((m.neg-m.pos)>=1)trouble.push(s);
+      else if(hasSpread&&m.score>=p67)strong.push(s);
+      else if(hasSpread&&m.score<=p33)low.push(s);
+      else mid.push(s);
+    });
+    trouble.forEach(function(s){troubleIds[String(s.id)]=1;});
+    strong.forEach(function(s){strongIds[String(s.id)]=1;});
+    rare.forEach(function(s){
+      var best=null,bestSc=-1e9;
+      gDesks.forEach(function(d){
+        if(freeOf(d)<=0)return;
+        var occ=occOf(d);
+        var edge=Math.min(d.t-1,T-d.t);
+        var sc=d.r*100-edge*60-occ.length*10;
+        if(sc>bestSc){bestSc=sc;best=d;}
+      });
+      if(!best){
+        allDesks.forEach(function(d){
+          if(freeOf(d)<=0||!deskAllows(d))return;
+          var occ=occOf(d);
+          var edge=Math.min(d.t-1,T-d.t);
+          var sc=d.r*100-edge*60-occ.length*10;
+          if(sc>bestSc){bestSc=sc;best=d;}
+        });
+      }
+      if(best){put(best,s);stats.rare++;}
+    });
+    health.forEach(function(s){
+      var best=null,bestSc=1e9;
+      gDesks.forEach(function(d){
+        var free=freeOf(d);if(!free)return;
+        var occ=occOf(d);
+        if(occ.length===1&&troubleIds[String(occ[0])])return;
+        var sc=d.r*100+occ.length*20;
+        if(sc<bestSc){bestSc=sc;best=d;}
+      });
+      if(best){put(best,s);stats.health++;}
+    });
+    function pickPartner(){
+      var pool=stu.filter(function(s){return !isPlaced(s)&&!troubleIds[String(s.id)]&&!strongIds[String(s.id)];});
+      if(!pool.length)return null;
+      pool.sort(function(a,b){
+        var ma=met[String(a.id)],mb=met[String(b.id)];
+        var sa=strongIds[String(a.id)]?1:0,sb=strongIds[String(b.id)]?1:0;
+        if(sa!==sb)return sa-sb;
+        return (mb.pos-mb.neg)-(ma.pos-ma.neg);
+      });
+      return pool[0];
+    }
+    function ensurePartner(d){
+      lockedDesk[sk(d.r,d.t,0)]=1;
+      if(freeOf(d)<=0)return;
+      var pt=pickPartner();if(!pt)return;
+      put(d,pt);
+    }
+    trouble.forEach(function(s){
+      if(!isPlaced(s))return;
+      for(var i=0;i<gDesks.length;i++){var d=gDesks[i];if(map[sk(d.r,d.t,1)]===s.id||map[sk(d.r,d.t,2)]===s.id){ensurePartner(d);break;}}
+      stats.trouble++;
+    });
+    trouble.forEach(function(s){
+      if(isPlaced(s))return;
+      var best=null,bestSc=1e9;
+      gDesks.forEach(function(d){
+        if(freeOf(d)<=0)return;
+        if(lockedDesk[sk(d.r,d.t,0)])return;
+        var occ=occOf(d);
+        if(occ.some(function(id){return troubleIds[String(id)];}))return;
+        var sc=d.r*100+(occ.length?15:0);
+        if(troubleCols[d.r]!=null&&Math.abs(troubleCols[d.r]-d.t)<=1)sc+=40;
+        if(d.r>1&&troubleAt[d.r-1]&&troubleAt[d.r-1][d.t])sc+=25;
+        if(sc<bestSc){bestSc=sc;best=d;}
+      });
+      if(!best){
+        gDesks.forEach(function(d){
+          if(freeOf(d)<=0)return;
+          if(occOf(d).some(function(id){return troubleIds[String(id)];}))return;
+          if(!best)best=d;
+        });
+      }
+      if(!best)return;
+      put(best,s);
+      troubleCols[best.r]=best.t;troubleAt[best.r]=troubleAt[best.r]||{};troubleAt[best.r][best.t]=1;
+      stats.trouble++;
+      ensurePartner(best);
+    });
+    strong.forEach(function(s){
+      if(isPlaced(s))return;
+      var best=null,bestSc=1e9;
+      gDesks.forEach(function(d){
+        if(lockedDesk[sk(d.r,d.t,0)])return;
+        if(freeOf(d)<=0)return;
+        var occ=occOf(d);
+        var hasS=occ.some(function(id){return strongIds[String(id)];});
+        var sc=(hasS?1000:0)+(strongRow[d.r]||0)*100+occ.length*15;
+        if(sc<bestSc){bestSc=sc;best=d;}
+      });
+      if(best){put(best,s);strongRow[best.r]=(strongRow[best.r]||0)+1;stats.strong++;}
+    });
+    function fill(list,preferStrong){
+      list.forEach(function(s){
+        if(isPlaced(s))return;
+        var best=null,bestSc=1e9;
+        gDesks.forEach(function(d){
+          if(freeOf(d)<=0)return;
+          var occ=occOf(d);
+          var sc=rowLoad(d.r)*5+occ.length*10;
+          if(preferStrong&&occ.length===1&&strongIds[String(occ[0])])sc-=80;
+          if(lockedDesk[sk(d.r,d.t,0)])sc+=30;
+          if(sc<bestSc){bestSc=sc;best=d;}
+        });
+        if(best)put(best,s);
+      });
+    }
+    fill(low,true);fill(mid,false);
+    function deskAllows(d){
+      var o1=map[sk(d.r,d.t,1)]||'',o2=map[sk(d.r,d.t,2)]||'';
+      if(o1&&gOfId[String(o1)]&&gOfId[String(o1)]!=='u'&&gOfId[String(o1)]!==g)return false;
+      if(o2&&gOfId[String(o2)]&&gOfId[String(o2)]!=='u'&&gOfId[String(o2)]!==g)return false;
+      return true;
+    }
+    stu.forEach(function(s){
+      if(isPlaced(s))return;
+      var best=null,bestSc=1e9;
+      allDesks.forEach(function(d){
+        if(!deskAllows(d)||freeOf(d)<=0)return;
+        var occ=occOf(d);
+        var sc=rowLoad(d.r)*5+occ.length*10;
+        if(sc<bestSc){bestSc=sc;best=d;}
+      });
+      if(best)put(best,s);
+      else stats.unplaced++;
+    });
+  }
+  arrange(groups.m,dm,'m');
+  arrange(groups.f,df,'f');
+  (groups.u||[]).forEach(function(s){
+    var best=null,bestSc=1e9;
+    allDesks.forEach(function(d){
+      var o1=map[sk(d.r,d.t,1)]||'',o2=map[sk(d.r,d.t,2)]||'';
+      if(o1&&o2)return;
+      var free=(o1?0:1)+(o2?0:1);
+      var sc=(free===2?0:100)+d.r;
+      if(sc<bestSc){bestSc=sc;best=d;}
+    });
+    if(best){var k1=sk(best.r,best.t,1),k2=sk(best.r,best.t,2);if(!map[k1])map[k1]=s.id;else if(!map[k2])map[k2]=s.id;else stats.unplaced++;}
+    else stats.unplaced++;
+  });
+  W.seats=map;
+  W.emptySeats=seatsAll().filter(function(k){return !map[k];});
+  await save();renderGrid();renderAnalysis();
+  var placedN=Object.keys(map).length;
+  var msg='وُزِّع '+placedN+' متعلمًا وفق الشكل المختار — أولوية صحية في المقدمة: '+stats.health+' · سلوكي قرب المكتب: '+stats.trouble+' · متفوقون موزعون: '+stats.strong+' · غائبون غالبًا في الزوايا الأخيرة: '+stats.rare+(stats.unplaced?(' — بقي '+stats.unplaced+' بلا مقعد: زد الطاولات أو غيّر الشكل'):'');
+  if(G('seatAutoMsg'))G('seatAutoMsg').textContent=msg;
+  say('تم التوزيع التلقائي');
+}
 async function analyze(){
   if(!W.classId)return say('اختر القسم أولًا');
   if(!W.rows||!W.tables)return say('أنشئ شبكة المقاعد أولًا');
@@ -16987,6 +17795,7 @@ function wire(){
   G('seatFinish').onclick=finishScan;
   G('seatSave').onclick=function(){if(!W.classId)return say('اختر القسم أولًا');save().then(function(){say('حُفظ التوزيع');});};
   G('seatAnalyze').onclick=analyze;
+  if(G('seatAuto'))G('seatAuto').onclick=autoDistribute;
   G('seatClear').onclick=clearSeats;
   G('seatExamGo').onclick=examGo;
   G('seatExamSave').onclick=examSave;
