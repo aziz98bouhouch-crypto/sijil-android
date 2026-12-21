@@ -890,7 +890,10 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="card">
 <div class="form three">
 <div class="field"><label>الفرض / الحصة</label><select id="seatExam"></select></div>
+<div class="field"><label>نموذج الفرض المعتمد (من منشئ الامتحانات)</label><select id="seatExamModel"></select></div>
+<div class="field"><label>نقطة بداية الحساب (رقم أول مقعد)</label><input id="seatExamStart" type="number" min="1" max="999" step="1" value="1"></div>
 </div>
+<div id="seatExamDesc" class="muted" style="margin-top:6px"></div>
 <div class="actions"><button class="btn primary" id="seatExamGo">توزيع المتعلمين على مقاعد الفرض</button><button class="btn" id="seatExamSave">حفظ توزيع الفرض</button><button class="btn" id="seatExamClear">إفراغ توزيع الفرض</button></div>
 <div id="seatExamStatus" class="muted" style="margin-top:6px"></div>
 <div class="seat-grid" id="seatExamGrid" style="margin-top:8px"></div>
@@ -1397,7 +1400,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       <button class="btn success" id="exDsPdf">📕 توليد PDF (ملف لكل قسم)</button>
       <button class="btn primary" id="exDsPrint">🖨️ طباعة كل الأوراق</button>
     </div>
-    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin-top:8px">لكل تلميذ ورقة واحدة: يُضاف داخل الترويسة نفسها صفٌّ واحد يحمل رمز QR المبسّط (يُقرأ بماسح المتعلمين) وبجانبه شريط النقطة مصغّرًا إلى ٤٥٪ (76×16مم) — دون صفحة إضافية ودون أخذ أي مساحة من متن الأسئلة.</p></details>
+    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin-top:8px">لكل تلميذ ورقة واحدة: يُضاف داخل الترويسة نفسها صفٌّ واحد يحمل رمز QR المبسّط (يُقرأ بماسح المتعلمين) وبجانبه شريط النقطة مصغّرًا إلى ٤٥٪ (76×16مم) — دون صفحة إضافية ودون أخذ أي مساحة من متن الأسئلة. وإذا وُجد توزيع محفوظ على مقاعد الفرض لهذا القسم ولهذا النموذج، تُضاف إلى الترويسة بيانات الفرض المعتمد ووصفه ومقعد المتعلم ورقمه انطلاقًا من نقطة بداية الحساب المحفوظة مع التوزيع.</p></details>
   </div>
 
   <!-- ADMIN HEADER -->
@@ -8977,7 +8980,7 @@ async function renderExams(){
  const h=EX.cur.header||{};
  const imap={exRepublic:'republic',exMinistry:'ministry',exAcademy:'academy',exDirectorate:'directorate',exInstitution:'institution',exExamTitle:'examTitle',exSubject:'subject',exLevel:'level',exSeason:'season',exDuration:'duration'};
  ['exRepublic','exMinistry','exAcademy','exDirectorate','exInstitution','exExamTitle','exSubject','exLevel','exSeason','exDuration'].forEach(id=>{const el=$(id);if(el&&h[imap[id]]!==undefined)el.value=h[imap[id]];});
- try{const _act=activeSubjectId();if(_act){const _nm=_subjName(_act);const _ex=$('exSubject');if(_ex&&_nm){_ex.value=_nm;if(EX.cur&&EX.cur.header)EX.cur.header.subject=_nm;const _f=_ex.closest('.exh-cell');if(_f)_f.style.display='none';}}}catch(e){}
+ try{const _act=activeSubjectId();const _ex=$('exSubject');if(_act&&_ex){const _nm=_subjName(_act);const _cur=EX.cur&&EX.cur.header?String(EX.cur.header.subject||'').trim():'';/* لا تستبدل مادة النموذج المحفوظ بالمادة النشطة — املأها فقط إن كانت فارغة */if(_nm&&!_cur){_ex.value=_nm;if(EX.cur&&EX.cur.header)EX.cur.header.subject=_nm;}}const _f=_ex&&_ex.closest('.exh-cell');if(_f)_f.style.display='';}catch(e){}
  const ss=$('exSession');if(ss&&h.session)ss.value=h.session;
  exLogoThumb('exEmblemPrev',h.emblem);exLogoThumb('exLogoPrev',h.logo);
  $('exName').value=EX.cur.name||'';
@@ -9321,16 +9324,23 @@ function cstripHtml(){
     +'<div class="cq" style="left:'+l+'mm;top:'+(qY+qH+0.5).toFixed(2)+'mm;width:'+boxW+'mm">'+qs[i]+'</div>';}
  return s+'</div>';
 }
-function exStudentBand(st,cls,num){
+function exStudentBand(st,cls,num,info){
  const code=String((st&&(st.code||st.externalId||st.id))||'').trim();
  const nm=String((st&&st.name)||'').trim();
  const clsName=String((cls&&cls.name)||'').trim();
  const lvl=String((cls&&cls.levelName)||'').trim();
  const meta=[clsName?'القسم: '+clsName:'',lvl?'المستوى: '+lvl:'','الفرض المحروس رقم '+num].filter(Boolean).join(' · ');
+ let extra='';
+ if(info){
+  const lines=[];
+  if(info.title)lines.push('الفرض المعتمد: '+info.title+(info.desc?' — '+info.desc:''));
+  if(info.seatLabel)lines.push('مقعد الفرض: '+info.seatLabel+(info.seatNo?' · رقم المقعد: '+info.seatNo:'')+' · نقطة بداية الحساب: '+info.start);
+  if(lines.length)extra='<br>'+lines.map(exEsc).join('<br>');
+ }
  return '<div class="ds-band">'
   +'<div class="ds-qr">'+exQrSvg('c='+code,16.2)+'</div>'
   +'<div class="ds-strip">'+cstripHtml()+'</div>'
-  +'<div class="ds-id"><b>'+exEsc(nm||'تلميذ')+'</b> · رقم المسار '+exEsc(code||'—')+'<br>'+exEsc(meta)+'</div>'
+  +'<div class="ds-id"><b>'+exEsc(nm||'تلميذ')+'</b> · رقم المسار '+exEsc(code||'—')+'<br>'+exEsc(meta)+extra+'</div>'
   +'</div>';
 }
 async function exDsClasses(){
@@ -9343,16 +9353,49 @@ async function exDsClasses(){
   if(cur&&sel.querySelector('option[value="'+cur+'"]'))sel.value=cur;
  }catch(e){}
 }
+function exDsModelInfo(m){
+ const h=(m&&m.header)||{},ds=(m&&m.docs)||[],qs=(m&&m.questions)||[],pts=qs.reduce((s,q)=>s+(parseFloat(q&&q.points)||0),0);
+ const parts=[];
+ if(h.subject)parts.push('المادة: '+h.subject);
+ if(h.level)parts.push('المستوى: '+h.level);
+ if(h.session)parts.push(h.session);
+ if(h.season)parts.push('السنة: '+h.season);
+ if(h.duration)parts.push('المدة: '+h.duration);
+ if(ds.length)parts.push('الوثائق: '+ds.length);
+ if(qs.length)parts.push('الأسئلة: '+qs.length);
+ if(pts)parts.push('مجموع النقط: '+pts);
+ return {title:String((h.examTitle||(m&&m.name)||'فرض محروس')).trim(),desc:parts.join(' · ')};
+}
+function exGridForClass(meta,clsId){
+ var rec=null;
+ (meta||[]).forEach(m=>{if(String(m.id)==='seating:'+clsId&&m.value)rec=m.value;});
+ return rec;
+}
+function exSeatInfoFor(seats,grid,studentId,start,title,desc){
+ if(!seats)return null;
+ var key=null;Object.keys(seats).forEach(k=>{if(String(seats[k])===String(studentId))key=k;});
+ if(!key)return null;
+ var m=/^r(\d+)t(\d+)s(\d+)$/.exec(key);
+ if(!m)return null;
+ var r=+m[1],t=+m[2],s=+m[3],R=(grid&&grid.rows)||r,T=(grid&&grid.tables)||t;
+ var ord=[],i,j,k2;
+ for(i=1;i<=R;i++)for(j=1;j<=T;j++)for(k2=1;k2<=2;k2++)ord.push('r'+i+'t'+j+'s'+k2);
+ var no=0,found=false;
+ for(i=0;i<ord.length;i++){if(seats[ord[i]]!=null&&seats[ord[i]]!==''){no++;if(ord[i]===key){found=true;break;}}}
+ var st=Math.max(1,parseInt(start,10)||1);
+ return {title:title||'',desc:desc||'',seatLabel:'الصف '+r+' — الطاولة '+t+' — المقعد '+(s===1?'الأيمن':'الأيسر'),seatNo:found?(st+no-1):null,start:st};
+}
 async function exDsGenerate(printMode){
  try{
   if(!EX.cur)return toast('أنشئ نموذج الامتحان أولًا');
   exReadHeader();
   const num=Math.min(99,Math.max(1,parseInt(($('exDsNum')||{}).value||'1',10)||1));
   const pick=($('exDsClass')||{}).value||'';
-  const [classes,levels,students]=await Promise.all([DB.all('classes'),DB.all('levels'),DB.all('students')]);
+  const [classes,levels,students,metas]=await Promise.all([DB.all('classes'),DB.all('levels'),DB.all('students'),DB.all('appMeta')]);
   const lv={};(levels||[]).forEach(l=>lv[l.id]=l.name);
   const list=(classes||[]).filter(c=>!pick||String(c.id)===pick);
-  const files=[];const failed=[];let total=0;
+  const files=[];const failed=[];let total=0,linked=0,unlinked=0;
+  const minfo=exDsModelInfo(EX.cur);
   for(const cls of list){
    /* قسم واحد معطوب لا يوقف بقية الأقسام: نلتقط الخطأ ونسجّله ثم نُكمل */
    try{
@@ -9360,7 +9403,23 @@ async function exDsGenerate(printMode){
     if(!sts.length)continue;
     const levelName=lv[cls.levelId]||(EX.cur.header&&EX.cur.header.level)||'';
     const ctx={name:cls.name||'',levelName:levelName};
-    const pages=sts.map(st=>'<div class="ds-pg">'+exPaperHTML({student:st,cls:ctx,num:num})+'</div>').join('');
+    /* ربط الفرض المولَّد في منشئ الامتحانات بتوزيع المتعلمين المحفوظ على مقاعد الفرض */
+    let exRec=null;
+    (metas||[]).forEach(m=>{
+      const v=m&&m.value;
+      if(!v||!v.seats)return;
+      if(String(m.id||'').indexOf('seatingExam:'+cls.id+':')!==0)return;
+      if(String(v.classId||'')!==String(cls.id))return;
+      if(!EX.cur.id||String(v.modelId||'')!==String(EX.cur.id))return;
+      exRec=v;
+    });
+    const grid=exGridForClass(metas,cls.id);
+    const pages=sts.map(st=>{
+      let info=null;
+      if(exRec){info=exSeatInfoFor(exRec.seats,grid,st.id,exRec.start,minfo.title,minfo.desc);}
+      if(info)linked++;else unlinked++;
+      return '<div class="ds-pg">'+exPaperHTML({student:st,cls:ctx,num:num,info:info})+'</div>';
+    }).join('');
     const base='Devoir_Surveille_'+num+'_Classe_'+(latinSlug(cls.name)||'Sans_nom')+'_Niveau_'+(latinSlug(levelName)||'Sans_niveau');
     /* مستند الورقة: تنسيق التطبيق كامل (فتظهر الورقة كما في المعاينة) + قواعد @page والهوامش */
     files.push({name:base,count:sts.length,pages:pages,html:exPaperDoc(base,exPaperRootWrap(pages,EX.cur),EX.cur)});
@@ -9382,7 +9441,7 @@ async function exDsGenerate(printMode){
    try{await exPdfExport(f.html,f.name);made++;}
    catch(e){failed.push(f.name);}
   }
-  toast('تم توليد '+made+' ملف PDF — '+total+' ورقة'+(failed.length?' — تعذّر '+failed.length+' قسم: '+failed.join('، '):''));
+  toast('تم توليد '+made+' ملف PDF — '+total+' ورقة (مربوطة بمقاعد الفرض: '+linked+')'+(failed.length?' — تعذّر '+failed.length+' قسم: '+failed.join('، '):''));
  }catch(e){toast('تعذّر التوليد: '+String((e&&e.message)||e));}
 }
 /* تحكّم في عرض كل وثيقة وموقعها وحجم خطها ودرجة سواد حبرها — يُحفظ داخل النموذج */
@@ -9480,7 +9539,7 @@ function exPaperHTML(opts){
  s+='<table class="ph-meta"><tr><th>الدورة</th><td>'+exEsc(h.session||'—')+'</td><th>مدة الإنجاز</th><td>'+exEsc(h.duration||'—')+'</td>'+'</tr><tr><th>السنة الدراسية</th><td>'+exEsc(h.season||'—')+'</td><th>مجموع النقط</th><td>'+(total||'—')+'</td></tr></table></td>';
  if(h.logo)s+='<td class="ph-logo"><img src="'+safeImgSrc(h.logo)+'" alt=""></td>';
 
- s+='</tr>'+(opts&&opts.student?'<tr><td colspan="'+(h.logo?3:2)+'" style="padding:0">'+exStudentBand(opts.student,opts.cls,opts.num)+'</td></tr>':'')+'</table>';
+ s+='</tr>'+(opts&&opts.student?'<tr><td colspan="'+(h.logo?3:2)+'" style="padding:0">'+exStudentBand(opts.student,opts.cls,opts.num,opts.info)+'</td></tr>':'')+'</table>';
  if(vis.length){
   s+='<div class="pap-part">الجزء الأول: الوثائق</div><div class="pap-docs">';
   vis.forEach(({d,i})=>{s+='<div class="doc" style="'+exDocBoxStyle(d,vis.length)+'"><div class="doc-title">الوثيقة رقم '+(docNum[d.id])+': '+exFmt(d.title)+'</div>'+exDocContent(d,i)+(d.src?'<div class="doc-src">'+exEsc(d.src)+'</div>':'')+'</div>';});
@@ -15405,6 +15464,15 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "تحسّن":["Amélioration","Improvement"],
 "تراجع":["Baisse","Drop"],
 "نقطة بين الدورتين":["point(s) entre les deux cycles","point(s) between the two terms"],
+"نموذج الفرض المعتمد (من منشئ الامتحانات)":["Modèle d'épreuve adopté (générateur d'examens)","Adopted exam model (exam generator)"],
+"نقطة بداية الحساب (رقم أول مقعد)":["Point de départ du calcul (numéro de la première place)","Calculation start point (first seat number)"],
+"نقطة بداية الحساب":["Point de départ du calcul","Calculation start point"],
+"بلا نموذج محدد":["Sans modèle défini","No specific model"],
+"النموذج المعتمد":["Modèle adopté","Adopted model"],
+"الفرض المعتمد":["Épreuve adoptée","Adopted exam"],
+"مقعد الفرض":["Place d'épreuve","Exam seat"],
+"رقم المقعد":["Numéro de place","Seat number"],
+"اختر الفرض ونموذجه المعتمد من منشئ الامتحانات لربطهما بتوزيع المقاعد.":["Choisissez l'épreuve et son modèle adopté dans le générateur d'examens pour les lier à la répartition des places.","Choose the exam and its adopted model in the exam generator to link them to the seating plan."],
 "لا توجد بيانات دورتين للمقارنة":["Pas de données des deux cycles pour comparer","No data for both terms to compare"],
 "المعدل المتوقع نهاية الفترة":["Moyenne prévue en fin de période","Expected average at the end of the period"],
 "مجال التقدير /20":["Plage d'estimation /20","Estimate range /20"],
@@ -17247,7 +17315,7 @@ function orderSeats(){var a=[],rows=[],r,t,i;for(r=1;r<=W.rows;r++)rows.push(r);
 function nextSeat(){var o=orderSeats(),i;for(i=0;i<o.length;i++)if(!W.seats[o[i]])return o[i];return '';}
 function seatOf(sid){var ks=Object.keys(W.seats),i;for(i=0;i<ks.length;i++)if(String(W.seats[ks[i]])===String(sid))return ks[i];return '';}
 function nameOf(sid){for(var i=0;i<W.students.length;i++)if(String(W.students[i].id)===String(sid))return W.students[i].name||'متعلم';return 'متعلم';}
-function gridHTML(map,met,next){
+function gridHTML(map,met,next,nos){
   if(!W.rows||!W.tables)return '<p class="muted">حدد القسم وعدد الصفوف وعدد الطاولات ثم اضغط «إنشاء شبكة المقاعد».</p>';
   var h='<div class="seat-board">السبورة</div><div class="seat-deskrow"><div class="seat-desk">مكتب الأستاذ</div></div><div class="seat-cols">',r,t,s,k,sid,m;
   for(r=1;r<=W.rows;r++){
@@ -17258,7 +17326,7 @@ function gridHTML(map,met,next){
         k=sk(r,t,s);sid=map[k]||'';m=(sid&&met)?met[String(sid)]:null;
         var recEmpty=!sid&&W.emptySeats.indexOf(k)>=0;
         h+='<button type="button" class="seat'+(sid?'':' empty')+(k===next?' next':'')+'" data-seat="'+k+'" title="'+E(sname(k))+'" style="font:inherit;color:inherit">'+
-           '<span class="nm">'+(sid?E(nameOf(sid)):'مقعد فارغ')+'</span>'+
+           '<span class="nm">'+(nos&&nos[k]?'#'+nos[k]+' · ':'')+(sid?E(nameOf(sid)):'مقعد فارغ')+'</span>'+
            (m?'<span class="sc">'+m.score+'/100 · '+E(m.bandText)+'</span>':'')+
            (recEmpty?'<span class="sc">مسجَّل فارغ</span>':'')+'</button>';
       }
@@ -17281,18 +17349,64 @@ function status(){
 function renderGrid(){var g=G('seatGrid');if(!g)return;g.innerHTML=gridHTML(W.seats,W.metrics,nextSeat());status();}
 function seatShape(){var e=G('seatAutoShape');return e?e.value:'vertical';}
 function save(){return DB.put('appMeta',{id:'seating:'+W.classId,value:{rows:W.rows,tables:W.tables,startFar:W.startFar,autoShape:seatShape(),seats:W.seats,emptySeats:W.emptySeats}});}
+function examStartVal(){
+  var e=G('seatExamStart');var v=parseInt(e&&e.value,10);
+  if(!isFinite(v)||v<1)v=1;if(v>999)v=999;
+  return v;
+}
+function exModelInfo(m){
+  var h=(m&&m.header)||{},ds=(m&&m.docs)||[],qs=(m&&m.questions)||[],i,pts=0;
+  for(i=0;i<qs.length;i++)pts+=parseFloat(qs[i]&&qs[i].points)||0;
+  var parts=[];
+  if(h.subject)parts.push('المادة: '+h.subject);
+  if(h.level)parts.push('المستوى: '+h.level);
+  if(h.session)parts.push(h.session);
+  if(h.season)parts.push('السنة: '+h.season);
+  if(h.duration)parts.push('المدة: '+h.duration);
+  if(ds.length)parts.push('الوثائق: '+ds.length);
+  if(qs.length)parts.push('الأسئلة: '+qs.length);
+  if(pts)parts.push('مجموع النقط: '+pts);
+  return {title:String((h.examTitle||(m&&m.name)||'فرض محروس')).trim(),desc:parts.join(' · ')};
+}
+function examSelectedModel(){
+  var sel=G('seatExamModel');if(!sel||!sel.value)return null;
+  var ms=W.examModels||[];
+  for(var i=0;i<ms.length;i++)if(String(ms[i].id)===String(sel.value))return ms[i];
+  return null;
+}
+function examDescHTML(){
+  var el=G('seatExamDesc');if(!el)return;
+  var a=null,i,as=W.examAssessments||[];
+  for(i=0;i<as.length;i++)if(String(as[i].id)===String(W.examId))a=as[i];
+  var m=examSelectedModel(),info=exModelInfo(m),parts=[];
+  if(a)parts.push('الفرض: '+(a.title||'فرض')+(a.cycle?(' — الدورة '+a.cycle):''));
+  if(m){parts.push('النموذج المعتمد: '+info.title);if(info.desc)parts.push(info.desc);}
+  if(W.classId)parts.push('نقطة بداية الحساب: '+examStartVal());
+  el.textContent=parts.length?parts.join(' | '):'اختر الفرض ونموذجه المعتمد من منشئ الامتحانات لربطهما بتوزيع المقاعد.';
+}
 async function loadExams(){
   var sel=G('seatExam');if(!sel)return;
   sel.innerHTML='<option value="">توزيع عام (بلا فرض محدد)</option>';
+  W.examAssessments=[];W.examModels=[];
+  var msel=G('seatExamModel');if(msel)msel.innerHTML='<option value="">بلا نموذج محدد</option>';
   if(!W.classId)return;
   var all=[];try{all=await DB.all('assessments')||[];}catch(e){}
-  var list=all.filter(function(a){return String(a.classId)===String(W.classId)&&(a.type==='exam'||a.kind==='exam');});
-  list.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=(a.title||'فرض')+(a.cycle?(' — الدورة '+a.cycle):'');sel.appendChild(o);});
+  W.examAssessments=all.filter(function(a){return String(a.classId)===String(W.classId)&&(a.type==='exam'||a.kind==='exam');});
+  W.examAssessments.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=(a.title||'فرض')+(a.cycle?(' — الدورة '+a.cycle):'');sel.appendChild(o);});
+  var models=[];try{models=await DB.all('examModels')||[];}catch(e){}
+  W.examModels=models;
+  if(msel)models.forEach(function(m){var o=document.createElement('option');o.value=m.id;o.textContent=exModelInfo(m).title+' — '+((m.name||'').trim());msel.appendChild(o);});
 }
 async function loadExamPlan(){
   var sel=G('seatExam');W.examId=sel?sel.value:'';W.examMap={};
+  var startEl=G('seatExamStart');if(startEl)startEl.value='1';
+  var msel=G('seatExamModel');if(msel)msel.value='';
   if(W.classId){var rec=null;try{rec=await DB.get('appMeta','seatingExam:'+W.classId+':'+(W.examId||'general'));}catch(e){}
-    if(rec&&rec.value&&rec.value.seats)W.examMap=rec.value.seats;}
+    if(rec&&rec.value&&String(rec.value.classId||W.classId)===String(W.classId)){
+      if(rec.value.seats)W.examMap=rec.value.seats;
+      if(startEl&&rec.value.start)startEl.value=String(rec.value.start);
+      if(msel&&rec.value.modelId)msel.value=String(rec.value.modelId);
+    }}
   renderExam();
 }
 async function loadPlan(){
@@ -17734,13 +17848,24 @@ async function analyze(){
   say('اكتمل التحليل — '+pairsCount()+' طاولة');
 }
 function pairsCount(){var n=0,r,t;for(r=1;r<=W.rows;r++)for(t=1;t<=W.tables;t++)if(W.seats[sk(r,t,1)]||W.seats[sk(r,t,2)])n++;return n;}
+function examOrderedSeats(){
+  var a=[],r,t,s;for(r=1;r<=W.rows;r++)for(t=1;t<=W.tables;t++)for(s=1;s<=2;s++)a.push(sk(r,t,s));return a;
+}
+function examSeatNos(map,start){
+  var ord=examOrderedSeats(),nos={},c=0;
+  ord.forEach(function(k){if(map[k]!=null&&map[k]!==''){nos[k]=start+c;c++;}});
+  return nos;
+}
 function renderExam(){
-  var g=G('seatExamGrid');if(!g)return;
-  g.innerHTML=gridHTML(W.examMap,null,'');
-  var el=G('seatExamStatus');if(!el)return;
-  if(!W.rows||!W.tables){el.textContent='أنشئ شبكة المقاعد أولًا من القسم الأعلى.';return;}
+  var g=G('seatExamGrid');
+  examDescHTML();
+  var el=G('seatExamStatus');
+  if(!W.rows||!W.tables){if(g)g.innerHTML=gridHTML(W.examMap,null,'');if(el)el.textContent='أنشئ شبكة المقاعد أولًا من القسم الأعلى.';return;}
+  var start=examStartVal(),nos=examSeatNos(W.examMap,start);
+  if(g)g.innerHTML=gridHTML(W.examMap,null,'',nos);
+  if(!el)return;
   var n=0,ks=Object.keys(W.examMap);ks.forEach(function(k){if(W.examMap[k])n++;});
-  el.textContent='الموزَّعون: '+n+' — المقاعد: '+(W.rows*W.tables*2);
+  el.textContent='الموزَّعون: '+n+' — المقاعد: '+(W.rows*W.tables*2)+' — نقطة بداية الحساب: '+start+' (آخر رقم: '+(n?start+n-1:start)+')';
 }
 function examGenderOf(s){var g=(s&&s.gender)||'';if(g!=='m'&&g!=='f'){try{g=window.autoGender?(window.autoGender(s.name||'')||''):'';}catch(e){g='';}}return g==='m'||g==='f'?g:'';}
 function examGo(){
@@ -17750,12 +17875,11 @@ function examGo(){
   for(i=list.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));tmp=list[i];list[i]=list[j];list[j]=tmp;}
   var N=list.length,map={},gOf={},NT=R*T;
   list.forEach(function(s){gOf[String(s.id)]=examGenderOf(s)||'u';});
-  // ترتيب الطاولات: الأمامية أولاً ثم الخلفية في كل صف (t=1 أمام السبورة)
-  var tables=[];for(var t=1;t<=T;t++)for(var r=1;r<=R;r++)tables.push({r:r,t:t});
+  /* ترتيب الطاولات: الصف الأمامي أولًا ثم الخلفي، ومن اليسار إلى اليمين */
+  var tables=[];for(var r=1;r<=R;r++)for(var t=1;t<=T;t++)tables.push({r:r,t:t});
   function put(tb,sid,seat){if(tb&&sid!=null)map[sk(tb.r,tb.t,seat)]=sid;}
-  var mixed=0;
   if(N<=NT){
-    // عدد قليل: متعلم واحد لكل طاولة، وإن أمكن نباعد بين الطاولات المأهولة
+    /* عدد قليل: متعلم واحد لكل طاولة، وإن أمكن نباعد بين الطاولات المأهولة — فلا خلط ممكن */
     var pool=tables;
     if(N*2<=NT){
       var chk=tables.filter(function(x){return ((x.r+x.t)%2)===0;});
@@ -17763,62 +17887,39 @@ function examGo(){
     }
     for(i=0;i<N;i++)put(pool[i],list[i].id,1);
   }else{
-    // تجميع حسب الجنس: كل طاولة لجنس واحد فقط
-    var bm=[],bf=[],bu=[];
-    list.forEach(function(s){var g=gOf[String(s.id)];if(g==='m')bm.push(s);else if(g==='f')bf.push(s);else bu.push(s);});
-    var mT=Math.ceil(bm.length/2),fT=Math.ceil(bf.length/2),labels=[];
-    for(i=0;i<mT;i++)labels.push('m');
-    for(i=0;i<fT;i++)labels.push('f');
-    for(i=labels.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));tmp=labels[i];labels[i]=labels[j];labels[j]=tmp;}
-    var used=Math.min(labels.length,NT);
-    for(i=0;i<used;i++){
-      var tb=tables[i],q=labels[i]==='m'?bm:bf;
-      var a1=q.shift();if(!a1)continue;
-      put(tb,a1.id,1);
-      var a2=q.shift();if(a2)put(tb,a2.id,2);
-    }
-    // الجنس غير المحدد: أولاً في المقاعد الفردية الفارغة، ثم في طاولات جديدة
-    var freeSlots=[];
-    for(i=0;i<used;i++){var tbf=tables[i];if(map[sk(tbf.r,tbf.t,1)]!=null&&map[sk(tbf.r,tbf.t,2)]==null)freeSlots.push(tbf);}
-    while(bu.length&&freeSlots.length){put(freeSlots.shift(),bu.shift().id,2);}
-    for(i=used;i<NT&&bu.length;i++){
-      var tbu=tables[i],u1=bu.shift();if(!u1)break;
-      put(tbu,u1.id,1);
-      var u2=bu.shift();if(u2)put(tbu,u2.id,2);
-    }
-    // الفائض (عند قلة الطاولات): يوضع في المقاعد الحرة المتبقية
-    var overflow=bm.concat(bf,bu);
-    if(overflow.length){
-      var slots=[];
-      for(i=0;i<NT;i++){
-        var tbs=tables[i];
-        if(map[sk(tbs.r,tbs.t,1)]==null){slots.push({tb:tbs,seat:1});slots.push({tb:tbs,seat:2});}
-        else if(map[sk(tbs.r,tbs.t,2)]==null)slots.push({tb:tbs,seat:2});
-      }
-      overflow.forEach(function(s){
-        if(!slots.length)return;
-        var g=gOf[String(s.id)],pick=-1,k;
-        for(k=0;k<slots.length;k++){
-          var tb2=slots[k].tb,occ=map[sk(tb2.r,tb2.t,1)];if(occ==null)occ=map[sk(tb2.r,tb2.t,2)];
-          if(occ==null){pick=k;break;}
-          var og=gOf[String(occ)]||'u';
-          if(g==='u'||og==='u'||og===g){pick=k;break;}
-        }
-        if(pick<0)pick=0;
-        var sl=slots[pick],tb3=sl.tb,o=map[sk(tb3.r,tb3.t,1)];if(o==null)o=map[sk(tb3.r,tb3.t,2)];
-        if(o!=null){var og2=gOf[String(o)]||'u';if(og2!=='u'&&g!=='u'&&og2!==g)mixed++;}
-        put(tb3,s.id,sl.seat);slots.splice(pick,1);
+    /* تجميع صارم حسب الجنس: كل طاولة كاملة لجنس واحد فقط، وممنوع الجمع بين الذكور والإناث ولو لقلة الطاولات.
+       عند scarcity تُوزَّع الطاولات بين المجموعات بالمعدّل، والفائض يبقى بلا مقعد مع رسالة. */
+    var groups={m:[],f:[],u:[]};
+    list.forEach(function(s){groups[gOf[String(s.id)]||'u'].push(s);});
+    var alloc={m:0,f:0,u:0},left=NT,rem={m:groups.m.length,f:groups.f.length,u:groups.u.length};
+    while(left>0){
+      var best='',bestScore=0;
+      ['m','f','u'].forEach(function(g){
+        var need=Math.ceil(rem[g]/2);
+        if(need>alloc[g]&&rem[g]>0){var sc=rem[g]-alloc[g]*2;if(sc>bestScore){bestScore=sc;best=g;}}
       });
+      if(!best)break;
+      alloc[best]++;left--;
     }
+    var ti=0;
+    ['m','f','u'].forEach(function(g){
+      for(var k=0;k<alloc[g];k++){
+        var tb=tables[ti++];if(!tb)break;
+        var a1=groups[g].shift();if(!a1)continue;
+        put(tb,a1.id,1);
+        var a2=groups[g].shift();if(a2)put(tb,a2.id,2);
+      }
+    });
   }
   W.examMap=map;renderExam();
   var n=Object.keys(map).length;
-  say('وُزِّع '+n+' متعلمًا على مقاعد الفرض — دون جمع الذكور والإناث في طاولة واحدة'+(mixed?(' (تعذّر فصل '+mixed+' لقلة الطاولات)'):'')+(n<N?(' — بقي '+(N-n)+' بلا مقعد: زد عدد الطاولات'):''));
+  say('وُزِّع '+n+' متعلمًا على مقاعد الفرض — دون جمع الذكور والإناث في طاولة واحدة'+(n<N?(' — بقي '+(N-n)+' بلا مقعد: زد عدد الطاولات'):''));
 }
 async function examSave(){
   if(!W.classId)return say('اختر القسم أولًا');
-  await DB.put('appMeta',{id:'seatingExam:'+W.classId+':'+(W.examId||'general'),value:{classId:W.classId,examId:W.examId||'',seats:W.examMap}});
-  say('حُفظ توزيع مقاعد الفرض');
+  var msel=G('seatExamModel');
+  await DB.put('appMeta',{id:'seatingExam:'+W.classId+':'+(W.examId||'general'),value:{classId:W.classId,examId:W.examId||'',modelId:msel?msel.value:'',start:examStartVal(),seats:W.examMap}});
+  say('حُفظ توزيع مقاعد الفرض'+(msel&&msel.value?' مع الفرض المعتمد ونقطة بداية الحساب':''));
 }
 function examClear(){W.examMap={};renderExam();say('أُفرغ توزيع الفرض — اضغط حفظ لتثبيت الإفراغ');}
 function wire(){
@@ -17843,6 +17944,8 @@ function wire(){
   G('seatExamSave').onclick=examSave;
   G('seatExamClear').onclick=examClear;
   G('seatExam').onchange=loadExamPlan;
+  if(G('seatExamModel'))G('seatExamModel').onchange=function(){examDescHTML();};
+  if(G('seatExamStart'))G('seatExamStart').oninput=function(){renderExam();};
   document.addEventListener('click',function(e){
     var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat]'):null;
     if(!b)return;
