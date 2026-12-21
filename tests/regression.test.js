@@ -1,0 +1,74 @@
+/* اختبارات انحدار بلا تبعيات: تقرأ الدوال من index.html وتشغّلها في vm */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+function extractFn(name) {
+  const start = html.indexOf('function ' + name + '(');
+  if (start < 0) throw new Error('function not found: ' + name);
+  let i = html.indexOf('{', start);
+  let depth = 0;
+  for (; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return html.slice(start, i + 1);
+    }
+  }
+  throw new Error('unclosed function: ' + name);
+}
+
+function load(name) {
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(extractFn(name), ctx);
+  return ctx[name];
+}
+
+let passed = 0;
+function check(label, cond) {
+  if (!cond) throw new Error('FAIL: ' + label);
+  passed++;
+}
+
+/* 1) مادة النموذج المحفوظ لا تُستبدل بالمادة النشطة */
+const resolveSubject = load('exResolveModelSubject');
+check('saved subject wins over active subject', resolveSubject('الرياضيات', 'التاريخ والجغرافيا') === 'الرياضيات');
+check('active subject fills empty saved subject', resolveSubject('', 'التاريخ والجغرافيا') === 'التاريخ والجغرافيا');
+check('blank saved subject is treated as empty', resolveSubject('   ', 'العلوم') === 'العلوم');
+check('no active subject keeps saved subject', resolveSubject('الفيزياء', '') === 'الفيزياء');
+check('empty both gives empty string', resolveSubject(null, null) === '');
+check('renderExams uses exResolveModelSubject and not unconditional overwrite', /exSubject[\s\S]{0,800}exResolveModelSubject/.test(html));
+
+/* 2) ربط أوراق الفرض يقتصر على القسم والفرض والنموذج الصحيح فقط */
+const pickSeat = load('exExamSeatRecord');
+const good = {
+  id: 'seatingExam:cls1:exam1',
+  value: { classId: 'cls1', examId: 'exam1', modelId: 'model1', seats: { r1t1s1: 's1' } },
+};
+const metas = [
+  good,
+  { id: 'seatingExam:cls2:exam1', value: { classId: 'cls2', examId: 'exam1', modelId: 'model1', seats: { r1t1s1: 's9' } } },
+  { id: 'seatingExam:cls1:exam2', value: { classId: 'cls1', examId: 'exam2', modelId: 'model1', seats: { r1t1s1: 's8' } } },
+  { id: 'seatingExam:cls1:exam1:x', value: { classId: 'cls1', examId: 'exam1', modelId: 'model1', seats: { r1t1s1: 's7' } } },
+  { id: 'seatingExam:cls1:exam1', value: { classId: 'cls1', examId: 'exam1', modelId: 'model2', seats: { r1t1s1: 's6' } } },
+  { id: 'seatingExam:cls1:exam1', value: { classId: 'cls2', examId: 'exam1', modelId: 'model1', seats: { r1t1s1: 's5' } } },
+  { id: 'seatingExam:cls1:exam1', value: { classId: 'cls1', examId: 'exam2', modelId: 'model1', seats: { r1t1s1: 's4' } } },
+  { id: 'seatingExam:cls1:exam1', value: { classId: 'cls1', examId: 'exam1', modelId: 'model1' } },
+];
+check('matching class/exam/model returns the record', pickSeat(metas, 'cls1', 'exam1', 'model1') === metas[0].value);
+check('wrong class returns null', pickSeat(metas, 'cls2', 'exam1', 'model1') !== metas[0].value && pickSeat(metas, 'clsX', 'exam1', 'model1') === null);
+check('wrong exam returns null', pickSeat([metas[2]], 'cls1', 'exam1', 'model1') === null);
+check('wrong model returns null', pickSeat([metas[4]], 'cls1', 'exam1', 'model1') === null);
+check('class mismatch inside matching key returns null', pickSeat([metas[5]], 'cls1', 'exam1', 'model1') === null);
+check('exam mismatch inside matching key returns null', pickSeat([metas[6]], 'cls1', 'exam1', 'model1') === null);
+check('extra key suffix is ignored', pickSeat([metas[3]], 'cls1', 'exam1', 'model1') === null);
+check('missing seats returns null', pickSeat([metas[7]], 'cls1', 'exam1', 'model1') === null);
+check('any missing argument returns null', pickSeat(metas, '', 'exam1', 'model1') === null && pickSeat(metas, 'cls1', '', 'model1') === null && pickSeat(metas, 'cls1', 'exam1', '') === null);
+check('no records returns null', pickSeat(null, 'cls1', 'exam1', 'model1') === null);
+check('exDsGenerate uses exExamSeatRecord with selected exam', /exExamSeatRecord\(metas,cls\.id,exPick,EX\.cur\.id\)/.test(html));
+
+console.log('OK: ' + passed + ' checks passed');

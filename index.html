@@ -874,13 +874,13 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="section-title" style="margin-top:0"><h2>التوزيع التلقائي للتلاميذ في القسم</h2></div>
 <div class="form three">
 <div class="field"><label>شكل التوزيع</label><select id="seatAutoShape">
-<option value="vertical">1 — التناوب الصفي (عمودي): أعمدة تتناوب بين الذكور والإناث</option>
-<option value="wings">2 — توزيع الجناحين (يمين/يسار): جناح للذكور وجناح للإناث</option>
-<option value="chess">3 — التوزيع الشطرنجي المتقاطع: تبادل قطري بين النوعين</option>
-<option value="quartet">4 — الشطرنجي الرباعي: تناوب كل كتلتين من الصفوف والطاولات</option>
+<option value="vertical">1 — التناوب الصفي (عمودي): أعمدة كاملة تتناوب بين الذكور والإناث</option>
+<option value="wings">2 — توزيع الجناحين (يمين/يسار): جناح كامل للذكور وجناح كامل للإناث</option>
+<option value="chess">3 — الشطرنجي المتقاطع: كل صف نصفان (كتلة ذكور وكتلة إناث) والصف المجاور معكوس</option>
+<option value="quartet">4 — الشطرنجي الرباعي: كتل 2×2 من الصفوف والطاولات تتناوب بين النوعين</option>
 </select></div>
 </div>
-<p class="muted" style="margin:8px 0 0;font-size:12px">يرتّب التلاميذ تلقائيًا وفق الشكل المختار مع مراعاة: الفصل بين الجنسين في الطاولة المزدوجة، تقريب مثيري الشغب إلى مكتب الأستاذ وإجلاسهم بجانب منضبطين وتفريقهم، توزيع المتفوقين على الصفوف الأمامية والوسطى والخلفية ودمجهم مع المتعثرين، وإجلاس ذوي ضعف البصر أو السمع وقصار القامة في الصفوف الأمامية إن كانت مسجلة في ملف التلميذ.</p>
+<p class="muted" style="margin:8px 0 0;font-size:12px">يطبّق الشكل المختار بدقة: كل طاولة لجنس واحد، وكل كتلة (عمود أو جناح أو نصف صف أو مربع 2×2) لجنس واحد فقط. لا يُبدَّل الشكل عند اختلاف الأعداد؛ الفائض الذي لا تكفيه سعة كتل جنسه يبقى بلا مقعد مع رسالة. ويمكنك بعد التوزيع سحب أي متعلم وإفلاته فوق مقعد آخر لنقله مباشرة أو تبديله.</p>
 <div class="actions"><button class="btn primary" id="seatAuto">🎲 توزيع تلقائي</button></div>
 <div id="seatAutoMsg" class="muted" style="margin-top:6px"></div>
 </div>
@@ -1395,6 +1395,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       <div class="field"><label>رقم الفرض المحروس</label><input id="exDsNum" type="number" min="1" max="99" value="1"></div>
       <div class="field"><label>القسم</label><select id="exDsClass"><option value="">كل الأقسام</option></select></div>
       <div class="field"><label>تسمية الملفات (فرنسية)</label><div class="muted" style="font-size:11.5px;line-height:1.6">Devoir_Surveille_&lt;الرقم&gt;_Classe_&lt;القسم&gt;_Niveau_&lt;المستوى&gt;.pdf</div></div>
+      <div class="field"><label>الفرض المرتبط بمقاعد الفرض</label><select id="exDsExam"><option value="">بلا ربط</option></select></div>
     </div>
     <div class="actions" style="margin-top:10px">
       <button class="btn success" id="exDsPdf">📕 توليد PDF (ملف لكل قسم)</button>
@@ -8980,7 +8981,7 @@ async function renderExams(){
  const h=EX.cur.header||{};
  const imap={exRepublic:'republic',exMinistry:'ministry',exAcademy:'academy',exDirectorate:'directorate',exInstitution:'institution',exExamTitle:'examTitle',exSubject:'subject',exLevel:'level',exSeason:'season',exDuration:'duration'};
  ['exRepublic','exMinistry','exAcademy','exDirectorate','exInstitution','exExamTitle','exSubject','exLevel','exSeason','exDuration'].forEach(id=>{const el=$(id);if(el&&h[imap[id]]!==undefined)el.value=h[imap[id]];});
- try{const _act=activeSubjectId();const _ex=$('exSubject');if(_act&&_ex){const _nm=_subjName(_act);const _cur=EX.cur&&EX.cur.header?String(EX.cur.header.subject||'').trim():'';/* لا تستبدل مادة النموذج المحفوظ بالمادة النشطة — املأها فقط إن كانت فارغة */if(_nm&&!_cur){_ex.value=_nm;if(EX.cur&&EX.cur.header)EX.cur.header.subject=_nm;}}const _f=_ex&&_ex.closest('.exh-cell');if(_f)_f.style.display='';}catch(e){}
+ try{const _act=activeSubjectId();const _ex=$('exSubject');if(_act&&_ex){const _nm=_subjName(_act);const _cur=EX.cur&&EX.cur.header?String(EX.cur.header.subject||'').trim():'';const _sub=exResolveModelSubject(_cur,_nm);if(_sub){_ex.value=_sub;if(!_cur&&EX.cur&&EX.cur.header)EX.cur.header.subject=_sub;}}const _f=_ex&&_ex.closest('.exh-cell');if(_f)_f.style.display='';}catch(e){}
  const ss=$('exSession');if(ss&&h.session)ss.value=h.session;
  exLogoThumb('exEmblemPrev',h.emblem);exLogoThumb('exLogoPrev',h.logo);
  $('exName').value=EX.cur.name||'';
@@ -9351,7 +9352,21 @@ async function exDsClasses(){
   const cur=sel.value;
   sel.innerHTML='<option value="">كل الأقسام ('+(classes||[]).length+')</option>'+(classes||[]).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+(lv[c.levelId]?' — '+esc(lv[c.levelId]):'')+'</option>').join('');
   if(cur&&sel.querySelector('option[value="'+cur+'"]'))sel.value=cur;
+  const esel=$('exDsExam');
+  if(esel){
+   const eselCur=esel.value;
+   let ass=[];try{ass=await DB.all('assessments')||[];}catch(e){}
+   const cn={};(classes||[]).forEach(c=>cn[String(c.id)]=c.name||'');
+   const exams=(ass||[]).filter(a=>(a.type==='exam'||a.kind==='exam')&&a.classId);
+   esel.innerHTML='<option value="">بلا ربط</option>'+exams.map(a=>'<option value="'+esc(a.id)+'">'+esc((a.title||'فرض')+(cn[String(a.classId)]?' — '+cn[String(a.classId)]:'')+(a.cycle?(' — الدورة '+a.cycle):''))+'</option>').join('');
+   if(eselCur&&esel.querySelector('option[value="'+eselCur+'"]'))esel.value=eselCur;
+  }
  }catch(e){}
+}
+/* مادة النموذج المحفوظ لا تُستبدل بالمادة النشطة — تُستعمل المادة النشطة فقط إن كانت مادة النموذج فارغة */
+function exResolveModelSubject(saved,active){
+ const s=String(saved==null?'':saved).trim();
+ return s||String(active==null?'':active).trim();
 }
 function exDsModelInfo(m){
  const h=(m&&m.header)||{},ds=(m&&m.docs)||[],qs=(m&&m.questions)||[],pts=qs.reduce((s,q)=>s+(parseFloat(q&&q.points)||0),0);
@@ -9365,6 +9380,20 @@ function exDsModelInfo(m){
  if(qs.length)parts.push('الأسئلة: '+qs.length);
  if(pts)parts.push('مجموع النقط: '+pts);
  return {title:String((h.examTitle||(m&&m.name)||'فرض محروس')).trim(),desc:parts.join(' · ')};
+}
+/* ربط أوراق الفرض: سجل واحد فقط يطابق القسم والفرض والنموذج معًا */
+function exExamSeatRecord(metas,clsId,examId,modelId){
+ if(!clsId||!examId||!modelId)return null;
+ let hit=null;
+ (metas||[]).forEach(m=>{
+  const v=m&&m.value;if(!v||!v.seats)return;
+  if(String(m.id||'')!=='seatingExam:'+clsId+':'+examId)return;
+  if(String(v.classId||'')!==String(clsId))return;
+  if(String(v.examId||'')!==String(examId))return;
+  if(String(v.modelId||'')!==String(modelId))return;
+  hit=v;
+ });
+ return hit;
 }
 function exGridForClass(meta,clsId){
  var rec=null;
@@ -9391,6 +9420,7 @@ async function exDsGenerate(printMode){
   exReadHeader();
   const num=Math.min(99,Math.max(1,parseInt(($('exDsNum')||{}).value||'1',10)||1));
   const pick=($('exDsClass')||{}).value||'';
+  const exPick=($('exDsExam')||{}).value||'';
   const [classes,levels,students,metas]=await Promise.all([DB.all('classes'),DB.all('levels'),DB.all('students'),DB.all('appMeta')]);
   const lv={};(levels||[]).forEach(l=>lv[l.id]=l.name);
   const list=(classes||[]).filter(c=>!pick||String(c.id)===pick);
@@ -9403,16 +9433,8 @@ async function exDsGenerate(printMode){
     if(!sts.length)continue;
     const levelName=lv[cls.levelId]||(EX.cur.header&&EX.cur.header.level)||'';
     const ctx={name:cls.name||'',levelName:levelName};
-    /* ربط الفرض المولَّد في منشئ الامتحانات بتوزيع المتعلمين المحفوظ على مقاعد الفرض */
-    let exRec=null;
-    (metas||[]).forEach(m=>{
-      const v=m&&m.value;
-      if(!v||!v.seats)return;
-      if(String(m.id||'').indexOf('seatingExam:'+cls.id+':')!==0)return;
-      if(String(v.classId||'')!==String(cls.id))return;
-      if(!EX.cur.id||String(v.modelId||'')!==String(EX.cur.id))return;
-      exRec=v;
-    });
+    /* ربط الفرض المولَّد بتوزيع المقاعد: يشترط تطابق القسم والفرض المختار ونموذج الورقة */
+    const exRec=exExamSeatRecord(metas,cls.id,exPick,EX.cur.id);
     const grid=exGridForClass(metas,cls.id);
     const pages=sts.map(st=>{
       let info=null;
@@ -15465,6 +15487,9 @@ var D={"الرئيسية":["Accueil","Home"],"الهوية الأكاديمية"
 "تراجع":["Baisse","Drop"],
 "نقطة بين الدورتين":["point(s) entre les deux cycles","point(s) between the two terms"],
 "نموذج الفرض المعتمد (من منشئ الامتحانات)":["Modèle d'épreuve adopté (générateur d'examens)","Adopted exam model (exam generator)"],
+"الفرض المرتبط بمقاعد الفرض":["Épreuve liée aux places d'épreuve","Exam linked to exam seats"],
+"بلا ربط":["Sans lien","Not linked"],
+"3 — الشطرنجي المتقاطع: كل صف نصفان (كتلة ذكور وكتلة إناث) والصف المجاور معكوس":["3 — Damier croisé : chaque rangée en deux blocs (garçons / filles), la rangée voisine inversée","3 — Cross chessboard: each row split into two blocks (boys / girls), next row reversed"],
 "نقطة بداية الحساب (رقم أول مقعد)":["Point de départ du calcul (numéro de la première place)","Calculation start point (first seat number)"],
 "نقطة بداية الحساب":["Point de départ du calcul","Calculation start point"],
 "بلا نموذج محدد":["Sans modèle défini","No specific model"],
@@ -17325,7 +17350,7 @@ function gridHTML(map,met,next,nos){
       for(s=1;s<=2;s++){
         k=sk(r,t,s);sid=map[k]||'';m=(sid&&met)?met[String(sid)]:null;
         var recEmpty=!sid&&W.emptySeats.indexOf(k)>=0;
-        h+='<button type="button" class="seat'+(sid?'':' empty')+(k===next?' next':'')+'" data-seat="'+k+'" title="'+E(sname(k))+'" style="font:inherit;color:inherit">'+
+        h+=           '<button type="button" class="seat'+(sid?'':' empty')+(k===next?' next':'')+'" data-seat="'+k+'"'+(sid?' draggable="true"':'')+' title="'+E(sname(k))+'" style="font:inherit;color:inherit">'+
            '<span class="nm">'+(nos&&nos[k]?'#'+nos[k]+' · ':'')+(sid?E(nameOf(sid)):'مقعد فارغ')+'</span>'+
            (m?'<span class="sc">'+m.score+'/100 · '+E(m.bandText)+'</span>':'')+
            (recEmpty?'<span class="sc">مسجَّل فارغ</span>':'')+'</button>';
@@ -17395,7 +17420,8 @@ async function loadExams(){
   W.examAssessments.forEach(function(a){var o=document.createElement('option');o.value=a.id;o.textContent=(a.title||'فرض')+(a.cycle?(' — الدورة '+a.cycle):'');sel.appendChild(o);});
   var models=[];try{models=await DB.all('examModels')||[];}catch(e){}
   W.examModels=models;
-  if(msel)models.forEach(function(m){var o=document.createElement('option');o.value=m.id;o.textContent=exModelInfo(m).title+' — '+((m.name||'').trim());msel.appendChild(o);});
+      if(msel)models.forEach(function(m){var o=document.createElement('option');o.value=m.id;o.textContent=exModelInfo(m).title+' — '+((m.name||'').trim());msel.appendChild(o);});
+    if(msel)msel.value='';
 }
 async function loadExamPlan(){
   var sel=G('seatExam');W.examId=sel?sel.value:'';W.examMap={};
@@ -17596,14 +17622,29 @@ async function autoDistribute(){
   var groups={m:[],f:[],u:[]},gOfId={};
   W.students.forEach(function(s){var g=examGenderOf(s);if(g!=='m'&&g!=='f')g='u';groups[g].push(s);gOfId[String(s.id)]=g;});
   var map={},stats={health:0,trouble:0,strong:0,rare:0,unplaced:0};
-  function putDesk(d,sid){var k1=sk(d.r,d.t,1),k2=sk(d.r,d.t,2);if(!map[k1])map[k1]=sid;else if(!map[k2])map[k2]=sid;else return false;return true;}
+  /* توافق مع الشكل المختار: كل كتلة جنس واحد فقط */
+  function putDesk(d,sid){
+    var k1=sk(d.r,d.t,1),k2=sk(d.r,d.t,2),g=gOfId[String(sid)]||'u';
+    function ok(k){var o=map[k];if(!o)return true;var og=gOfId[String(o)]||'u';return g==='u'||og==='u'||g===og;}
+    if(!map[k1]){if(!ok(k1))return false;map[k1]=sid;return true;}
+    if(!map[k2]){if(!ok(k2))return false;map[k2]=sid;return true;}
+    return false;
+  }
   var allDesks=[];for(var ar=1;ar<=R;ar++){var acs=spreadCols(T);for(var ai=0;ai<acs.length;ai++)allDesks.push({r:ar,t:acs[ai]});}
   var deskGender={};
-  function deskCenterDist(r,t){return Math.abs(t-(T+1)/2)+Math.abs(r-(R+1)/2);}
+  /* تثبيت الشكل بدقة: لا تبديل للكتل بعد الاختيار؛ الفائض الذي لا تكفيه سعة كتل جنسه يبقى بلا مقعد */
   (function assignGenderBlocks(){
     var need={m:groups.m.length,f:groups.f.length};
+    function tryFlip(best,fl,fn){
+      var cm=0,cf=0;
+      for(var r=1;r<=R;r++)for(var t=1;t<=T;t++){if(fn(r,t,fl)==='m')cm+=2;else cf+=2;}
+      var sc=[Math.max(0,need.m-cm)+Math.max(0,need.f-cf),Math.abs(cm-need.m)+Math.abs(cf-need.f),fl];
+      if(!best||autoScLess(sc,best.sc))return {sc:sc,fl:fl};
+      return best;
+    }
+    var best=null;
     if(shape==='wings'){
-      var ors=[['f','m'],['m','f']],best=null;
+      var ors=[['f','m'],['m','f']];
       for(var oi=0;oi<2;oi++){
         var gL=ors[oi][0],gR=ors[oi][1];
         for(var k=0;k<=T;k++){
@@ -17618,44 +17659,46 @@ async function autoDistribute(){
       for(var wr=1;wr<=R;wr++)for(var wt=1;wt<=T;wt++)deskGender[sk(wr,wt,0)]=(wt<=best.k?best.gL:best.gR);
       return;
     }
-    var blocks=[];
     if(shape==='chess'){
-      for(var r=1;r<=R;r++)for(var t=1;t<=T;t++)blocks.push({parity:((r-1)+(t-1))%2,desks:[{r:r,t:t}]});
-    }else if(shape==='quartet'){
-      for(var br=0;br<Math.ceil(R/2);br++)for(var bt=0;bt<Math.ceil(T/2);bt++){
-        var ds=[];for(var qr=br*2+1;qr<=Math.min(R,br*2+2);qr++)for(var qt=bt*2+1;qt<=Math.min(T,bt*2+2);qt++)ds.push({r:qr,t:qt});
-        blocks.push({parity:(br+bt)%2,desks:ds});
+      /* كل صف نصفان: كتلة إناث وكتلة ذكور، والصف المجاور معكوس تمامًا */
+      var half=Math.ceil(T/2);
+      best=null;
+      for(var cf=0;cf<2;cf++){
+        best=tryFlip(best,cf,function(r,t,fl){
+          var first=(((r-1)%2)^fl)===0;
+          var gFirst=first?'f':'m';
+          if(t<=half)return gFirst;
+          return gFirst==='f'?'m':'f';
+        });
       }
-    }else{
-      for(var t=1;t<=T;t++){var ds=[];for(var r=1;r<=R;r++)ds.push({r:r,t:t});blocks.push({parity:(t-1)%2,desks:ds});}
+      for(var cr=1;cr<=R;cr++)for(var ct=1;ct<=T;ct++){
+        var firstRow=(((cr-1)%2)^best.fl)===0;
+        var gf=firstRow?'f':'m';
+        deskGender[sk(cr,ct,0)]=(ct<=half?gf:(gf==='f'?'m':'f'));
+      }
+      return;
     }
-    var bestF=null;
-    for(var fl=0;fl<2;fl++){
-      var cm=0,cf=0;
-      blocks.forEach(function(b){var g=((b.parity^(fl?1:0))===0)?'f':'m';var c=b.desks.length*2;if(g==='m')cm+=c;else cf+=c;});
-      var fsc=[Math.max(0,need.m-cm)+Math.max(0,need.f-cf),Math.abs(cm-need.m)+Math.abs(cf-need.f),fl];
-      if(!bestF||autoScLess(fsc,bestF.sc))bestF={sc:fsc,fl:fl};
+    if(shape==='quartet'){
+      /* كتل 2×2 متناوبة كرقعة الشطرنج */
+      best=null;
+      for(var qf=0;qf<2;qf++){
+        best=tryFlip(best,qf,function(r,t,fl){
+          var p=(Math.floor((r-1)/2)+Math.floor((t-1)/2))%2;
+          return (p^fl)?'m':'f';
+        });
+      }
+      for(var qr=1;qr<=R;qr++)for(var qt=1;qt<=T;qt++){
+        var qp=(Math.floor((qr-1)/2)+Math.floor((qt-1)/2))%2;
+        deskGender[sk(qr,qt,0)]=(qp^best.fl)?'m':'f';
+      }
+      return;
     }
-    var fl=bestF.fl;
-    blocks.forEach(function(b){b.g=((b.parity^(fl?1:0))===0)?'f':'m';});
-    function capOf(g){var c=0;blocks.forEach(function(b){if(b.g===g)c+=b.desks.length*2;});return c;}
-    var cap={m:capOf('m'),f:capOf('f')};
-    for(var guard=0;guard<blocks.length*2;guard++){
-      var shM=Math.max(0,need.m-cap.m),shF=Math.max(0,need.f-cap.f);
-      if(!shM&&!shF)break;
-      var def=shM>=shF?'m':'f',sur=def==='m'?'f':'m',cand=null;
-      blocks.forEach(function(b,i){
-        if(b.g!==sur)return;
-        var c=b.desks.length*2;
-        if(cap[sur]-c<need[sur])return;
-        var cd=0;b.desks.forEach(function(d){cd+=deskCenterDist(d.r,d.t);});cd=cd/b.desks.length;
-        var cs=[-cd,i];
-        if(!cand||autoScLess(cs,cand.sc))cand={b:b,sc:cs};
-      });
-      if(!cand)break;
-      cand.b.g=def;cap={m:capOf('m'),f:capOf('f')};
+    /* vertical: أعمدة كاملة متناوبة */
+    best=null;
+    for(var vf=0;vf<2;vf++){
+      best=tryFlip(best,vf,function(r,t,fl){return ((t-1+fl)%2)?'m':'f';});
     }
-    blocks.forEach(function(b){b.desks.forEach(function(d){deskGender[sk(d.r,d.t,0)]=b.g;});});
+    for(var vr=1;vr<=R;vr++)for(var vt=1;vt<=T;vt++)deskGender[sk(vr,vt,0)]=((vt-1+best.fl)%2)?'m':'f';
   })();
   var dm=[],df=[];
   allDesks.forEach(function(d){var dg=deskGender[sk(d.r,d.t,0)];if(dg==='m')dm.push(d);else if(dg==='f')df.push(d);});
@@ -17946,7 +17989,54 @@ function wire(){
   G('seatExam').onchange=loadExamPlan;
   if(G('seatExamModel'))G('seatExamModel').onchange=function(){examDescHTML();};
   if(G('seatExamStart'))G('seatExamStart').oninput=function(){renderExam();};
+  var dragState=null,dragAt=0;
+  document.addEventListener('dragstart',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat],#seatExamGrid [data-seat]'):null;
+    if(!b||!b.getAttribute('draggable'))return;
+    dragState={grid:b.closest('#seatGrid')?'seatGrid':'seatExamGrid',key:b.getAttribute('data-seat')};
+    try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragState.key);}catch(_){}
+    b.classList.add('dragging');
+  });
+  document.addEventListener('dragover',function(e){
+    if(!dragState)return;
+    var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat],#seatExamGrid [data-seat]'):null;
+    if(!b)return;
+    if((b.closest('#seatGrid')?'seatGrid':'seatExamGrid')!==dragState.grid)return;
+    e.preventDefault();try{e.dataTransfer.dropEffect='move';}catch(_){}
+  });
+  document.addEventListener('drop',async function(e){
+    if(!dragState)return;
+    var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat],#seatExamGrid [data-seat]'):null;
+    if(!b)return;
+    var grid=b.closest('#seatGrid')?'seatGrid':'seatExamGrid';
+    if(grid!==dragState.grid)return;
+    e.preventDefault();
+    var src=dragState.key,dst=b.getAttribute('data-seat');
+    var st=dragState;dragState=null;dragAt=Date.now();
+    if(!src||!dst||src===dst)return;
+    if(grid==='seatGrid'){
+      var sid=W.seats[src];if(!sid)return;
+      var other=W.seats[dst];
+      if(other){W.seats[src]=other;W.seats[dst]=sid;}
+      else{delete W.seats[src];W.seats[dst]=sid;W.emptySeats=W.emptySeats.filter(function(x){return x!==dst;});if(W.emptySeats.indexOf(src)<0)W.emptySeats.push(src);}
+      await save();renderGrid();if(W.metrics)renderAnalysis();
+      say(other?('تم تبديل «'+nameOf(sid)+'» و«'+nameOf(other)+'»'):('نُقل «'+nameOf(sid)+'» إلى '+sname(dst)));
+    }else{
+      var esid=W.examMap[src];if(!esid)return;
+      var eother=W.examMap[dst];
+      if(eother){W.examMap[src]=eother;W.examMap[dst]=esid;}
+      else{delete W.examMap[src];W.examMap[dst]=esid;}
+      renderExam();
+      say(eother?('تم تبديل «'+nameOf(esid)+'» و«'+nameOf(eother)+'» في مقاعد الفرض'):('نُقل «'+nameOf(esid)+'» إلى '+sname(dst)+' في مقاعد الفرض'));
+    }
+  });
+  document.addEventListener('dragend',function(e){
+    if(dragState)dragAt=Date.now();
+    dragState=null;
+    document.querySelectorAll('.seat.dragging,.seat.dragover').forEach(function(x){x.classList.remove('dragging');x.classList.remove('dragover');});
+  });
   document.addEventListener('click',function(e){
+    if(Date.now()-dragAt<350)return;
     var b=e.target&&e.target.closest?e.target.closest('#seatGrid [data-seat]'):null;
     if(!b)return;
     var k=b.getAttribute('data-seat');
