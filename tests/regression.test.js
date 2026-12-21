@@ -71,4 +71,18 @@ check('any missing argument returns null', pickSeat(metas, '', 'exam1', 'model1'
 check('no records returns null', pickSeat(null, 'cls1', 'exam1', 'model1') === null);
 check('exDsGenerate uses exExamSeatRecord with selected exam', /exExamSeatRecord\(metas,cls\.id,exPick,EX\.cur\.id\)/.test(html));
 
+/* 3) تمييز مستوى الثانية باك لترحيل نقط العناية بالدفتر */
+const bacCtx = {};
+vm.createContext(bacCtx);
+vm.runInContext(extractFn('nbNormAr') + '\n' + extractFn('nbIsSecondBac'), bacCtx);
+const isBac2 = bacCtx.nbIsSecondBac;
+check('الثانية باك is detected', isBac2('الثانية باك', '') === true);
+check('الثانية بكالوريا is detected', isBac2('الثانية بكالوريا', '') === true);
+check('2BAC class name is detected', isBac2('', '2BACLSHF3') === true);
+check('الأولى باك is not detected', isBac2('الأولى باك', '1BAC') === false);
+check('الجذوع المشتركة is not detected', isBac2('الجذوع المشتركة', 'TCSF 7') === false);
+check('startup calls migrateNotebookPointsBac after freeze', /freezeNotebookPoints\(\)[\s\S]{0,300}migrateNotebookPointsBac\(\)/.test(html));
+check('bac migration checks appMeta marker before running', /nbBacPointOneMigration[\s\S]{0,120}done\.value\.done\)return 0/.test(html));
+check('bac migration writes appMeta marker after running', /await DB\.put\('appMeta',\{id:MARK,value:\{done:true/.test(html));
+
 console.log('OK: ' + passed + ' checks passed');

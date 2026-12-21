@@ -5643,6 +5643,44 @@ function nbSnapshot(classId,nbKey){const base=Number(tpFor(classId).notebook)||0
 function nbFactor(r){if(r&&r.nbPct!=null&&isFinite(Number(r.nbPct)))return Math.max(0,Math.min(100,Number(r.nbPct)))/100;return nbPctNow(r&&r.classId,r&&r.nbKey)/100;}
 function nbPointsOf(r){if(r&&r.nbPts!=null&&isFinite(Number(r.nbPts)))return Math.max(0,Number(r.nbPts));return nbSnapshot(r&&r.classId,r&&r.nbKey).pts;}
 async function freezeNotebookPoints(){let n=0;try{const recs=await DB.all('notebookCare')||[];for(const r of recs){if(!r||r.id==null)continue;const hasP=r.nbPts!=null&&isFinite(Number(r.nbPts)),hasF=r.nbPct!=null&&isFinite(Number(r.nbPct));if(hasP&&hasF)continue;const snap=nbSnapshot(r.classId,r.nbKey);const upd=Object.assign({},r);if(!hasP)upd.nbPts=snap.pts;if(!hasF)upd.nbPct=snap.pct;upd.ptsLockedAt=now();await DB.put('notebookCare',upd);n++;}}catch(e){}return n;}
+/* الثانية باك: ميزان النقط = 1 مع الحفاظ على نسبة العناية، للسجلات ذات تاريخ قبل اليوم فقط */
+function nbNormAr(v){return String(v==null?'':v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[éèê]/g,'e').replace(/\s+/g,' ').trim();}
+function nbIsSecondBac(levelName,className){var t=nbNormAr(levelName)+' '+nbNormAr(className);return /(الثانيه\s*(باك|بكالوريا|بك)|2\s*bac|2bac|2eme\s*bac|deuxieme\s*bac|2\s*baccalaureat)/.test(t);}
+async function migrateNotebookPointsBac(){
+ let n=0;
+ const MARK='nbBacPointOneMigration';
+ try{
+  const done=await DB.get('appMeta',MARK);
+  if(done&&done.value&&done.value.done)return 0;
+  const [recs,students,classes,levels]=await Promise.all([DB.all('notebookCare'),DB.all('students'),DB.all('classes'),DB.all('levels')]);
+  const todayStr=today();
+  const lvName={};(levels||[]).forEach(function(l){lvName[String(l.id)]=l.name||'';});
+  const clsMap={};(classes||[]).forEach(function(c){clsMap[String(c.id)]=c;});
+  const stuMap={};(students||[]).forEach(function(s){stuMap[String(s.id)]=s;});
+  for(const r of (recs||[])){
+   if(!r||r.id==null)continue;
+   const date=String(r.date||'').slice(0,10);
+   if(!date||date>=todayStr)continue;/* اليوم وما بعده لا يُمسّان */
+   const st=stuMap[String(r.studentId)]||{};
+   const clsId=r.classId||st.classId||'';
+   const cls=clsMap[String(clsId)]||{};
+   const levelTxt=lvName[String(cls.levelId||st.levelId||'')]||'';
+   if(!nbIsSecondBac(levelTxt,cls.name||''))continue;
+   let pct;
+   if(r.nbPct!=null&&isFinite(Number(r.nbPct)))pct=Math.max(0,Math.min(100,Number(r.nbPct)));
+   else{
+    const old=Number(r.nbPts),base=Number(tpFor(clsId).notebook)||0;
+    pct=(isFinite(old)&&base>0)?Math.max(0,Math.min(100,old/base*100)):nbPctNow(clsId,r.nbKey);
+   }
+   const pts=Math.round((1*pct/100)*10000)/10000;
+   if(r.nbPts!=null&&isFinite(Number(r.nbPts))&&Math.abs(Number(r.nbPts)-pts)<1e-9&&r.nbPct!=null&&isFinite(Number(r.nbPct))&&Math.abs(Number(r.nbPct)-pct)<1e-9)continue;
+   const upd=Object.assign({},r,{nbPct:pct,nbPts:pts,ptsLockedAt:r.ptsLockedAt||now(),updatedAt:now()});
+   await DB.put('notebookCare',upd);n++;
+  }
+  await DB.put('appMeta',{id:MARK,value:{done:true,date:todayStr,updated:n},updatedAt:now()});
+ }catch(e){console.error('nb bac migration',e);return 0;}
+ return n;
+}
 function nbClock(ts){if(ts==null||ts==='')return '';const d=new Date(Number(ts));if(!isFinite(d.getTime()))return '';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');}
 async function absentBlockedMap(date){const out={};const d=String(date||'').slice(0,10);if(!d)return out;
   try{if(!await absentLockGet())return out;const att=await DB.all('attendance');const by={};
@@ -11036,6 +11074,7 @@ async function seedSocioLessons(){try{const flag=await DB.get('appMeta','socioLe
     try{await loadSubjectWeights()}catch(e){console.error(e)}
     try{await loadTrackingPoints()}catch(e){console.error(e)}
     try{await freezeNotebookPoints()}catch(e){console.error(e)}
+    try{const _nbb=await migrateNotebookPointsBac();if(_nbb)toast('حُدِّثت نقط العناية بالدفتر لـ'+_nbb+' سجلًا في الثانية باك (المجموع 1 مع حفظ النسبة)')}catch(e){console.error(e)}
     try{const _as=await fixAssessmentsSubject();if(_as)toast('صُنِّفت '+_as+' تقييمًا تحت مواد الاجتماعيات')}catch(e){console.warn('assess subject fix',e)}
     try{const _ds=await fixDupSubjects();if(_ds)toast('دُمجت مواد مكررة الاسم وأُعيد تصنيف '+_ds+' سجلًا')}catch(e){console.warn('dup subj fix',e)}
     try{const _sn=await fixSocioSubjectName();if(_sn)toast('أُعيد تصنيف '+_sn+' سجلًا تحت مادة «التاريخ والجغرافيا» (التأهيلي)')}catch(e){console.warn('socio name fix',e)}
