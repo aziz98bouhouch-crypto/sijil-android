@@ -5389,7 +5389,7 @@ async function syncActivityAssessments(){
     g.stu[String(studentId)]=(g.stu[String(studentId)]||0)+Number(val);
   };
   (part||[]).forEach(r=>{if(!r||r.studentId==null||r.marked===false)return;const tpP=tpFor(r.classId);add('participation',r.classId,r.cycle,r.studentId,(Number(tpP.participation)||0)*(Number(tpP.partTimes)>0?Number(tpP.partTimes):1));});
-  (nb||[]).forEach(r=>{if(!r||r.studentId==null||r.marked===false)return;add('notebook',r.classId,r.cycle,r.studentId,(Number(tpFor(r.classId).notebook)||0)*nbFactor(r));});
+  (nb||[]).forEach(r=>{if(!r||r.studentId==null||r.marked===false)return;add('notebook',r.classId,r.cycle,r.studentId,nbPointsOf(r));});
   (subs||[]).forEach(s=>{if(!s||!s.studentId||!s.submitted)return;const m=hwMeta[String(s.homeworkId)]||{};add('homework',m.classId||s.classId,m.cycle,s.studentId,Number(tpFor(m.classId||s.classId).homework)||0);});
   const round2=v=>Math.round(v*100)/100;
   const wanted={};
@@ -5412,7 +5412,7 @@ async function syncActivityAssessments(){
     await DB.remove('assessments',a.id,{permanent:true,noTomb:true});
   }
 }
-async function refreshActivityFeeds(){try{const [part,nb,hw,hwSubs]=await Promise.all([DB.all('participation'),DB.all('notebookCare'),DB.all('homework'),DB.all('homeworkSubmissions')]);const P={},N={},H={},hwSub={},hwSub0={};(part||[]).forEach(r=>{if(r&&r.studentId!=null&&r.marked!==false)P[r.studentId+'_'+(r.cycle||0)]=(P[r.studentId+'_'+(r.cycle||0)]||0)+1;});const Q={};(nb||[]).forEach(r=>{if(r&&r.studentId!=null&&r.marked!==false){const k=r.studentId+'_'+(r.cycle||0);N[k]=(N[k]||0)+1;Q[k]=(Q[k]||0)+nbFactor(r);}});const hwCycle={},hwSubOf={};(hw||[]).forEach(h=>{hwCycle[h.id]=h.cycle||0;hwSubOf[h.id]=String(h.subjectId||'');});(hwSubs||[]).forEach(s=>{if(!s||!s.studentId||!s.submitted)return;const c=hwCycle[s.homeworkId]||0;const k=s.studentId+'_'+c;H[k]=(H[k]||0)+1;const sub=hwSubOf[s.homeworkId]||'';const o1=(hwSub[k]=hwSub[k]||{});o1[sub]=(o1[sub]||0)+1;const o0=(hwSub0[s.studentId]=hwSub0[s.studentId]||{});o0[sub]=(o0[sub]||0)+1;});ACT_FEED={part:P,nb:N,nbp:Q,hw:H,hwSub:hwSub,hwSub0:hwSub0};}catch(e){}}
+async function refreshActivityFeeds(){try{const [part,nb,hw,hwSubs]=await Promise.all([DB.all('participation'),DB.all('notebookCare'),DB.all('homework'),DB.all('homeworkSubmissions')]);const P={},N={},H={},hwSub={},hwSub0={};(part||[]).forEach(r=>{if(r&&r.studentId!=null&&r.marked!==false)P[r.studentId+'_'+(r.cycle||0)]=(P[r.studentId+'_'+(r.cycle||0)]||0)+1;});const Q={};(nb||[]).forEach(r=>{if(r&&r.studentId!=null&&r.marked!==false){const k=r.studentId+'_'+(r.cycle||0);N[k]=(N[k]||0)+1;Q[k]=(Q[k]||0)+nbPointsOf(r);}});const hwCycle={},hwSubOf={};(hw||[]).forEach(h=>{hwCycle[h.id]=h.cycle||0;hwSubOf[h.id]=String(h.subjectId||'');});(hwSubs||[]).forEach(s=>{if(!s||!s.studentId||!s.submitted)return;const c=hwCycle[s.homeworkId]||0;const k=s.studentId+'_'+c;H[k]=(H[k]||0)+1;const sub=hwSubOf[s.homeworkId]||'';const o1=(hwSub[k]=hwSub[k]||{});o1[sub]=(o1[sub]||0)+1;const o0=(hwSub0[s.studentId]=hwSub0[s.studentId]||{});o0[sub]=(o0[sub]||0)+1;});ACT_FEED={part:P,nb:N,nbp:Q,hw:H,hwSub:hwSub,hwSub0:hwSub0};}catch(e){}}
 function actFeedMark(kind,studentId,cycle){return actFeedCount(kind,studentId,cycle)>0;}
 /* مجموع الدورة 0 لكل متعلم يُحسب مرة واحدة لكل خريطة (كان يُمسح كل مفتاح لكل متعلم×مادة = ملايين العمليات) */
 const _FEEDSUM=new WeakMap();
@@ -5442,6 +5442,7 @@ async function saveTrackingPoints(){
  const mode=tpScopeMode(),id=tpScopeId();
  if(mode!=='general'&&!id)return toast('اختر '+(mode==='level'?'المستوى':'القسم')+' أولًا');
  const key=tpScopeKey();
+ await freezeNotebookPoints();
  try{
   const meta=await DB.all('appMeta');const e=(meta||[]).find(a=>a.id===key);
   if(e)await DB.put('appMeta',{...e,value:cfg,updatedAt:now()});else await DB.put('appMeta',{id:key,value:cfg,createdAt:now()});
@@ -5455,6 +5456,7 @@ async function saveTrackingPoints(){
 }
 async function tpResetScope(){
  const mode=tpScopeMode(),id=tpScopeId();if(mode==='general'||!id)return;
+ await freezeNotebookPoints();
  try{await DB.remove('appMeta',tpScopeKey());}catch(e){}
  if(mode==='level')delete TP_SCOPES.levels[id];else delete TP_SCOPES.classes[id];
  await loadTrackingPoints();
@@ -5481,7 +5483,7 @@ function actIdxByStu(arr){
  for(const r of arr){if(!r||r.studentId==null)continue;const k=r.studentId;(m[k]=m[k]||[]).push(r);}
  _ACTIDX.set(arr,m);return m;
 }
-function actSumRaw(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey){const TP=tpForStudent(studentId);const _isGen=!subjectKey||subjectKey===GENERAL_SUB;const _act=activeSubjectId()||'';const _eff=r=>String(r.subjectId||_act||'');const _subjOk=r=>_isGen?_eff(r)==='':_eff(r)===String(subjectKey);const _feedOk=_isGen?!_act:String(subjectKey)===_act;let sum=0,has=false;const _behNeg={};(behavior||[]).forEach(function(b){if(b&&b.type==='negative')_behNeg[String(b.id)]=1;});for(const a of acts){if(a&&a.feedOnly)continue;const v=scoreMap[studentId+'_'+a.id];if(v==null)continue;if(a.srcBehId&&_behNeg[String(a.srcBehId)])sum-=Math.abs(Number(v));else sum+=Number(v);has=true;}const myAtt=(actIdxByStu(attendance)[studentId]||[]).filter(a=>(cycle===0||a.cycle===cycle)&&_subjOk(a));const presentCount=myAtt.filter(a=>a.type==='present').length;if(presentCount>0&&TP.present){sum+=presentCount*TP.present;has=true;}{const pc=_feedOk?actFeedCount('part',studentId,cycle):0;if(pc){sum+=pc*(TP.participation||0)*(Number(TP.partTimes)>0?Number(TP.partTimes):1);has=true;}}{const nc=_feedOk?actFeedCount('nbp',studentId,cycle):0;if(nc){sum+=nc*(TP.notebook||0);has=true;}}const hwDone=_isGen?(!_act?actFeedHwSubCount(studentId,cycle,''):0):(actFeedHwSubCount(studentId,cycle,subjectKey)+(_feedOk?actFeedHwSubCount(studentId,cycle,''):0));if(hwDone>0&&TP.homework){sum+=hwDone*TP.homework;has=true;}{const pen=[];for(const r of myAtt){if(!(r.type==='absent'||r.type==='late'||r.type==='excused'))continue;const tied=r.score!=null&&!isNaN(r.score)&&acts.some(a=>a.srcAttId===r.id&&scoreMap[studentId+'_'+a.id]!=null);if(tied)continue;pen.push(r.type);}const nA=pen.filter(x=>x==='absent').length,nL=pen.filter(x=>x==='late').length,nE=pen.filter(x=>x==='excused').length,gr=Math.max(0,Math.floor(Number(TP.absentGrace)||0)),l2a=Math.max(0,Math.floor(Number(TP.lateToAbsent)||0));let uA=Math.max(0,nA-gr),uL=nL;if(l2a>0&&uL>=l2a){uA+=Math.floor(uL/l2a);uL=uL%l2a;}const penV=(isFinite(Number(TP.absent))?Number(TP.absent):1)*uA+(isFinite(Number(TP.late))?Number(TP.late):0.5)*uL+(Number(TP.excused)||0)*nE;if(penV>0){sum-=penV;has=true;}}const myBeh=(actIdxByStu(behavior)[studentId]||[]).filter(b=>(cycle===0||b.cycle===cycle)&&_subjOk(b));for(const r of myBeh){if(r.type!=='negative')continue;const tied=acts.some(a=>a.srcBehId===r.id&&scoreMap[studentId+'_'+a.id]!=null);if(tied)continue;sum-=Math.abs(Number(r.points)||1);has=true;}if(!has)return null;return Math.max(0,sum);}function actSum20(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey){const raw=actSumRaw(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey);if(raw===null)return null;return Math.min(20,raw);}
+function actSumRaw(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey){const TP=tpForStudent(studentId);const _isGen=!subjectKey||subjectKey===GENERAL_SUB;const _act=activeSubjectId()||'';const _eff=r=>String(r.subjectId||_act||'');const _subjOk=r=>_isGen?_eff(r)==='':_eff(r)===String(subjectKey);const _feedOk=_isGen?!_act:String(subjectKey)===_act;let sum=0,has=false;const _behNeg={};(behavior||[]).forEach(function(b){if(b&&b.type==='negative')_behNeg[String(b.id)]=1;});for(const a of acts){if(a&&a.feedOnly)continue;const v=scoreMap[studentId+'_'+a.id];if(v==null)continue;if(a.srcBehId&&_behNeg[String(a.srcBehId)])sum-=Math.abs(Number(v));else sum+=Number(v);has=true;}const myAtt=(actIdxByStu(attendance)[studentId]||[]).filter(a=>(cycle===0||a.cycle===cycle)&&_subjOk(a));const presentCount=myAtt.filter(a=>a.type==='present').length;if(presentCount>0&&TP.present){sum+=presentCount*TP.present;has=true;}{const pc=_feedOk?actFeedCount('part',studentId,cycle):0;if(pc){sum+=pc*(TP.participation||0)*(Number(TP.partTimes)>0?Number(TP.partTimes):1);has=true;}}{const nc=_feedOk?actFeedCount('nbp',studentId,cycle):0;if(nc){sum+=nc;has=true;}}const hwDone=_isGen?(!_act?actFeedHwSubCount(studentId,cycle,''):0):(actFeedHwSubCount(studentId,cycle,subjectKey)+(_feedOk?actFeedHwSubCount(studentId,cycle,''):0));if(hwDone>0&&TP.homework){sum+=hwDone*TP.homework;has=true;}{const pen=[];for(const r of myAtt){if(!(r.type==='absent'||r.type==='late'||r.type==='excused'))continue;const tied=r.score!=null&&!isNaN(r.score)&&acts.some(a=>a.srcAttId===r.id&&scoreMap[studentId+'_'+a.id]!=null);if(tied)continue;pen.push(r.type);}const nA=pen.filter(x=>x==='absent').length,nL=pen.filter(x=>x==='late').length,nE=pen.filter(x=>x==='excused').length,gr=Math.max(0,Math.floor(Number(TP.absentGrace)||0)),l2a=Math.max(0,Math.floor(Number(TP.lateToAbsent)||0));let uA=Math.max(0,nA-gr),uL=nL;if(l2a>0&&uL>=l2a){uA+=Math.floor(uL/l2a);uL=uL%l2a;}const penV=(isFinite(Number(TP.absent))?Number(TP.absent):1)*uA+(isFinite(Number(TP.late))?Number(TP.late):0.5)*uL+(Number(TP.excused)||0)*nE;if(penV>0){sum-=penV;has=true;}}const myBeh=(actIdxByStu(behavior)[studentId]||[]).filter(b=>(cycle===0||b.cycle===cycle)&&_subjOk(b));for(const r of myBeh){if(r.type!=='negative')continue;const tied=acts.some(a=>a.srcBehId===r.id&&scoreMap[studentId+'_'+a.id]!=null);if(tied)continue;sum-=Math.abs(Number(r.points)||1);has=true;}if(!has)return null;return Math.max(0,sum);}function actSum20(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey){const raw=actSumRaw(acts,scoreMap,attendance,behavior,studentId,cycle,subjectKey);if(raw===null)return null;return Math.min(20,raw);}
 /* إبقاء مؤشرات نقط المتابعة محدثة تلقائيًا عند تغيّر المشاركة أو الدفتر أو الواجبات،
    وإلا حُسبت النتائج من نسخة قديمة فارغة فأظهر عمود الأنشطة 0.00. */
 let _feedTimer=0;
@@ -5632,7 +5634,11 @@ const NB_LEVELS=[{k:'excellent',name:'ممتاز',pct:100},{k:'good',name:'جي�
 const NB_LEVEL_DEF={excellent:100,good:95,mid:50,weak:25,none:0};
 async function absentLockGet(){try{const m=await DB.get('appMeta','absentLock');return !!(m&&m.value&&m.value.on===true);}catch(e){return false;}}
 async function absentLockSet(on){const m=(await DB.get('appMeta','absentLock'))||{};await DB.put('appMeta',Object.assign({},m,{id:'absentLock',value:{on:!!on},updatedAt:now()}));}
-function nbFactor(r){const k=r&&r.nbKey;if(k==null||k==='')return 1;const _tp=tpFor(r&&r.classId);const v=isFinite(Number(_tp['nb_'+k]))?Number(_tp['nb_'+k]):(NB_LEVEL_DEF[k]!=null?NB_LEVEL_DEF[k]:100);return Math.max(0,Math.min(100,v))/100;}
+function nbPctNow(classId,k){if(k==null||k==='')return 100;const _tp=tpFor(classId);const v=isFinite(Number(_tp['nb_'+k]))?Number(_tp['nb_'+k]):(NB_LEVEL_DEF[k]!=null?NB_LEVEL_DEF[k]:100);return Math.max(0,Math.min(100,v));}
+function nbSnapshot(classId,nbKey){const base=Number(tpFor(classId).notebook)||0;const pct=nbPctNow(classId,nbKey||'');return {pct:pct,pts:Math.round((base*pct/100)*10000)/10000};}
+function nbFactor(r){if(r&&r.nbPct!=null&&isFinite(Number(r.nbPct)))return Math.max(0,Math.min(100,Number(r.nbPct)))/100;return nbPctNow(r&&r.classId,r&&r.nbKey)/100;}
+function nbPointsOf(r){if(r&&r.nbPts!=null&&isFinite(Number(r.nbPts)))return Math.max(0,Number(r.nbPts));return nbSnapshot(r&&r.classId,r&&r.nbKey).pts;}
+async function freezeNotebookPoints(){let n=0;try{const recs=await DB.all('notebookCare')||[];for(const r of recs){if(!r||r.id==null)continue;const hasP=r.nbPts!=null&&isFinite(Number(r.nbPts)),hasF=r.nbPct!=null&&isFinite(Number(r.nbPct));if(hasP&&hasF)continue;const snap=nbSnapshot(r.classId,r.nbKey);const upd=Object.assign({},r);if(!hasP)upd.nbPts=snap.pts;if(!hasF)upd.nbPct=snap.pct;upd.ptsLockedAt=now();await DB.put('notebookCare',upd);n++;}}catch(e){}return n;}
 function nbClock(ts){if(ts==null||ts==='')return '';const d=new Date(Number(ts));if(!isFinite(d.getTime()))return '';return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');}
 async function absentBlockedMap(date){const out={};const d=String(date||'').slice(0,10);if(!d)return out;
   try{if(!await absentLockGet())return out;const att=await DB.all('attendance');const by={};
@@ -5664,13 +5670,14 @@ function nbScan(){if(typeof openScanner!=='function')return toast('قارئ ال
     const bm=await absentBlockedMap(date);
     if(bm[String(s.id)]){try{scanMsg('غياب غير مبرَّر في '+date+' — التنقيط محظور حتى التبرير من زر «المحظورون»')}catch(e){}return true;}
     nbPickLevel(s,date,cycle||1);return false;}});}
-function nbPickLevel(s,date,cycle){try{if(typeof scanClose==='function')scanClose();}catch(e){}const base=Number(tpFor(s&&s.classId).notebook||0);
-  const btns=NB_LEVELS.map(l=>'<button class="btn" data-nbl="'+l.k+'" style="margin:4px">'+l.name+' <span class="muted">('+l.pct+'% = '+(base*l.pct/100).toFixed(2)+' نقطة)</span></button>').join('');
+function nbPickLevel(s,date,cycle){try{if(typeof scanClose==='function')scanClose();}catch(e){}
+  const btns=NB_LEVELS.map(l=>{const sp=nbSnapshot(s&&s.classId,l.k);return '<button class="btn" data-nbl="'+l.k+'" style="margin:4px">'+l.name+' <span class="muted">('+sp.pct+'% = '+sp.pts.toFixed(2)+' نقطة)</span></button>';}).join('');
   openDrawer('العناية بالدفتر — '+esc(s.name||''),'<p class="muted">التاريخ '+esc(date)+' — الدورة '+cycle+'</p><div class="actions" style="flex-wrap:wrap">'+btns+'<button class="btn" onclick="closeDrawer()">إلغاء</button></div>');
   document.querySelectorAll('#drawerBody [data-nbl]').forEach(b=>b.onclick=async()=>{const l=NB_LEVELS.find(x=>x.k===b.dataset.nbl);if(!l)return;
-    await DB.put('notebookCare',{id:uid('nb'),studentId:s.id,classId:s.classId,cycle,date,nbKey:l.k,nbLevel:l.name,createdAt:now()});
+    const snap=nbSnapshot(s.classId,l.k);
+    await DB.put('notebookCare',{id:uid('nb'),studentId:s.id,classId:s.classId,cycle,date,nbKey:l.k,nbLevel:l.name,nbPct:snap.pct,nbPts:snap.pts,createdAt:now()});
     await refreshActivityFeeds();try{renderAssessment()}catch(e){}try{renderNotebook()}catch(e){}closeDrawer();
-    toast('سُجِّلت العناية: '+esc(s.name||'')+' — '+l.name+' ('+(Number(tpFor(s&&s.classId).notebook||0)*l.pct/100).toFixed(2)+' نقطة) — الساعة '+nbClock(Date.now()));});}
+    toast('سُجِّلت العناية: '+esc(s.name||'')+' — '+l.name+' ('+snap.pts.toFixed(2)+' نقطة) — الساعة '+nbClock(Date.now()));});}
 /* ===== المرحلة 11: الرقم الترتيبي داخل القسم ===== */
 function rosterOrder(list){return (list||[]).slice().sort(stCmp);}
 function rosterRankMap(list){const byCls={},m={};(list||[]).forEach(s=>{if(!s||s.status==='archived')return;const c=String(s.classId||'');(byCls[c]=byCls[c]||[]).push(s);});Object.keys(byCls).forEach(c=>{rosterOrder(byCls[c]).forEach((s,i)=>{m[s.id]=i+1;});});return m;}
@@ -7026,7 +7033,7 @@ async function saveBehavior(){const classId=$('behClass').value,date=$('behDate'
 let editBehId=null;
 async function editBehavior(id){const rec=await DB.get('behaviorRecords',id);if(!rec)return;editBehId=id;$('behClass').value=rec.classId;$('behDate').value=rec.date||today();$('behType').value=rec.type||'positive';$('behPoint').value=String(rec.points||1);$('behSubject').value=rec.subjectId||'';$('behCycle').value=String(rec.cycle||1);$('behScore').value=(rec.score!=null&&!isNaN(rec.score))?rec.score:'';$('behReason').value=rec.reason||'';$('behNote').value=rec.note||'';document.querySelectorAll('#behNegTypes input[data-nt]').forEach(cb=>cb.checked=false);document.getElementById('behNegOther')&&(document.getElementById('behNegOther').checked=false);if(rec.type==='negative'){const types=(Array.isArray(rec.negTypes)&&rec.negTypes.length?rec.negTypes:[rec.negType]).filter(Boolean);const boxes=[...document.querySelectorAll('#behNegTypes input[data-nt]')];boxes.forEach(cb=>{cb.checked=types.some(t=>_bnMatch(t,cb.dataset.ntl));});const others=types.filter(t=>!boxes.some(cb=>_bnMatch(t,cb.dataset.ntl)));const oc=document.getElementById('behNegOther');if(oc)oc.checked=others.length>0;$('behOtherSub').value=others.join('، ');}syncBehaviorFields();$('behClass').dispatchEvent(new Event('change'));setTimeout(()=>{const cbs=document.querySelectorAll('#behStudents input');cbs.forEach(cb=>{cb.checked=cb.value===rec.studentId;});$('saveBehavior').textContent='حفظ التعديل';document.querySelector('#tab-behavior').closest('.page')?.scrollIntoView({behavior:'smooth',block:'start'});},120);}
 async function saveHomework(){const classId=$('hwClass').value,subjectId=$('hwSubject').value,title=$('hwTitle').value.trim(),deadline=$('hwDeadline').value,desc=$('hwDesc').value.trim(),maxScore=parseFloat($('hwMax').value)||20,cycle=parseInt($('hwCycle').value)||1;if(!classId||!subjectId||!title)return toast('أكمل بيانات الواجب');if(editHwId){const old=await DB.get('homework',editHwId);if(old){await DB.put('homework',{...old,classId,subjectId,title,deadline,desc,maxScore,cycle,updatedAt:now()});const ass=(await DB.all('assessments')).find(a=>a.srcHomeworkId===editHwId);if(ass)await DB.put('assessments',{...ass,classId,subjectId,title,maxScore,cycle,updatedAt:now()});editHwId=null;$('saveHomework').textContent='حفظ الواجب';toast('تم تعديل الواجب');renderHomeworkList();refreshTrackingStats();return;}}const hw=await DB.put('homework',{id:uid('hw'),classId,subjectId,title,deadline,desc,maxScore,cycle,createdAt:now()});toast('تم إضافة الواجب — سجِّل المنجزين من لوحة التسليم');try{const qc=$('hwqClass');if(qc)qc.value=classId;HWQ.hwId=hw.id;await hwqRender()}catch(e){}$('hwTitle').value='';$('hwDesc').value='';await refreshActivityFeeds();renderHomeworkList();refreshTrackingStats();}
-async function showTrackingReport(){const classId=$('trackReportClass').value,studentId=$('trackReportStudent').value;if(!classId)return toast('اختر القسم');await refreshActivityFeeds();const [students,attendance,behavior,homework,submissions]=await Promise.all([DB.all('students'),DB.all('attendance'),DB.all('behaviorRecords'),DB.all('homework'),DB.all('homeworkSubmissions')]);const classStudents=students.filter(s=>String(s.classId)===String(classId)&&s.status!=='archived');const targetStudents=studentId?classStudents.filter(s=>String(s.id)===String(studentId)):classStudents;const attMap={};attendance.forEach(a=>{const k=String(a.studentId);if(!attMap[k]) attMap[k]={present:0,absent:0,excused:0,late:0};attMap[k][a.type]=(attMap[k][a.type]||0)+1;});const behMap={};behavior.forEach(b=>{const k=String(b.studentId);if(!behMap[k]) behMap[k]={positive:0,negative:0};if(b.type==='positive')behMap[k].positive+=b.points||1;else behMap[k].negative+=Math.abs(b.points||1);});const subMap={};submissions.forEach(x=>{const k=String(x.studentId);if(!subMap[k]) subMap[k]={submitted:0,total:0,sum:0};subMap[k].submitted+=x.submitted?1:0;if(x.score!==null&&x.score!==undefined&&!isNaN(x.score)){subMap[k].total++;subMap[k].sum+=Number(x.score);}});$('trackingReportContainer').style.display='block';$('trackingReportRows').innerHTML=targetStudents.length?targetStudents.map(s=>{const a=attMap[String(s.id)]||{present:0,absent:0,excused:0,late:0};const b=behMap[String(s.id)]||{positive:0,negative:0};const h=subMap[String(s.id)]||{submitted:0,total:0,sum:0};const tpC=tpFor(classId);const nbF=actFeedCount('nbp',s.id,0);const nbPts=nbF>0?(nbF*(tpC.notebook||0)).toFixed(2):'—';const pc=actFeedCount('part',s.id,0);const partPts=pc>0?(pc*(tpC.participation||0)*(Number(tpC.partTimes)>0?Number(tpC.partTimes):1)).toFixed(2):'—';const hwSum=h.total>0?Number(h.sum).toFixed(2):'—';return '<tr><td>'+stuCell(s.id,s.name)+'</td><td>'+a.absent+'</td><td>'+a.excused+'</td><td>'+a.late+'</td><td>'+a.present+'</td><td>'+b.positive+'</td><td>'+b.negative+'</td><td>'+(b.positive-b.negative)+'</td><td>'+nbPts+'</td><td>'+pc+'</td><td>'+partPts+'</td><td>'+h.submitted+'</td><td>'+hwSum+'</td></tr>';}).join(''):'<tr><td colspan="13">لا توجد بيانات للعرض</td></tr>';}
+async function showTrackingReport(){const classId=$('trackReportClass').value,studentId=$('trackReportStudent').value;if(!classId)return toast('اختر القسم');await refreshActivityFeeds();const [students,attendance,behavior,homework,submissions]=await Promise.all([DB.all('students'),DB.all('attendance'),DB.all('behaviorRecords'),DB.all('homework'),DB.all('homeworkSubmissions')]);const classStudents=students.filter(s=>String(s.classId)===String(classId)&&s.status!=='archived');const targetStudents=studentId?classStudents.filter(s=>String(s.id)===String(studentId)):classStudents;const attMap={};attendance.forEach(a=>{const k=String(a.studentId);if(!attMap[k]) attMap[k]={present:0,absent:0,excused:0,late:0};attMap[k][a.type]=(attMap[k][a.type]||0)+1;});const behMap={};behavior.forEach(b=>{const k=String(b.studentId);if(!behMap[k]) behMap[k]={positive:0,negative:0};if(b.type==='positive')behMap[k].positive+=b.points||1;else behMap[k].negative+=Math.abs(b.points||1);});const subMap={};submissions.forEach(x=>{const k=String(x.studentId);if(!subMap[k]) subMap[k]={submitted:0,total:0,sum:0};subMap[k].submitted+=x.submitted?1:0;if(x.score!==null&&x.score!==undefined&&!isNaN(x.score)){subMap[k].total++;subMap[k].sum+=Number(x.score);}});$('trackingReportContainer').style.display='block';$('trackingReportRows').innerHTML=targetStudents.length?targetStudents.map(s=>{const a=attMap[String(s.id)]||{present:0,absent:0,excused:0,late:0};const b=behMap[String(s.id)]||{positive:0,negative:0};const h=subMap[String(s.id)]||{submitted:0,total:0,sum:0};const tpC=tpFor(classId);const nbF=actFeedCount('nbp',s.id,0);const nbPts=nbF>0?nbF.toFixed(2):'—';const pc=actFeedCount('part',s.id,0);const partPts=pc>0?(pc*(tpC.participation||0)*(Number(tpC.partTimes)>0?Number(tpC.partTimes):1)).toFixed(2):'—';const hwSum=h.total>0?Number(h.sum).toFixed(2):'—';return '<tr><td>'+stuCell(s.id,s.name)+'</td><td>'+a.absent+'</td><td>'+a.excused+'</td><td>'+a.late+'</td><td>'+a.present+'</td><td>'+b.positive+'</td><td>'+b.negative+'</td><td>'+(b.positive-b.negative)+'</td><td>'+nbPts+'</td><td>'+pc+'</td><td>'+partPts+'</td><td>'+h.submitted+'</td><td>'+hwSum+'</td></tr>';}).join(''):'<tr><td colspan="13">لا توجد بيانات للعرض</td></tr>';}
 
 let RISK_ROWS=[],RISK_HEAD=null;
 async function riskCompute(){const classId=$('riskClass').value;if(!classId){toast('اختر القسم');return null;}
@@ -7036,11 +7043,10 @@ async function riskCompute(){const classId=$('riskClass').value;if(!classId){toa
  const hwIds={};((homework||[]).filter(h=>h&&h.classId===classId)).forEach(h=>hwIds[h.id]=1);
  const hwTotal=Object.keys(hwIds).length,done={};
  (submissions||[]).forEach(s=>{if(!s||!s.submitted||!hwIds[s.homeworkId])return;done[s.studentId]=(done[s.studentId]||0)+1;});
- const nbBase=Number(tpFor(classId).notebook)||0;
  const CR=['riskC1','riskC2','riskC3','riskC4'];
  const mode=$('riskMode').value;
  const list=(students||[]).filter(s=>s.classId===classId&&s.status!=='archived').map(s=>{
-   const n=neg[s.id]||0,ps=pos[s.id]||0,nb=actFeedCount('nbp',s.id,0)*nbBase,pt=actFeedCount('part',s.id,0),hw=done[s.id]||0;
+   const n=neg[s.id]||0,ps=pos[s.id]||0,nb=actFeedCount('nbp',s.id,0),pt=actFeedCount('part',s.id,0),hw=done[s.id]||0;
    const flags={riskC1:n>=(Number($('riskNeg').value)||0),riskC2:nb<=0,riskC3:hw<=(Number($('riskHw').value)||0),riskC4:pt<=(Number($('riskPart').value)||0)};
    const reasons={riskC1:'نقاط سلبية '+n,riskC2:'بلا نقطة في العناية بالدفتر',riskC3:'لم ينجز التمارين ('+hw+' من '+hwTotal+')',riskC4:'مشاركة ضعيفة ('+pt+')'};
    const active=[],hit=[];
@@ -7154,7 +7160,7 @@ function printTrackingReport(){
 }
 async function renderTrackingMark(store,boxId,logId,classSelId){const ds=$(classSelId.replace('Class','Date'));loadStudentCheckboxes($(classSelId).value,$(boxId),false,ds?ds.value:'');await renderTrackingMarkLog(store,logId,classSelId);}
 async function renderTrackingMarkLog(store,logId,classSelId){const el=$(logId);if(!el)return;const classId=$(classSelId).value;const [recs,students,classes,levels]=await Promise.all([DB.all(store),DB.all('students'),DB.all('classes'),DB.all('levels')]);const lvName={};(levels||[]).forEach(l=>{lvName[l.id]=l.name;});const stuMap=Object.fromEntries(students.map(s=>[s.id,s.name]));const clsMap=Object.fromEntries(classes.map(c=>[c.id,c.name]));const rk=rosterRankMap(students);let rows=(recs||[]).filter(r=>r&&r.studentId!=null);if(classId)rows=rows.filter(r=>String(r.classId)===String(classId));const markRow=r=>'<tr><td>'+stuCellR(rk,r.studentId,stuMap[r.studentId])+'</td><td>'+esc(r.date||'—')+(r.nbLevel?('<br><span class="muted">'+esc(r.nbLevel)+'</span>'):'')+((store==='notebookCare'&&r.createdAt)?('<br><span class="muted" title="وقت تسجيل السجل">🕒 '+nbClock(r.createdAt)+'</span>'):'')+'</td><td>'+esc(clsMap[r.classId]||'—')+'</td><td>'+esc(r.cycle?('الدورة '+r.cycle):'—')+'</td><td><span class="ra-actions"><button class="btn" data-edit-rec="'+store+'|'+r.id+'">تعديل</button> <button class="btn danger" data-del-mark="'+store+'|'+r.id+'">حذف</button></span></td></tr>';el.innerHTML=groupLogByClassLevel(rows,{classOf:r=>r.classId,cols:5,classes,lvName,renderRow:markRow,empty:'لا توجد سجلات.',sort:logRankThenDate(rk),store:store,limit:(LOG_LIMIT[store]||200)});document.querySelectorAll('[data-del-mark]').forEach(b=>b.onclick=async()=>{const parts=b.dataset.delMark.split('|');await DB.remove(parts[0],parts[1]);await refreshActivityFeeds();try{renderAssessment()}catch(e){}renderParticipation();renderNotebook();toast('تم حذف السجل');});}
-async function saveTrackingMark(store,prefix,boxId,classSelId,cycleSelId,dateSelId,logId,label){const classId=$(classSelId).value,date=$(dateSelId).value,cycle=parseInt($(cycleSelId).value)||1;if(!classId)return toast('اختر القسم أولاً');if(!date)return toast('اختر التاريخ');const checked0=[...document.querySelectorAll('#'+boxId+' input:checked')];if(!checked0.length)return toast('اختر متعلمًا واحدًا على الأقل');const checked=await absFilterBlocked(checked0,date,label);if(!checked.length)return;for(const cb of checked){await DB.put(store,{id:uid(prefix),studentId:cb.value,classId,cycle,date,createdAt:now()});}checked.forEach(cb=>cb.checked=false);await refreshActivityFeeds();try{renderAssessment()}catch(e){}await renderTrackingMarkLog(store,logId,classSelId);toast('تم تسجيل '+label+' — '+checked.length+' متعلم');}
+async function saveTrackingMark(store,prefix,boxId,classSelId,cycleSelId,dateSelId,logId,label){const classId=$(classSelId).value,date=$(dateSelId).value,cycle=parseInt($(cycleSelId).value)||1;if(!classId)return toast('اختر القسم أولاً');if(!date)return toast('اختر التاريخ');const checked0=[...document.querySelectorAll('#'+boxId+' input:checked')];if(!checked0.length)return toast('اختر متعلمًا واحدًا على الأقل');const checked=await absFilterBlocked(checked0,date,label);if(!checked.length)return;for(const cb of checked){const rec={id:uid(prefix),studentId:cb.value,classId,cycle,date,createdAt:now()};if(store==='notebookCare'){const snap=nbSnapshot(classId,'');rec.nbPct=snap.pct;rec.nbPts=snap.pts;}await DB.put(store,rec);}checked.forEach(cb=>cb.checked=false);await refreshActivityFeeds();try{renderAssessment()}catch(e){}await renderTrackingMarkLog(store,logId,classSelId);toast('تم تسجيل '+label+' — '+checked.length+' متعلم');}
 function renderParticipation(){return renderTrackingMark('participation','partStudents','partLogRows','partClass');}
 function renderNotebook(){return renderTrackingMark('notebookCare','nbStudents','nbLogRows','nbClass');}
 function saveParticipation(){return saveTrackingMark('participation','part','partStudents','partClass','partCycle','partDate','partLogRows','المشاركة');}
@@ -8051,14 +8057,14 @@ async function buildPortalSnapshot(){
   const actSid=String((tsv.activeId&&tsvIds.indexOf(tsv.activeId)>=0)?tsv.activeId:(tsvIds[0]||''));
   const actName=actSid?((subMap[actSid]||{}).name||''):'';
   const TR_DAYS=45;const trCut=new Date();trCut.setDate(trCut.getDate()-TR_DAYS);const trCutIso=trCut.getFullYear()+'-'+String(trCut.getMonth()+1).padStart(2,'0')+'-'+String(trCut.getDate()).padStart(2,'0');
-  const trIdx={};const trAdd=(sid,d,f)=>{if(sid==null||!d)return;const ds=String(d);if(ds<trCutIso)return;const k=String(sid);const o=trIdx[k]||(trIdx[k]={});const r=o[ds]||(o[ds]={p:0,n:0,a:0,q:0,m:0,h:0});r[f]=(r[f]||0)+1;};
+  const trIdx={};const trAdd=(sid,d,f,val)=>{if(sid==null||!d)return;const ds=String(d);if(ds<trCutIso)return;const k=String(sid);const o=trIdx[k]||(trIdx[k]={});const r=o[ds]||(o[ds]={p:0,n:0,np:0,a:0,q:0,m:0,h:0});r[f]=(r[f]||0)+(val==null?1:val);};
   (participation||[]).forEach(r=>{if(r&&r.marked!==false)trAdd(r.studentId,r.date,'p')});
-  (notebookCare||[]).forEach(r=>{if(r&&r.marked!==false)trAdd(r.studentId,r.date,'n')});
+  (notebookCare||[]).forEach(r=>{if(r&&r.marked!==false){trAdd(r.studentId,r.date,'n');trAdd(r.studentId,r.date,'np',nbPointsOf(r));}});
   (attendance||[]).forEach(a=>{if(!a||a.studentId==null)return;if(a.type==='present')trAdd(a.studentId,a.date,'a');else if(a.type==='absent')trAdd(a.studentId,a.date,'h')});
   const behIdx={};const behAdd=(sid,type)=>{if(sid==null||!type)return;const k=String(sid);const o=behIdx[k]||(behIdx[k]={neg:0,pos:0});if(type==='negative')o.neg++;else o.pos++;};
   (behavior||[]).forEach(b=>{if(!b||b.studentId==null)return;behAdd(b.studentId,b.type);trAdd(b.studentId,b.date,b.type==='negative'?'q':'m')});
   const negPtMap={};(behavior||[]).forEach(b=>{if(!b||b.type!=='negative'||b.studentId==null)return;const raw=(b.score!=null&&!isNaN(b.score))?b.score:b.points;negPtMap[b.studentId]=(negPtMap[b.studentId]||0)+Math.abs(Number(raw)||1);});
-  const trFor=(sid)=>{const o=trIdx[String(sid)];if(!o)return [];const pts=tpForStudent(sid);const pN=Number(pts.participation)||0,nN=Number(pts.notebook)||0,aN=Number(pts.present)||0,hN=Number(pts.absent)||0;return Object.keys(o).sort().map(d=>{const r=o[d];const v=(r.p||0)*pN+(r.n||0)*nN+(r.a||0)*aN-(r.h||0)*hN;return {d:d,p:r.p||0,n:r.n||0,a:r.a||0,q:r.q||0,m:r.m||0,h:r.h||0,v:Math.max(0,Math.round(v*100)/100)}}).slice(-30)};
+  const trFor=(sid)=>{const o=trIdx[String(sid)];if(!o)return [];const pts=tpForStudent(sid);const pN=Number(pts.participation)||0,aN=Number(pts.present)||0,hN=Number(pts.absent)||0;return Object.keys(o).sort().map(d=>{const r=o[d];const v=(r.p||0)*pN+(r.np||0)+(r.a||0)*aN-(r.h||0)*hN;return {d:d,p:r.p||0,n:r.n||0,np:Math.round((r.np||0)*100)/100,a:r.a||0,q:r.q||0,m:r.m||0,h:r.h||0,v:Math.max(0,Math.round(v*100)/100)}}).slice(-30)};
   const supByClass={};for(const ss of (scheduleSessions||[])){if(!ss||(ss.status!=='catchup'&&ss.status!=='support'))continue;const cid=String(ss.classId||'');if(!cid)continue;(supByClass[cid]||(supByClass[cid]=[])).push({d:String(ss.date||''),w:WEEK_DAYS[Number(ss.day)||0]||'',t:scTT(weekA,Number(ss.period)||0),k:ss.status==='support'?'دعم':'تعويض',i:String(ss.subjectId||''),n:String(ss.note||'').replace(/تعويض عن \S+/g,'').trim().slice(0,60)});}
   for(const cid of Object.keys(supByClass)){supByClass[cid]=supByClass[cid].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,24);}
   const studs=students.filter(s=>s.status!=='archived').map(st=>{
@@ -10948,6 +10954,7 @@ async function seedSocioLessons(){try{const flag=await DB.get('appMeta','socioLe
     try{await loadBadgeThresholds()}catch(e){console.error(e)}
     try{await loadSubjectWeights()}catch(e){console.error(e)}
     try{await loadTrackingPoints()}catch(e){console.error(e)}
+    try{await freezeNotebookPoints()}catch(e){console.error(e)}
     try{const _as=await fixAssessmentsSubject();if(_as)toast('صُنِّفت '+_as+' تقييمًا تحت مواد الاجتماعيات')}catch(e){console.warn('assess subject fix',e)}
     try{const _ds=await fixDupSubjects();if(_ds)toast('دُمجت مواد مكررة الاسم وأُعيد تصنيف '+_ds+' سجلًا')}catch(e){console.warn('dup subj fix',e)}
     try{const _sn=await fixSocioSubjectName();if(_sn)toast('أُعيد تصنيف '+_sn+' سجلًا تحت مادة «التاريخ والجغرافيا» (التأهيلي)')}catch(e){console.warn('socio name fix',e)}
@@ -17440,6 +17447,7 @@ function renderAnalysis(){
   box.innerHTML='<div class="section-title"><h2>تحليل كل طاولة ومؤشر النقل</h2></div><div class="card"><p class="muted">معدل القسم: '+W.avg+'/100 — وزن المشاركة 50%، السلوك الإيجابي والسلبي 30%، الواجبات 20%.</p>'+emptyList+'<div class="tablewrap"><table class="table"><thead><tr><th>الطاولة</th><th>المتعلم 1</th><th>المتعلم 2</th><th>مؤشر الطاولة</th><th>التوصية</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">لا توجد طاولات مشغولة</td></tr>')+'</tbody></table></div></div>';
 }
 function autoDeskGender(shape,r,t,T,flip){var v;if(shape==='wings')v=(t<=Math.ceil(T/2))?0:1;else if(shape==='chess')v=((r-1)+(t-1))%2;else if(shape==='quartet')v=(Math.floor((r-1)/2)+Math.floor((t-1)/2))%2;else v=(t-1)%2;return ((v^(flip?1:0))===0)?'f':'m';}
+function autoScLess(a,b){for(var i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]<b[i];}return false;}
 function spreadCols(T){var a=[],l=1,r=T,turn=0;while(l<=r){if(!turn){a.push(l);l++;}else{a.push(r);r--;}turn=!turn;}return a;}
 function autoIsHealth(s){return !!(s&&(s.healthVision||s.healthHearing||s.healthShort));}
 async function autoDistribute(){
@@ -17473,20 +17481,70 @@ async function autoDistribute(){
   Object.keys(attStat).forEach(function(k){var st=attStat[k];if(st.n>=3&&(st.on/st.n)<=0.25)rareIds[k]=1;});
   var groups={m:[],f:[],u:[]},gOfId={};
   W.students.forEach(function(s){var g=examGenderOf(s);if(g!=='m'&&g!=='f')g='u';groups[g].push(s);gOfId[String(s.id)]=g;});
-  var bestFlip=0,bestCost=1e9,fl;
-  for(fl=0;fl<2;fl++){
-    var cm=0,cf=0;
-    for(var rr=1;rr<=R;rr++)for(var tt=1;tt<=T;tt++){if(autoDeskGender(shape,rr,tt,T,fl)==='m')cm++;else cf++;}
-    var cost=Math.abs(cm-Math.ceil(groups.m.length/2))+Math.abs(cf-Math.ceil(groups.f.length/2));
-    if(cost<bestCost){bestCost=cost;bestFlip=fl;}
-  }
   var map={},stats={health:0,trouble:0,strong:0,rare:0,unplaced:0};
   function putDesk(d,sid){var k1=sk(d.r,d.t,1),k2=sk(d.r,d.t,2);if(!map[k1])map[k1]=sid;else if(!map[k2])map[k2]=sid;else return false;return true;}
-  function deskKeys(g){var a=[];for(var r=1;r<=R;r++){var cols=spreadCols(T);for(var i=0;i<cols.length;i++){var t=cols[i];if(autoDeskGender(shape,r,t,T,bestFlip)===g)a.push({r:r,t:t});}}return a;}
   var allDesks=[];for(var ar=1;ar<=R;ar++){var acs=spreadCols(T);for(var ai=0;ai<acs.length;ai++)allDesks.push({r:ar,t:acs[ai]});}
-  var dm=deskKeys('m'),df=deskKeys('f');
-  if(!groups.m.length)df=allDesks.slice();
-  if(!groups.f.length)dm=allDesks.slice();
+  var deskGender={};
+  function deskCenterDist(r,t){return Math.abs(t-(T+1)/2)+Math.abs(r-(R+1)/2);}
+  (function assignGenderBlocks(){
+    var need={m:groups.m.length,f:groups.f.length};
+    if(shape==='wings'){
+      var ors=[['f','m'],['m','f']],best=null;
+      for(var oi=0;oi<2;oi++){
+        var gL=ors[oi][0],gR=ors[oi][1];
+        for(var k=0;k<=T;k++){
+          if(need.m>0&&need.f>0){if(k<1||k>=T)continue;}else{if(k!==0&&k!==T)continue;}
+          var capL=2*R*k,capR=2*R*(T-k);
+          var cntL=(gL==='m'?need.m:need.f),cntR=(gR==='m'?need.m:need.f);
+          var sc=[Math.max(0,cntL-capL)+Math.max(0,cntR-capR),Math.abs(capL-cntL)+Math.abs(capR-cntR),Math.abs(k-T/2),oi];
+          if(!best||autoScLess(sc,best.sc))best={sc:sc,gL:gL,gR:gR,k:k};
+        }
+      }
+      if(!best)best={gL:'f',gR:'m',k:Math.ceil(T/2)};
+      for(var wr=1;wr<=R;wr++)for(var wt=1;wt<=T;wt++)deskGender[sk(wr,wt,0)]=(wt<=best.k?best.gL:best.gR);
+      return;
+    }
+    var blocks=[];
+    if(shape==='chess'){
+      for(var r=1;r<=R;r++)for(var t=1;t<=T;t++)blocks.push({parity:((r-1)+(t-1))%2,desks:[{r:r,t:t}]});
+    }else if(shape==='quartet'){
+      for(var br=0;br<Math.ceil(R/2);br++)for(var bt=0;bt<Math.ceil(T/2);bt++){
+        var ds=[];for(var qr=br*2+1;qr<=Math.min(R,br*2+2);qr++)for(var qt=bt*2+1;qt<=Math.min(T,bt*2+2);qt++)ds.push({r:qr,t:qt});
+        blocks.push({parity:(br+bt)%2,desks:ds});
+      }
+    }else{
+      for(var t=1;t<=T;t++){var ds=[];for(var r=1;r<=R;r++)ds.push({r:r,t:t});blocks.push({parity:(t-1)%2,desks:ds});}
+    }
+    var bestF=null;
+    for(var fl=0;fl<2;fl++){
+      var cm=0,cf=0;
+      blocks.forEach(function(b){var g=((b.parity^(fl?1:0))===0)?'f':'m';var c=b.desks.length*2;if(g==='m')cm+=c;else cf+=c;});
+      var fsc=[Math.max(0,need.m-cm)+Math.max(0,need.f-cf),Math.abs(cm-need.m)+Math.abs(cf-need.f),fl];
+      if(!bestF||autoScLess(fsc,bestF.sc))bestF={sc:fsc,fl:fl};
+    }
+    var fl=bestF.fl;
+    blocks.forEach(function(b){b.g=((b.parity^(fl?1:0))===0)?'f':'m';});
+    function capOf(g){var c=0;blocks.forEach(function(b){if(b.g===g)c+=b.desks.length*2;});return c;}
+    var cap={m:capOf('m'),f:capOf('f')};
+    for(var guard=0;guard<blocks.length*2;guard++){
+      var shM=Math.max(0,need.m-cap.m),shF=Math.max(0,need.f-cap.f);
+      if(!shM&&!shF)break;
+      var def=shM>=shF?'m':'f',sur=def==='m'?'f':'m',cand=null;
+      blocks.forEach(function(b,i){
+        if(b.g!==sur)return;
+        var c=b.desks.length*2;
+        if(cap[sur]-c<need[sur])return;
+        var cd=0;b.desks.forEach(function(d){cd+=deskCenterDist(d.r,d.t);});cd=cd/b.desks.length;
+        var cs=[-cd,i];
+        if(!cand||autoScLess(cs,cand.sc))cand={b:b,sc:cs};
+      });
+      if(!cand)break;
+      cand.b.g=def;cap={m:capOf('m'),f:capOf('f')};
+    }
+    blocks.forEach(function(b){b.desks.forEach(function(d){deskGender[sk(d.r,d.t,0)]=b.g;});});
+  })();
+  var dm=[],df=[];
+  allDesks.forEach(function(d){var dg=deskGender[sk(d.r,d.t,0)];if(dg==='m')dm.push(d);else if(dg==='f')df.push(d);});
   function arrange(stu,gDesks,g){
     if(!stu.length)return;
     var sorted=stu.slice().sort(function(a,b){return met[String(a.id)].score-met[String(b.id)].score;});
@@ -17519,15 +17577,6 @@ async function autoDistribute(){
         var sc=d.r*100-edge*60-occ.length*10;
         if(sc>bestSc){bestSc=sc;best=d;}
       });
-      if(!best){
-        allDesks.forEach(function(d){
-          if(freeOf(d)<=0||!deskAllows(d))return;
-          var occ=occOf(d);
-          var edge=Math.min(d.t-1,T-d.t);
-          var sc=d.r*100-edge*60-occ.length*10;
-          if(sc>bestSc){bestSc=sc;best=d;}
-        });
-      }
       if(best){put(best,s);stats.rare++;}
     });
     health.forEach(function(s){
@@ -17618,17 +17667,11 @@ async function autoDistribute(){
       });
     }
     fill(low,true);fill(mid,false);
-    function deskAllows(d){
-      var o1=map[sk(d.r,d.t,1)]||'',o2=map[sk(d.r,d.t,2)]||'';
-      if(o1&&gOfId[String(o1)]&&gOfId[String(o1)]!=='u'&&gOfId[String(o1)]!==g)return false;
-      if(o2&&gOfId[String(o2)]&&gOfId[String(o2)]!=='u'&&gOfId[String(o2)]!==g)return false;
-      return true;
-    }
     stu.forEach(function(s){
       if(isPlaced(s))return;
       var best=null,bestSc=1e9;
-      allDesks.forEach(function(d){
-        if(!deskAllows(d)||freeOf(d)<=0)return;
+      gDesks.forEach(function(d){
+        if(freeOf(d)<=0)return;
         var occ=occOf(d);
         var sc=rowLoad(d.r)*5+occ.length*10;
         if(sc<bestSc){bestSc=sc;best=d;}
@@ -17643,12 +17686,11 @@ async function autoDistribute(){
     var best=null,bestSc=1e9;
     allDesks.forEach(function(d){
       var o1=map[sk(d.r,d.t,1)]||'',o2=map[sk(d.r,d.t,2)]||'';
-      if(o1&&o2)return;
-      var free=(o1?0:1)+(o2?0:1);
-      var sc=(free===2?0:100)+d.r;
+      if(o1||o2)return;
+      var sc=d.r;
       if(sc<bestSc){bestSc=sc;best=d;}
     });
-    if(best){var k1=sk(best.r,best.t,1),k2=sk(best.r,best.t,2);if(!map[k1])map[k1]=s.id;else if(!map[k2])map[k2]=s.id;else stats.unplaced++;}
+    if(best){var k1=sk(best.r,best.t,1);map[k1]=s.id;}
     else stats.unplaced++;
   });
   W.seats=map;
