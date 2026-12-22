@@ -845,7 +845,7 @@ function renderWarn(){
   el.innerHTML="<div class='wcard t"+w.t+"'><div class='wtitle'>"+(w.t===2?"⚠️ إنذار تربوي — تستدعي المتابعة":"✉️ رسالة من أستاذك — دافع للتميز")+"</div><div class='wmsg'>"+msg+"</div>"+(weak.length?"<div class='ww'>مواطن تحتاج انتباهك: "+weak.join(" · ")+"</div>":"")+stats+steps+foot+"</div>";
   el.style.display="block";
 }
-function paintMeta(){$x("vmeta").textContent=((D.cls||"")+((D.br||D.lv)?(" — "+(D.br||"")+((D.lv?(" / "+D.lv):""))):""))+(META&&META.updatedAt?(" · حُدِّثت "+fmt16(META.updatedAt)):"");renderFresh();paintNote()}
+function paintMeta(){var parts=[];if(D.cls)parts.push(D.cls);if(D.br||D.lv)parts.push([D.br,D.lv].filter(Boolean).join(" / "));$x("vmeta").textContent=parts.join(" — ")+(META&&META.updatedAt?(" · حُدِّثت "+fmt16(META.updatedAt)):"");renderFresh();paintNote()}
 S.login=function(){cleanFields();var c=$x("code").value.trim();if(!c){showErr(WHY.nocode);return}
   if(!$x("pin").value.trim()){showErr(WHY.nosec);return}
   banner("جارٍ تحميل بياناتك…");
@@ -1164,7 +1164,8 @@ function renderHw(){
 }
 
 function pickSched(sc,aid){
-  var days=[];sc.forEach(function(day){var filled=(day.slots||[]).filter(function(s){return s.s&&(!aid||String(s.i||"")===aid)});if(filled.length)days.push({day:day.day,slots:filled})});
+  var an=actName();
+  var days=[];sc.forEach(function(day){var filled=(day.slots||[]).filter(function(s){return s.s&&(!aid||String(s.i||"")===aid||(an&&s.s===an))});if(filled.length)days.push({day:day.day,slots:filled})});
   if(!days.length)return "";
   var now=new Date(),todayName=PDAY[now.getDay()],nowMin=now.getHours()*60+now.getMinutes(),todayIdx=now.getDay();
   var nextKey=null;
@@ -1237,7 +1238,7 @@ function renderCycleCurve(){
 }
 var TY={video:"<path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2'/>",pdf:"<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/>",document:"<path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/><line x1='8' y1='13' x2='16' y2='13'/><line x1='8' y1='17' x2='13' y2='17'/>",link:"<path d='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1'/><path d='M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'/>",activity:"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",interactive:"<rect x='2' y='3' width='20' height='14' rx='2'/><line x1='8' y1='21' x2='16' y2='21'/><line x1='12' y1='17' x2='12' y2='21'/>",image:"<rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.5' cy='8.5' r='1.5'/><polyline points='21 15 16 10 5 21'/>"};
 var _lTy="";
-var LT_NAME={video:"فيديو",pdf:"ملخص",document:"وثيقة",link:"رابط",activity:"نشاط",interactive:"تفاعلي"};
+var LT_NAME={video:"فيديو",pdf:"ملخص",document:"وثيقة",link:"رابط",activity:"نشاط",interactive:"تفاعلي",image:"صورة"};
 function lessonTypeName(t){t=String(t||"link");return LT_NAME[t]||t}
 function renderLessonChips(){
   var box=$x("lessonChips");if(!box)return;

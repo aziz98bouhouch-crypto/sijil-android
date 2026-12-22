@@ -8054,6 +8054,21 @@ async function portalFwAllowUI(){
     toast(r&&r.ok&&r.present?'تم منح الإذن — جرّب هاتفك الآن':'لم يُمنح الإذن أو أُلغي طلب النظام');
   }catch(e){toast('تعذّرت العملية');}
 }
+/* مورد يظهر لمتعلمي القسم: له رابط، ومادته ضمن مواد القسم أو مواد الأستاذ (أو غير محددة)،
+   ونطاقه الأكاديمي (المستوى/الشعبة/المسلك) يطابق القسم أو يكون مشتركًا. */
+function portalResMatchesClass(r,c,activeSet,tSubIds){
+  if(!r||!r.url)return false;
+  if(!c)return false;
+  const sid=r.subjectId==null?'':String(r.subjectId);
+  const inClass=!!(activeSet&&activeSet.size&&(activeSet.has(r.subjectId)||activeSet.has(sid)));
+  const inTeacher=!!(tSubIds&&tSubIds.size&&(tSubIds.has(r.subjectId)||tSubIds.has(sid)));
+  if(sid&&activeSet&&activeSet.size&&!inClass&&!inTeacher)return false;
+  const eq=(a,b)=>String(a)===String(b);
+  if(r.acLevelId&&(!c.levelId||!eq(r.acLevelId,c.levelId)))return false;
+  if(r.branchId&&(!c.branchId||!eq(r.branchId,c.branchId)))return false;
+  if(r.trackId&&(!c.trackId||!eq(r.trackId,c.trackId)))return false;
+  return true;
+}
 async function buildPortalSnapshot(){
   /* بناء مستقل عن حالة الواجهة: نفس نقط المتابعة ونفس روافد الأنشطة (مشاركة/دفتر/واجبات)
      التي يحسب بها البرنامج، وإلا نُشرت نقطة الأنشطة المندمجة ناقصة فخالفت ما يراه الأستاذ. */
@@ -8088,10 +8103,22 @@ async function buildPortalSnapshot(){
   const classTracks={};await Promise.all(classes.map(async c=>{classTracks[c.id]=await classTrackOf(c.id);}));
   let weekA={periods:0,days:[],times:[]};try{weekA=await scWeek();}catch(e){}
   const classActive={};await Promise.all(classes.map(async c=>{try{classActive[c.id]=new Set((await classCurriculumSubjects(c.id)).map(s=>s.id))}catch(e){classActive[c.id]=new Set()}}));
-  const isActiveSub=(cid,sid)=>{const a=classActive[cid];return !a||!a.size||a.has(sid);};
-  const schedByClass={};await Promise.all(classes.map(async c=>{try{const g=await scGet('schedules',c.id);const days=[];for(const d of weekA.days){const slots=[];for(let p=0;p<weekA.periods;p++){const sid=(g[d]||[])[p];const show=sid&&isActiveSub(c.id,sid);slots.push({t:scTT(weekA,p),s:show?((subMap[sid]||{}).name||''):'',i:sid?String(sid):''});}days.push({day:WEEK_DAYS[d],slots:slots});}schedByClass[c.id]=days;}catch(e){schedByClass[c.id]=[];}}));
+  /* مواد الأستاذ كلها نشطة لأقسامه، وتُضمّ المادة المكررة بالاسم (معرّفات قديمة وجديدة)
+     حتى لا تختفي النقط والجدول الزمني والموارد بسبب اختلاف المعرّف. */
+  const _tsvMeta=((metas.find(m=>m.id==='teacherSubject')||{}).value)||{};
+  const _tSubjIds=(Array.isArray(_tsvMeta.subjectIds)?_tsvMeta.subjectIds.filter(Boolean):(_tsvMeta.subjectId?[_tsvMeta.subjectId]:[])).map(String);
+  const _pubActId=String((_tsvMeta.activeId&&_tSubjIds.indexOf(String(_tsvMeta.activeId))>=0)?_tsvMeta.activeId:(_tSubjIds[0]||''));
+  const _subjNameById={};subjects.forEach(s=>{_subjNameById[String(s.id)]=String(s.name||'').trim()});
+  const _idsByName={};subjects.forEach(s=>{const n=String(s.name||'').trim();if(!n)return;(_idsByName[n]||(_idsByName[n]=[])).push(String(s.id))});
+  classes.forEach(c=>{const a=classActive[c.id];if(!a)return;
+    const addId=sid=>{const k=String(sid||'');if(!k)return;a.add(k);const n=_subjNameById[k];if(n)(_idsByName[n]||[]).forEach(x=>a.add(x))};
+    _tSubjIds.forEach(addId);addId(_pubActId);Array.from(a).forEach(addId);
+  });
+  const isActiveSub=(cid,sid)=>{const a=classActive[cid];return !a||!a.size||a.has(sid)||a.has(String(sid));};
+  const schedByClass={};await Promise.all(classes.map(async c=>{try{const g=await scGet('schedules',c.id);const days=[];for(const d of weekA.days){const slots=[];for(let p=0;p<weekA.periods;p++){const cell=(g[d]||[])[p];const sid=cell?(cell.id!=null?String(cell.id):String(cell)):'';const nm=sid?((subMap[sid]||{}).name||''):'';let ci=sid;const same=nm?(_idsByName[nm]||[]):[];if(same.length)ci=(_pubActId&&_subjNameById[_pubActId]===nm)?_pubActId:(same.indexOf(sid)>=0?sid:same[0]);slots.push({t:scTT(weekA,p),s:nm,i:sid?String(ci):''});}days.push({day:WEEK_DAYS[d],slots:slots});}schedByClass[c.id]=days;}catch(e){schedByClass[c.id]=[];}}));
   const allRes=await DB.all('resources');
-  const lessonsByClass={};for(const c of classes){lessonsByClass[c.id]=allRes.filter(r=>r&&r.url&&isActiveSub(c.id,r.subjectId)&&(!r.acLevelId||r.acLevelId===c.levelId)&&(!r.branchId||r.branchId===c.branchId)&&(!r.trackId||r.trackId===(c.trackId||''))).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar')).map(r=>({t:r.title||'درس',s:(subMap[r.subjectId]||{}).name||'—',ty:r.type||'link',u:r.url,d:r.description||''}));}
+  const _resTeacherSubs=new Set();_tSubjIds.forEach(id=>{_resTeacherSubs.add(id);const n=_subjNameById[id];if(n)(_idsByName[n]||[]).forEach(x=>_resTeacherSubs.add(x))});
+  const lessonsByClass={};for(const c of classes){lessonsByClass[c.id]=allRes.filter(r=>portalResMatchesClass(r,c,classActive[c.id],_resTeacherSubs)).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar')).map(r=>({t:r.title||'درس',s:(subMap[r.subjectId]||{}).name||'—',ty:r.type||'link',u:r.url,d:r.description||''}));}
   const tsv=((metas.find(m=>m.id==='teacherSubject')||{}).value)||{};
   /* كما getTeacherSubjects: بلا activeId محفوظ، المادة النشطة هي أول مادة تدريس.
      وإلا نُشرت البوابة بلا مادة نشطة فعرض هاتف التلميذ مواد القسم كلها. */
@@ -8124,7 +8151,7 @@ async function buildPortalSnapshot(){
     myAss.forEach(ass=>{const v=scoreMap[st.id+'_'+ass.id];if(v==null)return;bucketAss(subRes,ass,v);});bucketClassActs(subRes,myAss,0);
     let wSum=0,wAvg=0;const subsOut=[];
     const trackBox=classTracks[st.classId]||'qualifying';
-    const avgForCycle=(cyc)=>{let ws=0,wa=0;for(const sid of Object.keys(subMap)){if(!isActiveSub(st.classId,sid))continue;const aa=actSum20(actsOfSub(sid,cyc),scoreMap,stuAtt,stuBeh,st.id,cyc,sid);const ev=examValsOfSub(sid,cyc);const ea=ev.length?ev.reduce((a,b)=>a+b,0)/ev.length:null;const f=wavgX(aa,ea,sid);const coeff=(classCoeffs[st.classId]||{})[sid]||1;if(f!==null){wa+=f*coeff;ws+=coeff;}}return ws?Math.round(wa/ws*100)/100:null;};
+    const avgForCycle=(cyc)=>{let ws=0,wa=0;for(const sid of Object.keys(subMap)){const aa=actSum20(actsOfSub(sid,cyc),scoreMap,stuAtt,stuBeh,st.id,cyc,sid);const ev=examValsOfSub(sid,cyc);const ea=ev.length?ev.reduce((a,b)=>a+b,0)/ev.length:null;const f=wavgX(aa,ea,sid);const coeff=(classCoeffs[st.classId]||{})[sid]||1;if(f!==null){wa+=f*coeff;ws+=coeff;}}return ws?Math.round(wa/ws*100)/100:null;};
     const evo=[1,2].map(c=>({c:c,a:avgForCycle(c)})).filter(e=>e.a!==null);
     for(const sid of Object.keys(subRes)){
       const sub=subMap[sid]||(sid===GENERAL_SUB?generalSubObj:null);if(!sub)continue;
@@ -8138,7 +8165,7 @@ async function buildPortalSnapshot(){
       const f=wavgX(aa,ea,sid);
       const coeff=isGen?1:((classCoeffs[st.classId]||{})[sid]||1);
       if(f!==null&&!isGen){wAvg+=f*coeff;wSum+=coeff;}
-      const examList=myAss.filter(a=>a.subjectId===sid&&a.type==='exam');const eaPoints=examList.map(a=>{const v=scoreMap[st.id+'_'+a.id];if(v==null)return null;const mx=parseFloat(a.maxScore)||20;return {t:a.title||'فرض',v:Math.round(Number(v)*100)/100,mx:mx}}).filter(Boolean);const aa1=aaCycleFor(1),aa2=aaCycleFor(2);if(isGen||isActiveSub(st.classId,sid))subsOut.push({i:String(sid),s:sub.name,c:coeff,aa:aa===null?null:Math.round(aa*100)/100,aa1:aa1===null?null:Math.round(aa1*100)/100,aa2:aa2===null?null:Math.round(aa2*100)/100,ea:ea===null?null:Math.round(ea*100)/100,f:f===null?null:Math.round(f*100)/100,p:passFnX(f),eaPoints:eaPoints});
+      const examList=myAss.filter(a=>a.subjectId===sid&&a.type==='exam');const eaPoints=examList.map(a=>{const v=scoreMap[st.id+'_'+a.id];if(v==null)return null;const mx=parseFloat(a.maxScore)||20;return {t:a.title||'فرض',v:Math.round(Number(v)*100)/100,mx:mx}}).filter(Boolean);const aa1=aaCycleFor(1),aa2=aaCycleFor(2);subsOut.push({i:String(sid),s:sub.name,c:coeff,aa:aa===null?null:Math.round(aa*100)/100,aa1:aa1===null?null:Math.round(aa1*100)/100,aa2:aa2===null?null:Math.round(aa2*100)/100,ea:ea===null?null:Math.round(ea*100)/100,f:f===null?null:Math.round(f*100)/100,p:passFnX(f),eaPoints:eaPoints});
     }
     subsOut.sort((a,b)=>(String(a.s)).localeCompare(String(b.s),'ar'));
     const avg=wSum?Math.round(wAvg/wSum*100)/100:null;
@@ -8156,7 +8183,7 @@ async function buildPortalSnapshot(){
     const _wTier=warnTier(_actAll,_negP,ab,hwOut.filter(h=>!h.sub).length);
     const _wTr=warnTrend(st.id,attendance||[],behavior||[]);
     const warn=_wTier?{t:_wTier,a:Math.round(_actAll*100)/100,n:_negP}:null;
-    return {code:st.externalId||'',sec:st.portalSecret||'',name:st.name||'',cls:cr.name||'',lv:(levelMap[cr.levelId]||{}).name||'',br:(branchMap[cr.branchId]||{}).name||'',avg,p:avg!==null?passFnX(avg):null,g:avg!==null?gradX(avg):'',subs:subsOut,hw:hwOut,att:{ab,la,ex,px},evo:evo,sched:schedByClass[st.classId]||[],lessons:lessonsByClass[st.classId]||[],sup:supByClass[st.classId]||[],beh:(behIdx[String(st.id)]||{neg:0,pos:0}),tr,part:tr.reduce((a,x)=>a+(x.p||0),0),nb:tr.reduce((a,x)=>a+(x.n||0),0),rank:null,rankOf:null,_cid:st.classId,wtr:_wTr,warn,note:myNotes};
+    return {code:st.externalId||'',sec:st.portalSecret||'',name:st.name||'',cls:cr.name||'',lv:(levelMap[cr.levelId]||{}).name||cr.levelName||'',br:(branchMap[cr.branchId]||{}).name||cr.branchName||'',avg,p:avg!==null?passFnX(avg):null,g:avg!==null?gradX(avg):'',subs:subsOut,hw:hwOut,att:{ab,la,ex,px},evo:evo,sched:schedByClass[st.classId]||[],lessons:lessonsByClass[st.classId]||[],sup:supByClass[st.classId]||[],beh:(behIdx[String(st.id)]||{neg:0,pos:0}),tr,part:tr.reduce((a,x)=>a+(x.p||0),0),nb:tr.reduce((a,x)=>a+(x.n||0),0),rank:null,rankOf:null,_cid:st.classId,wtr:_wTr,warn,note:myNotes};
   });
   const byCls={};studs.forEach(s=>{(byCls[s._cid]||(byCls[s._cid]=[])).push(s)});
   Object.values(byCls).forEach(arr=>{const ranked=arr.filter(s=>s.avg!=null).sort((a,b)=>b.avg-a.avg);const n=ranked.length;ranked.forEach(s=>{s.rank=1+ranked.filter(o=>o.avg>s.avg).length;s.rankOf=n})});

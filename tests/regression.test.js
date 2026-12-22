@@ -128,4 +128,25 @@ check('batch scan uses robust QR finder', /var qr=await bsQrFind\(img\)/.test(ht
 check('QR finder tries native detector, tiles and deep variants', /bsQrNativeRead\(img\)/.test(html) && /bsQrRegions\(W,H\)/.test(html) && /bsQrCanvasDecode\(full,true\)/.test(html) && /window\.SijilQr=\{decodePixels/.test(html));
 check('sheet decoder uses enhanced QR pixel reader', /SijilQr\.decodePixels\(id\.data,300,300,true\)/.test(html));
 
+/* 6) ظهور موارد مواكبتي: مورد بمادة الأستاذ يظهر ولو لم تطابق مواد القسم */
+const resMatch = load('portalResMatchesClass');
+const clsR = { id: 'c1', levelId: 'l1', branchId: 'b1', trackId: 't1' };
+const setR = new Set(['s1']);
+const tSetR = new Set(['s2']);
+check('resource with class subject is visible', resMatch({ url: 'u', subjectId: 's1', acLevelId: 'l1', branchId: 'b1', trackId: 't1' }, clsR, setR, tSetR) === true);
+check('resource with teacher subject is visible even if not in class curriculum', resMatch({ url: 'u', subjectId: 's2', acLevelId: 'l1' }, clsR, setR, tSetR) === true);
+check('resource with shared scope is visible to any class', resMatch({ url: 'u', subjectId: 's1' }, clsR, setR, new Set()) === true);
+check('resource without url or with foreign subject is hidden', resMatch({ subjectId: 's1' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's9' }, clsR, setR, tSetR) === false);
+check('resource targeted to another level, branch or track is hidden', resMatch({ url: 'u', subjectId: 's1', acLevelId: 'l2' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's1', branchId: 'b2' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's1', trackId: 't2' }, clsR, setR, tSetR) === false);
+check('portal snapshot uses tolerant resource matcher', /allRes\.filter\(r=>portalResMatchesClass\(r,c,classActive\[c\.id\],_resTeacherSubs\)\)/.test(html));
+
+/* 7) بيانات مواكبتي: مواد الأستاذ والمكررة بالاسم تظهر في النقط والجدول والموارد */
+const portalSrc = fs.readFileSync(path.join(__dirname, '..', 'portal-html.js'), 'utf8');
+check('portal snapshot treats teacher subjects and same-name duplicates as active', /_tSubjIds\.forEach\(addId\)/.test(html) && /Array\.from\(a\)\.forEach\(addId\)/.test(html) && /_idsByName\[n\]/.test(html));
+check('portal grades include subjects regardless of curriculum filter', /subsOut\.push\(\{i:String\(sid\)/.test(html) && !/if\(isGen\|\|isActiveSub\(st\.classId,sid\)\)subsOut\.push/.test(html));
+check('portal schedule resolves duplicate subject ids to active subject', /_subjNameById\[_pubActId\]===nm/.test(html));
+check('portal level and branch fall back to class names', /lv:\(levelMap\[cr\.levelId\]\|\|\{\}\)\.name\|\|cr\.levelName\|\|''/.test(html) && /br:\(branchMap\[cr\.branchId\]\|\|\{\}\)\.name\|\|cr\.branchName\|\|''/.test(html));
+check('student schedule matches active subject by name', /an&&s\.s===an/.test(portalSrc));
+check('student meta hides empty branch or level parts', /\[D\.br,D\.lv\]\.filter\(Boolean\)\.join/.test(portalSrc));
+
 console.log('OK: ' + passed + ' checks passed');
