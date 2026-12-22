@@ -1,5 +1,5 @@
 {
-  "version": "1.0.161",
+  "version": "1.0.162",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.161 — إعادة تصميم تطبيق مواكبتي (توحيد الألوان، إمكانية الوصول، الوضع الداكن)، تقسيم الملف (CSS/JS)، توحيد الحالة في ST، وتخزين PIN في sessionStorage."
+  "notes": "إصدار 1.0.162 — إصلاح تشغيل التطبيق بعد التحديث: تضمين ملفات portal-style.css و portal-app.js في الحزمة (electron-builder) لمنع خطأ ENOENT."
 }

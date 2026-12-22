@@ -2,7 +2,6 @@
 var S={};
 var ST={D:null,META:null,CFG:{mode:'auto'},ses:null,mem:{}};
 var LS='sjc_cfg',LSD='sjc_data',LSS='sjc_session',LSE='sjc_ep';
-var ST.ses=null,ST.mem={};
 function $x(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function showErr(m){var e=$x("err");e.textContent=m;e.style.display="block"}
@@ -12,7 +11,7 @@ function saveCfg(){try{localStorage.setItem(LS,JSON.stringify(ST.CFG))}catch(e){
 function applyBoot(){try{var b=window.__SIJILBOOT;if(!b||typeof b!=="object")return;
   if(!(+b.t)||Date.now()-(+b.t)>432e5)return;
   var u=trimEnd(String(b.u||""));if(!u)return;
-  var bare=u.replace(/^https?:\\/\\//i,"").toLowerCase();var here=String(location.href).replace(/^https?:\\/\\//i,"").replace(/[?#].*$/,"").replace(/\\/+$/,"").toLowerCase();
+  var bare=u.replace(/^https?:\/\//i,"").toLowerCase();var here=String(location.href).replace(/^https?:\/\//i,"").replace(/[?#].*$/,"").replace(/\/+$/,"").toLowerCase();
   if(!bare||here!==bare&&here.indexOf(bare+"/")!==0)return;
   var ch=false;
   if(u.slice(0,8)==="https://"){
@@ -33,18 +32,18 @@ function readCache(code){var k=String(code).toLowerCase(),r=null;try{var m=JSON.
 function writeCache(code,obj){var k=String(code).toLowerCase();ST.mem[k]=obj;try{var m=JSON.parse(localStorage.getItem(LSD)||"{}");m[k]=obj;localStorage.setItem(LSD,JSON.stringify(m))}catch(e){}}
 /* لوحات المفاتيح العربية تكتب ٤٨٢٩ و۴۸۲۹ وfullwidth مع علامات اتجاه مخفية: تُطبَّع الخانتان
    كما يطبّعهما المستودع، وإلا اختلفت بصمة rowkey عن المنشورة رغم صحة الرمز عند التلميذ. */
-var BIDIo=/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\u206F\\u061C\\uFEFF]/g;
-function latDigits(t){return String(t).replace(/[\\u0660-\\u0669\\u06F0-\\u06F9\\uFF10-\\uFF19]/g,function(c){var o=c.charCodeAt(0);return String(o-(o>=0xFF10?0xFF10:(o>=0x06F0?0x06F0:0x0660)))}).replace(/[\\uFBF1-\\uFBF9]/g,function(c){return String(c.charCodeAt(0)-0xFBF0)})}
-function soft(t){return latDigits(String(t).replace(BIDIo,"")).replace(/\\uFF0F/g,"/")}
-function nzCode(t){return soft(t).replace(/\\s+/g,"").toLowerCase()}
-function nzPin(t){return soft(t).replace(/[\\s\\u002D\\u005F\\u002E\\u00B7\\u060C,\\u2010-\\u2015]/g,"")}
+var BIDIo=/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u206F\u061C\uFEFF]/g;
+function latDigits(t){return String(t).replace(/[\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]/g,function(c){var o=c.charCodeAt(0);return String(o-(o>=0xFF10?0xFF10:(o>=0x06F0?0x06F0:0x0660)))}).replace(/[\uFBF1-\uFBF9]/g,function(c){return String(c.charCodeAt(0)-0xFBF0)})}
+function soft(t){return latDigits(String(t).replace(BIDIo,"")).replace(/\uFF0F/g,"/")}
+function nzCode(t){return soft(t).replace(/\s+/g,"").toLowerCase()}
+function nzPin(t){return soft(t).replace(/[\s\u002D\u005F\u002E\u00B7\u060C,\u2010-\u2015]/g,"")}
 function cleanFields(){try{var p=$x("pin"),c=$x("code");if(p){var n=nzPin(p.value);if(n!==p.value)p.value=n}if(c){var m=soft(c.value);if(m!==c.value)c.value=m}}catch(e){}}
 function sha256hex(txt){txt=String(txt==null?"":txt);if(window.crypto&&crypto.subtle&&crypto.subtle.digest){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)).then(function(b){var a=new Uint8Array(b),s="";for(var i=0;i<a.length;i++){s+=(a[i]<16?"0":"")+a[i].toString(16)}return s})}return Promise.resolve("")}
-function lanBase(){var b=(ST.CFG.lan||"").trim();if(!b)return "";b=b.replace(/\\/+$/,"");var pb=pubBase();if(pb&&hostOf(b)===hostOf(pb))return "";return b}
+function lanBase(){var b=(ST.CFG.lan||"").trim();if(!b)return "";b=b.replace(/\/+$/,"");var pb=pubBase();if(pb&&hostOf(b)===hostOf(pb))return "";return b}
 function pubBase(){return trimEnd(ST.CFG.pub||"")||trimEnd(typeof MIRROR_BASE==="string"?MIRROR_BASE:"")}
 function lanLabel(){return lanBase().slice(0,8)==="https://"?"المستودع المركزي للأستاذ":"خادم الأستاذ على الشبكة المحلية"}
 function lanShort(){return lanBase().slice(0,8)==="https://"?"المستودع المركزي":"شبكة الأستاذ"}
-function cloudBase(){return String(ST.CFG.su||"").replace(/\\/+$/,"").trim()}
+function cloudBase(){return String(ST.CFG.su||"").replace(/\/+$/,"").trim()}
 function trimEnd(u){var t=String(u||"").trim();while(t.length&&t.charAt(t.length-1)==="/"){t=t.slice(0,t.length-1)}return t}
 var PRIV={"u":"","k":""};
 var MIRROR_BASE="";
@@ -58,7 +57,7 @@ function adoptPriv(m){var p=m&&m.priv;if(!p||typeof p!=="object")return false;va
   ST.CFG.pu=u;ST.CFG.pk=k;saveCfg();return true}
 function cloudEps(){var out=[];var pb=privBase(),pk=privKey();if(pb&&pk)out.push({u:pb,k:pk,n:"المستودع الخاص"});var sb=trimEnd(ST.CFG.su);if(sb&&ST.CFG.sk)out.push({u:sb,k:String(ST.CFG.sk),n:"سحابة الأستاذ"});var mb=trimEnd(MIRROR_BASE);if(mb)out.push({u:mb,k:"",n:"النسخة الدائمة",m:1});return out}
 function cloudReady(){return cloudEps().length>0}
-function hostOf(u){try{return new URL(u).host}catch(e){var t=String(u||""),i=t.indexOf("://");if(i>=0)t=t.slice(i+3);return t.replace(/\\/+$/,"").split("/")[0]}}
+function hostOf(u){try{return new URL(u).host}catch(e){var t=String(u||""),i=t.indexOf("://");if(i>=0)t=t.slice(i+3);return t.replace(/\/+$/,"").split("/")[0]}}
 var LAN_MS=3500,CLOUD_MS=9000,MIRROR_MS=8000,DEADLAN={net:1,timeout:1,badhost:1};
 var WHY={
 offline:"لا يوجد اتصال بالإنترنت الآن — ستُعرض آخر بيانات محفوظة",
@@ -274,7 +273,7 @@ S.forget=function(){
   if(box){box.style.display="block";box.className="card";box.innerHTML="<h3>إعادة الربط</h3><div style='font-size:12px;color:#475569'>سيُحذف عنوان الشبكة ومفتاح السحابة ورمز دخولك المحفوظ من هذا الهاتف. لن تُحذف أي بيانات عند أستاذك.</div><div class='row2' style='margin-top:10px'><button onclick='S.forgetGo()'>تأكيد المسح</button><button class='secondary' onclick='S.diag()'>تراجع</button></div>"}
 };
 S.forgetGo=function(){try{localStorage.removeItem(LS);localStorage.removeItem(LSE);sessionStorage.removeItem(LSS);localStorage.removeItem(LSS)}catch(e){}ST.CFG={mode:"auto"};saveCfg();banner("");S.logout();paintLandHint();toast("مُسِحت إعدادات الربط — امسح رمز QR الخاص بك من جديد")};
-var HELP_MSG="مشكلة في تطبيق مواكبتي (بوابة التلميذ):\\n1) اضغط زر «تحديث» في أعلى الصفحة وانتظر بضع ثوانٍ.\\n2) تأكد أن هاتفك متصل بالإنترنت.\\n3) امسح رمز QR الشخصي المطبوع في بطاقتك من زر المسح؛ فهو وحده يحمل رقم دخولك ورمزك السرّي.\\n4) إن بقيت البيانات قديمة فأبلغ أستاذك ليضغط «تحديث البيانات الآن» في برنامجه ثم ينشرها.\\nلا تحتاج إلى شبكة الأستاذ ولا إلى أي عنوان خادم — الرابط العام يكفي. ولا تشارك رقم دخولك ولا رمزك السرّي مع أي شخص.";
+var HELP_MSG="مشكلة في تطبيق مواكبتي (بوابة التلميذ):\n1) اضغط زر «تحديث» في أعلى الصفحة وانتظر بضع ثوانٍ.\n2) تأكد أن هاتفك متصل بالإنترنت.\n3) امسح رمز QR الشخصي المطبوع في بطاقتك من زر المسح؛ فهو وحده يحمل رقم دخولك ورمزك السرّي.\n4) إن بقيت البيانات قديمة فأبلغ أستاذك ليضغط «تحديث البيانات الآن» في برنامجه ثم ينشرها.\nلا تحتاج إلى شبكة الأستاذ ولا إلى أي عنوان خادم — الرابط العام يكفي. ولا تشارك رقم دخولك ولا رمزك السرّي مع أي شخص.";
 S.copyHelp=function(){
  function done(){toast("نُسخت رسالة الإصلاح — أرسلها لوليّك أو لأستاذك")}
  function manual(){try{var ta=document.createElement("textarea");ta.value=HELP_MSG;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:8px;right:8px;top:8px;height:160px;z-index:10001;font-size:12px;padding:10px;border-radius:10px;border:1px solid #cbd5e1";document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(ok){ta.remove();done();return}toast("اختر النص من المربع ثم انسخه")}catch(e){toast("تعذّر النسخ — انسخ النص يدويًا")}}
@@ -432,7 +431,7 @@ function celebrationInfo(){
  var examsOk=exams.length>0&&exams.every(function(v){return v>10}),passed=ST.D.p===true&&ST.D.avg!=null;
  if(!examsOk&&!passed&&!bestAct)return null;
  var score=Number(ST.D.avg);if(ST.D.avg==null||!isFinite(score))score=bestAct?bestAct.v:Math.min.apply(Math,exams);
- var tier=score>=18?3:(score>=16?2:1),name=String(ST.D.name||'متعلم').trim().split(/\\s+/)[0]||'متعلم';
+ var tier=score>=18?3:(score>=16?2:1),name=String(ST.D.name||'متعلم').trim().split(/\s+/)[0]||'متعلم';
  var title=tier===3?'تفوق رائع يا '+name+'!':(tier===2?'أحسنت يا '+name+'!':'عمل جميل يا '+name+'!');
  var achieved=[],reasons=[];
  if(passed){achieved.push('نجحت في الدورة بمعدل '+Number(ST.D.avg).toFixed(2)+'/20');reasons.push('النجاح في الدورة')}
@@ -587,7 +586,7 @@ S.hwPick=function(id,input){
   var list=HWDRAFT[id]||(HWDRAFT[id]=[]);
   var chain=Promise.resolve();
   files.slice(0,6- list.length > 0 ? 6-list.length : 0).forEach(function(f){
-    if(!/^image\\//.test(String(f.type||"image/")))return;
+    if(!/^image\//.test(String(f.type||"image/")))return;
     chain=chain.then(function(){return hwCompress(f)}).then(function(d){if(d)list.push(d)}).catch(function(){});
   });
   chain.then(function(){
@@ -803,7 +802,7 @@ S.sendMsg=function(){
   var code=(ST.D&&ST.D.code)||currentCode()||"—";
   var cls=(ST.D&&ST.D.cls)||"—";
   var parts=["رسالة من تلميذ — بوابة مواكبتي","الاسم: "+name,"رقم المسار: "+code,"القسم: "+cls,"التاريخ: "+new Date().toLocaleString("ar"),"",body];
-  var url="https://wa.me/"+w+"?text="+encodeURIComponent(parts.join("\\n"));
+  var url="https://wa.me/"+w+"?text="+encodeURIComponent(parts.join("\n"));
   try{var C=window.Capacitor;if(C&&C.Plugins&&C.Plugins.Browser&&C.Plugins.Browser.open){C.Plugins.Browser.open({url:url}).catch(function(){try{window.open(url,"_blank")}catch(e){window.location.href=url}});return}}catch(e){}
   try{var win=window.open(url,"_blank");if(!win)window.location.href=url}catch(e){window.location.href=url}
 };
@@ -1002,15 +1001,15 @@ S.refresh=function(){
 function applyScan(raw){raw=String(raw||"").trim();if(!raw){toast("لم يُعثر على رمز صالح");return}
   var su="",sk="",inst="",code="",sec="",host="",pu="",pk="";
   try{var u=new URL(raw);host=u.protocol+"//"+u.host;var p=u.searchParams;code=p.get("c")||p.get("code")||"";sec=p.get("s")||p.get("pin")||"";su=p.get("su")||"";sk=p.get("sk")||"";inst=p.get("in")||p.get("inst")||"";pu=p.get("pu")||"";pk=p.get("pk")||"";}
-  catch(e){host=raw.replace(/\\/+$/,"");code="";sec=""}
+  catch(e){host=raw.replace(/\/+$/,"");code="";sec=""}
   var cloudHost="";if(su){try{var cu=new URL(su);cloudHost=cu.protocol+"//"+cu.host}catch(e){}}
   var pb=pubBase();
   var selfHost=!!(pb&&hostOf(host)===hostOf(pb));
   if(selfHost){ST.CFG.lan="";
-  }else if(/^https:\\/\\//i.test(host)){
-    if(host!==cloudHost)ST.CFG.lan=host.replace(/\\/+$/,"");else if(!pb)ST.CFG.lan="";
-  }else if(/^http:\\/\\//i.test(host)&&host!==cloudHost){
-    if(!pb)ST.CFG.lan=host.replace(/\\/+$/,"");
+  }else if(/^https:\/\//i.test(host)){
+    if(host!==cloudHost)ST.CFG.lan=host.replace(/\/+$/,"");else if(!pb)ST.CFG.lan="";
+  }else if(/^http:\/\//i.test(host)&&host!==cloudHost){
+    if(!pb)ST.CFG.lan=host.replace(/\/+$/,"");
   }else if(cloudHost&&!pb)ST.CFG.lan="";
   if(su)ST.CFG.su=su;if(sk)ST.CFG.sk=sk;if(inst)ST.CFG.inst=inst;
   if(pu&&privUrlOk(pu))ST.CFG.pu=trimEnd(pu);if(pk&&String(pk).length>=20)ST.CFG.pk=String(pk);
