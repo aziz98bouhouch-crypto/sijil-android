@@ -110,4 +110,22 @@ check('answer space number inputs have no 300 max', !/id="exAnsNum"[^>]*max="300
 check('exSyncAnsBar grows slider max with value', /r\.max=Math\.max\(300,g\|\|0\)/.test(html));
 check('per-question slider grows max with value', /sl\.max=Math\.max\(300,rv\)/.test(html));
 
+/* 5) قراءة رمز QR في المسح الجماعي: تقسيم الصورة ومعالجة التباين */
+const qrRegions = load('bsQrRegions');
+const regs = qrRegions(1000, 800);
+check('QR regions include four corners and center', regs.length === 5 && regs.every(r => r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= 1000 && r[1] + r[3] <= 800));
+check('QR regions cover a small corner code', regs.some(r => r[0] === 0 && r[1] === 0 && r[2] >= 560 && r[3] >= 448) && regs.some(r => r[0] + r[2] >= 1000 && r[1] === 0) && regs.some(r => r[0] === 0 && r[1] + r[3] >= 800));
+const qrCtx = {};
+vm.createContext(qrCtx);
+vm.runInContext(extractFn('bsQrGray') + '\n' + extractFn('bsQrVariant'), qrCtx);
+const px = new Uint8ClampedArray(16);
+for (let i = 0; i < 4; i++) { const v = i < 2 ? 90 : 180; px.set([v, v, v, 255], i * 4); }
+const grayOut = qrCtx.bsQrVariant(px, 4, 2, 'gray');
+const otsuOut = qrCtx.bsQrVariant(px, 4, 2, 'otsu');
+check('gray variant stretches faded contrast', grayOut[0] < 40 && grayOut[12] > 215 && grayOut[3] === 255);
+check('otsu variant binarizes dark and light pixels', otsuOut[0] === 0 && otsuOut[12] === 255);
+check('batch scan uses robust QR finder', /var qr=await bsQrFind\(img\)/.test(html));
+check('QR finder tries native detector, tiles and deep variants', /bsQrNativeRead\(img\)/.test(html) && /bsQrRegions\(W,H\)/.test(html) && /bsQrCanvasDecode\(full,true\)/.test(html) && /window\.SijilQr=\{decodePixels/.test(html));
+check('sheet decoder uses enhanced QR pixel reader', /SijilQr\.decodePixels\(id\.data,300,300,true\)/.test(html));
+
 console.log('OK: ' + passed + ' checks passed');

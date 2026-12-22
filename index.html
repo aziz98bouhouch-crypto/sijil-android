@@ -12252,14 +12252,138 @@ window.handleSyncImport=window.handleSyncImport||function(payload){return (async
     c.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,c.width,c.height);
     return c;
   }
-  function bsQrFromCanvas(c){
-    if(typeof window.jsQR!=='function'||!c.width||!c.height)return null;
+  /* ===== قراءة رمز QR من الصور: عدّة محاولات بدل تمريرة واحدة =====
+     1) قارئ النظام (BarcodeDetector) إن توفّر. 2) jsQR على الصورة كاملة بأحجام مختلفة.
+     3) تقسيم الصورة إلى مناطق متراكبة (الرمز الصغير داخل صورة كبيرة يُقرأ بدقّته الأصلية).
+     4) لكل محاولة: الصورة كما هي، ثم تباين رمادي، ثم عتبة أوتسو للصور الباهتة. */
+  var BS_QR_DET;
+  function bsQrNative(){
+    if(BS_QR_DET!==undefined)return BS_QR_DET;
+    BS_QR_DET=null;
     try{
-      var d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
-      var r=window.jsQR(d.data,c.width,c.height);
-      return (r&&r.data)?r.data:null;
+      if(typeof BarcodeDetector==='function'){
+        var d=new BarcodeDetector({formats:['qr_code']});
+        if(d&&typeof d.detect==='function')BS_QR_DET=d;
+      }
+    }catch(e){BS_QR_DET=null;}
+    return BS_QR_DET;
+  }
+  function bsQrNativeRead(src){
+    var d=bsQrNative();
+    if(!d||!src)return Promise.resolve(null);
+    try{
+      return Promise.resolve(d.detect(src)).then(function(list){
+        if(!list||!list.length)return null;
+        for(var i=0;i<list.length;i++){var v=list[i]&&(list[i].rawValue||list[i].value);if(v)return String(v);}
+        return null;
+      }).catch(function(){return null;});
+    }catch(e){return Promise.resolve(null);}
+  }
+  function bsJsQrPixels(data,w,h){
+    if(typeof window.jsQR!=='function'||!w||!h)return null;
+    try{
+      var r=window.jsQR(data,w,h,{inversionAttempts:'attemptBoth'});
+      return (r&&r.data)?String(r.data):null;
     }catch(e){return null;}
   }
+  function bsQrGray(data){
+    var n=data.length/4,g=new Uint8Array(n),hist=new Uint32Array(256),i,j=0;
+    for(i=0;i<n;i++,j+=4){var v=(data[j]*77+data[j+1]*150+data[j+2]*29)>>8;g[i]=v;hist[v]++;}
+    return {g:g,hist:hist};
+  }
+  function bsQrVariant(data,w,h,mode){
+    var n=w*h,i,j=0,out=new Uint8ClampedArray(data.length);
+    if(mode==='gray'){
+      var gr=bsQrGray(data),g=gr.g,hist=gr.hist;
+      var cut=Math.max(1,Math.floor(n*0.02)),lo=0,hi=255,acc=0;
+      for(i=0;i<256;i++){acc+=hist[i];if(acc>=cut){lo=i;break;}}
+      acc=0;for(i=255;i>=0;i--){acc+=hist[i];if(acc>=cut){hi=i;break;}}
+      if(hi-lo<32){var mid=(lo+hi)>>1;lo=Math.max(0,mid-16);hi=Math.min(255,mid+16);}
+      var k=255/Math.max(1,hi-lo);
+      for(i=0;i<n;i++,j+=4){var y=(g[i]-lo)*k;y=y<0?0:y>255?255:y;out[j]=out[j+1]=out[j+2]=y;out[j+3]=255;}
+      return out;
+    }
+    if(mode==='otsu'){
+      var gr2=bsQrGray(data),g2=gr2.g,hist2=gr2.hist;
+      var sum=0;for(i=0;i<256;i++)sum+=i*hist2[i];
+      var sumB=0,wB=0,best=0,t=128;
+      for(i=0;i<256;i++){
+        wB+=hist2[i];if(!wB)continue;var wF=n-wB;if(!wF)break;
+        sumB+=i*hist2[i];var mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
+        if(v>best){best=v;t=i;}
+      }
+      if(t<40)t=40;if(t>215)t=215;
+      for(i=0;i<n;i++,j+=4){var y2=g2[i]<t?0:255;out[j]=out[j+1]=out[j+2]=y2;out[j+3]=255;}
+      return out;
+    }
+    return data;
+  }
+  function bsQrDecodePixels(data,w,h,deep){
+    if(!data||!w||!h)return null;
+    var qr=bsJsQrPixels(data,w,h);
+    if(qr||!deep)return qr;
+    qr=bsJsQrPixels(bsQrVariant(data,w,h,'gray'),w,h);
+    if(qr)return qr;
+    return bsJsQrPixels(bsQrVariant(data,w,h,'otsu'),w,h);
+  }
+  function bsQrCanvasDecode(c,deep){
+    if(!c||!c.width||!c.height)return null;
+    try{
+      var d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);
+      return bsQrDecodePixels(d.data,c.width,c.height,deep);
+    }catch(e){return null;}
+  }
+  function bsQrFromCanvas(c){return bsQrCanvasDecode(c,true);}
+  function bsQrTile(img,sx,sy,sw,sh,maxSide,minSide){
+    if(!img||sw<8||sh<8)return null;
+    var m=Math.max(sw,sh),s=maxSide/m;
+    if(s>1)s=(minSide&&m<minSide)?Math.min(maxSide/m,minSide/m):1;
+    var w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));
+    if(w<8||h<8)return null;
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var x=c.getContext('2d',{willReadFrequently:true});
+    x.imageSmoothingEnabled=true;try{x.imageSmoothingQuality='high';}catch(e){}
+    x.drawImage(img,sx,sy,sw,sh,0,0,w,h);
+    return c;
+  }
+  function bsQrRegions(W,H){
+    var out=[],f=[[0,0,0.56,0.56],[0.44,0,0.56,0.56],[0,0.44,0.56,0.56],[0.44,0.44,0.56,0.56],[0.22,0.22,0.56,0.56]],i;
+    for(i=0;i<f.length;i++){
+      var sx=Math.round(f[i][0]*W),sy=Math.round(f[i][1]*H);
+      var sw=Math.round(f[i][2]*W),sh=Math.round(f[i][3]*H);
+      if(sx+sw>W)sw=W-sx;if(sy+sh>H)sh=H-sy;
+      if(sw>=40&&sh>=40)out.push([sx,sy,sw,sh]);
+    }
+    return out;
+  }
+  async function bsQrFind(img){
+    var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+    if(!W||!H)return null;
+    var qr=await bsQrNativeRead(img);
+    if(qr)return qr;
+    if(typeof window.jsQR!=='function')return null;
+    var full=bsQrTile(img,0,0,W,H,1600,0);
+    qr=bsQrCanvasDecode(full,false);
+    if(qr)return qr;
+    qr=await bsQrNativeRead(full);
+    if(qr)return qr;
+    qr=bsQrCanvasDecode(full,true);
+    if(qr)return qr;
+    var regs=bsQrRegions(W,H);
+    for(var i=0;i<regs.length;i++){
+      var t=bsQrTile(img,regs[i][0],regs[i][1],regs[i][2],regs[i][3],1500,900);
+      qr=bsQrCanvasDecode(t,true);
+      if(t){try{t.width=0;t.height=0;}catch(e){}}
+      if(qr)return qr;
+    }
+    if(Math.max(W,H)>1600){
+      var hi=bsQrTile(img,0,0,W,H,2800,0);
+      qr=bsQrCanvasDecode(hi,true);
+      if(qr)return qr;
+    }
+    return null;
+  }
+  window.SijilQr={decodePixels:bsQrDecodePixels,decodeCanvas:bsQrCanvasDecode,findInImage:bsQrFind};
   function bsStripHint(r){
     var k=r&&r.reason;
     if(k==='bars')return 'لم يُعثر على شريطي الشريط في الصورة';
@@ -12274,11 +12398,9 @@ window.handleSyncImport=window.handleSyncImport||function(payload){return (async
     try{if(window.ensureJsQR)await window.ensureJsQR();}catch(e){}
     var img=await bsLoadImage(file);
     if(!img)return {reason:'تعذّر فتح الصورة'};
-    var qr=bsQrFromCanvas(bsCanvas(img,1500)),big=null;
-    if(!qr){
-      var nw=img.naturalWidth||img.width,nh=img.naturalHeight||img.height;
-      if(Math.max(nw,nh)>1500){big=bsCanvas(img,BS_MAXSIDE);qr=bsQrFromCanvas(big);}
-    }
+    var qr=await bsQrFind(img);
+    var nw=img.naturalWidth||img.width,nh=img.naturalHeight||img.height;
+    var big=Math.max(nw,nh)>BS_MAXSIDE?bsCanvas(img,BS_MAXSIDE):null;
     var strip=null;
     try{strip=window.SijilStrip.decodeCanvas(big||bsCanvas(img,BS_MAXSIDE));}catch(e){strip=null;}
     return {qr:qr,strip:strip};
@@ -12463,8 +12585,10 @@ function decodeSheet(canvas,exam,opts){opts=opts||{};const fillThr=opts.fillThr!
  let P=null,qrData=null,usedRot=0;
  for(let ri=0;ri<rots.length;ri++){const dst=rots[ri].map(k=>[corners[k].cx,corners[k].cy]);const H=homography4(mc,dst);if(!H)continue;
   const qc=warpGray(g,w,h,H,qrRect,300);const id=qc.getContext('2d').getImageData(0,0,300,300);
-  const r=(typeof window.jsQR==='function')?window.jsQR(id.data,300,300):null;
-  if(r&&r.data&&/^SJQ\|/.test(r.data)){P=H;qrData=r.data;usedRot=ri;break;}
+  let qtxt=null;
+  if(window.SijilQr&&window.SijilQr.decodePixels)qtxt=window.SijilQr.decodePixels(id.data,300,300,true);
+  if(!qtxt&&typeof window.jsQR==='function'){const r=window.jsQR(id.data,300,300);qtxt=(r&&r.data)?r.data:null;}
+  if(qtxt&&/^SJQ\|/.test(qtxt)){P=H;qrData=qtxt;usedRot=ri;break;}
   if(!P)P=H;}
  if(!P)return {ok:false,error:'homography'};
  let studentId=null,examCode=null;const meta={purpose:'frawd',qmap:{}};

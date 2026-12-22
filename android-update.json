@@ -1,5 +1,5 @@
 {
-  "version": "1.0.158",
+  "version": "1.0.159",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.158 — فضاء إجابة المقال بلا حد أقصى، وإضافة جانب المقعد (الأيمن أو الأيسر) إلى ترويسة ورقة الفرض."
+  "notes": "إصدار 1.0.159 — تحسين قراءة رمز QR في المسح الجماعي لنقطة الفروض: قراءة النظام ثم jsQR بعدة أحجام ومناطق متراكبة ومعالجة التباين للصور الباهتة."
 }
