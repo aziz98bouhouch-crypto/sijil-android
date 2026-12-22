@@ -1319,7 +1319,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       </div>
       <div class="field"><label>قيمة يدوية (مم)</label>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <input type="number" id="exAnsNum" min="0" max="300" step="5" placeholder="بلا" style="width:110px">
+          <input type="number" id="exAnsNum" min="0" step="5" placeholder="بلا" style="width:110px">
           <button class="btn" id="exAnsOff" type="button">بلا فضاء</button>
           <button class="btn primary" id="exAnsAll" type="button">تطبيق على كل الأسئلة</button>
         </div>
@@ -1336,7 +1336,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
         </div>
       </div>
     </div>
-    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin:8px 0 0;font-size:12px">مساحة فارغة تُضاف بعد كل سؤال ليكتب فيها المتعلم إجابته (بالملّيمتر). يسري هذا الارتفاع على كل سؤال لم تُحدَّد له قيمة خاصة، و0 = بلا فضاء. تُحفظ القيمة مع النموذج فتظهر في المعاينة والطباعة وPDF وWord.</p></details>
+    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin:8px 0 0;font-size:12px">مساحة فارغة تُضاف بعد كل سؤال ليكتب فيها المتعلم إجابته (بالملّيمتر). يسري هذا الارتفاع على كل سؤال لم تُحدَّد له قيمة خاصة، و0 = بلا فضاء. تُحفظ القيمة مع النموذج فتظهر في المعاينة والطباعة وPDF وWord. لا يوجد حدّ أقصى للارتفاع: اكتب أي قيمة في الحقل اليدوي.</p></details>
   </div>
   </details>
 
@@ -9126,7 +9126,7 @@ function exRenderQs(){
     +'<div class="muted" style="font-size:11px;margin-top:4px">موضوع واحد = سؤال مقالي عادي؛ موضوعان أو ثلاثة = اختيار. تظهر مطبوعة بتباعد ضيّق.</div></div>';
    body+='<div class="form two"><div class="field"><label>العدد المقترح من الكلمات</label><input data-k="questions.'+i+'.words" placeholder="مثال: 120 كلمة"></div><div class="field"><label>توجيه للتلميذ</label><input data-k="questions.'+i+'.guide" placeholder="مثال: اربط الإجابة بالوثائق"></div></div>';
   }
-  body+='<div class="field" style="margin-top:6px"><label>فضاء الإجابة (مم) — <b data-anslab="'+i+'">'+_ansLab+'</b></label><div style="display:flex;gap:8px;align-items:center"><input type="number" data-k="questions.'+i+'.ansH" min="0" max="300" step="5" placeholder="عام" style="width:96px"><input type="range" data-ansrange="'+i+'" min="0" max="300" step="5" value="'+_ansVal+'" style="flex:1"></div><div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><label style="font-size:11px;font-weight:700">شكل الفضاء</label><select data-ansstyle="'+q.id+'" style="max-width:230px;flex:1"><option value="">اتّباع الإعداد العام</option><option value="lines">مسطّر</option><option value="blank">مجال أبيض</option></select></div><div class="muted" style="font-size:11px">0 = بلا فضاء؛ اتركه فارغًا لاتّباع الإعداد العام فوق المعاينة.</div></div>';
+  body+='<div class="field" style="margin-top:6px"><label>فضاء الإجابة (مم) — <b data-anslab="'+i+'">'+_ansLab+'</b></label><div style="display:flex;gap:8px;align-items:center"><input type="number" data-k="questions.'+i+'.ansH" min="0" step="5" placeholder="عام" style="width:96px"><input type="range" data-ansrange="'+i+'" min="0" max="'+(Math.max(300,_ansVal))+ '" step="5" value="'+_ansVal+'" style="flex:1"></div><div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><label style="font-size:11px;font-weight:700">شكل الفضاء</label><select data-ansstyle="'+q.id+'" style="max-width:230px;flex:1"><option value="">اتّباع الإعداد العام</option><option value="lines">مسطّر</option><option value="blank">مجال أبيض</option></select></div><div class="muted" style="font-size:11px">0 = بلا فضاء؛ اتركه فارغًا لاتّباع الإعداد العام فوق المعاينة. بلا حدّ أقصى — اكتب أي ارتفاع.</div></div>';
   body+='<div class="field"><label>الإجابة النموذجية وعناصر التنقيط (تظهر في سلم التنقيط فقط)</label>'+exFmtbar('questions.'+i+'.answer')+'<textarea data-k="questions.'+i+'.answer" rows="2" placeholder="اكتب عناصر الإجابة وتوزيع النقط..."></textarea></div>';
   return '<div class="ex-card card" style="margin-bottom:10px">'+head+row+body+'</div>';
  }).join(''):'<div class="ex-empty">لا توجد أسئلة بعد.</div>';
@@ -9208,7 +9208,7 @@ document.addEventListener('input',e=>{
  }
  if(r&&r.dataset&&r.dataset.k&&/\.ansH$/.test(r.dataset.k)&&EX&&EX.cur){
   const sl=r.nextElementSibling;
-  if(sl&&sl.dataset&&sl.dataset.ansrange!==undefined){const v=exAnsMm(r.value);sl.value=(v==null?(exAnsMm(EX.cur.ansH)||0):v);}
+  if(sl&&sl.dataset&&sl.dataset.ansrange!==undefined){const v=exAnsMm(r.value);const rv=(v==null?(exAnsMm(EX.cur.ansH)||0):v);sl.max=Math.max(300,rv);sl.value=rv;}
   const m=r.dataset.k.match(/^questions\.(\d+)\.ansH$/);
   const lab2=document.querySelector('[data-anslab="'+((m||[])[1]||'')+'"]');
   if(lab2){const v2=exAnsMm(r.value);lab2.textContent=(v2==null?'بلا':'يدوي '+v2+' مم');}
@@ -9295,7 +9295,7 @@ $('exList').onchange=async()=>{const id=$('exList').value;if(!id)return;const m=
  const r=$('exAnsRange'),n=$('exAnsNum');
  function setVal(v){if(!EX||!EX.cur)return;const c=exAnsMm(v);EX.cur.ansH=(c==null?'':c);exSyncAnsBar();exDebounced();}
  if(r)r.addEventListener('input',()=>{if(n)n.value=r.value;setVal(r.value);});
- if(n)n.addEventListener('input',()=>{const raw=String(n.value).trim();if(raw===''){setVal('');return;}const c=exAnsMm(raw);if(c!=null&&r&&!r.disabled)r.value=c;setVal(c);});
+ if(n)n.addEventListener('input',()=>{const raw=String(n.value).trim();if(raw===''){setVal('');return;}const c=exAnsMm(raw);if(c!=null&&r&&!r.disabled){r.max=Math.max(300,c);r.value=c;}setVal(c);});
  const off=$('exAnsOff');if(off)off.onclick=()=>{exSetAns('',false);toast('أُلغي فضاء الإجابة');};
  const all=$('exAnsAll');if(all)all.onclick=()=>{const raw=String((n&&n.value)||'').trim();const v=raw!==''?raw:(r&&!r.disabled?r.value:'');if(String(v).trim()==='')return toast('حدّد الارتفاع أولًا');exSetAns(v,true);toast('طُبّق فضاء الإجابة '+v+' مم على كل الأسئلة');};
  document.querySelectorAll('#exAnsPresets [data-ansmm]').forEach(b=>{b.addEventListener('click',()=>exSetAns(b.dataset.ansmm,false));});
@@ -9370,7 +9370,7 @@ function exStudentBand(st,cls,num,info){
  const lvl=String((cls&&cls.levelName)||'').trim();
  const meta=[clsName?'القسم: '+clsName:'',lvl?'المستوى: '+lvl:''].filter(Boolean).join(' · ');
  let extra='';
- if(info&&info.row&&info.table)extra='<br>الصف '+exEsc(info.row)+' — الطاولة '+exEsc(info.table);
+ if(info&&info.row&&info.table){extra='<br>الصف '+exEsc(info.row)+' — الطاولة '+exEsc(info.table)+(info.side?' — المقعد '+exEsc(info.side):'');}
  return '<div class="ds-band">'
   +'<div class="ds-qr">'+exQrSvg('c='+code,16.2)+'</div>'
   +'<div class="ds-strip">'+cstripHtml()+'</div>'
@@ -9440,7 +9440,8 @@ function exSeatInfoFor(seats,studentId){
  if(!key)return null;
  var m=/^r(\d+)t(\d+)s(\d+)$/.exec(key);
  if(!m)return null;
- return {row:+m[1],table:+m[2],seatNo:+m[3]};
+ var s=+m[3];
+ return {row:+m[1],table:+m[2],seatNo:s,side:(s===1?'الأيمن':'الأيسر')};
 }
 async function exDsGenerate(printMode){
  try{
@@ -9517,7 +9518,7 @@ function exAnsMm(v){
  if(typeof v==='string'&&v.trim()==='')return null;
  const n=Math.round(parseFloat(v));
  if(!isFinite(n))return null;
- return Math.max(0,Math.min(300,n));
+ return Math.max(0,n);
 }
 function exAnsOf(q){
  const own=exAnsMm(q&&q.ansH);
@@ -9543,7 +9544,7 @@ function exSyncAnsBar(){
  if(!$('exAnsBar'))return;
  const g=exAnsMm(typeof EX!=='undefined'&&EX&&EX.cur?EX.cur.ansH:null);
  const r=$('exAnsRange'),n=$('exAnsNum'),lab=$('exAnsVal');
- if(r){r.disabled=(g==null);r.value=(g==null?0:g);}
+ if(r){r.disabled=(g==null);r.max=Math.max(300,g||0);r.value=(g==null?0:g);}
  if(n)n.value=(g==null?'':g);
  if(lab)lab.textContent=(g==null?'بلا':g+' مم');
  document.querySelectorAll('#exAnsPresets [data-ansmm]').forEach(b=>{b.classList.toggle('on',g!=null&&+b.dataset.ansmm===g);});

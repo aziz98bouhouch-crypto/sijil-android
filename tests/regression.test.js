@@ -75,14 +75,16 @@ check('exDsGenerate uses exExamSeatRecord with selected exam', /exExamSeatRecord
 const bandCtx = { exEsc: v => String(v == null ? '' : v), exQrSvg: () => '', cstripHtml: () => '' };
 vm.createContext(bandCtx);
 vm.runInContext(extractFn('exStudentBand'), bandCtx);
-const band = bandCtx.exStudentBand({ name: 'سراخي عبد الله', externalId: 'D138135554' }, { name: '2BACLSHF3', levelName: 'الثانية باك' }, 1, { row: 2, table: 1, seatNo: 8 });
+const band = bandCtx.exStudentBand({ name: 'سراخي عبد الله', externalId: 'D138135554' }, { name: '2BACLSHF3', levelName: 'الثانية باك' }, 1, { row: 2, table: 1, seatNo: 1, side: 'الأيمن' });
 check('band shows full name and isolated code', band.includes('سراخي عبد الله') && band.includes('D138135554') && /unicode-bidi:isolate/.test(band));
 check('band shows class and level', band.includes('القسم: 2BACLSHF3') && band.includes('المستوى: الثانية باك'));
-check('band shows row and table only', band.includes('الصف 2 — الطاولة 1') && !/المقعد|نقطة بداية|الفرض المعتمد|المادة:/.test(band));
+check('band shows row, table and seat side', band.includes('الصف 2 — الطاولة 1 — المقعد الأيمن') && !/نقطة بداية|الفرض المعتمد|المادة:/.test(band));
 check('band has no exam-title/desc/num extra data', !/الفرض المحروس رقم|الأسئلة:|الوثائق:/.test(band));
 const seatFn = load('exSeatInfoFor');
 const seat = seatFn({ r2t3s1: 's1' }, 's1');
-check('seat info returns row and table from seat key', seat && seat.row === 2 && seat.table === 3);
+const seatL = seatFn({ r2t3s2: 's2' }, 's2');
+check('seat info returns row, table and side from seat key', seat && seat.row === 2 && seat.table === 3 && seat.side === 'الأيمن' && seatL && seatL.side === 'الأيسر');
+check('band shows left seat side', bandCtx.exStudentBand({ name: 'تلميذ' }, { name: 'ق' }, 1, seatL).includes('الصف 2 — الطاولة 3 — المقعد الأيسر'));
 check('seat info returns null for unseated student', seatFn({ r2t3s1: 's1' }, 's9') === null);
 check('exDsGenerate uses class level only, not model header level', /const levelName=lv\[cls\.levelId\]\|\|cls\.levelName\|\|''/.test(html));
 
@@ -99,5 +101,13 @@ check('الجذوع المشتركة is not detected', isBac2('الجذوع ال
 check('startup calls migrateNotebookPointsBac after freeze', /freezeNotebookPoints\(\)[\s\S]{0,300}migrateNotebookPointsBac\(\)/.test(html));
 check('bac migration checks appMeta marker before running', /nbBacPointOneMigration[\s\S]{0,120}done\.value\.done\)return 0/.test(html));
 check('bac migration writes appMeta marker after running', /await DB\.put\('appMeta',\{id:MARK,value:\{done:true/.test(html));
+
+/* 4) فضاء إجابة المقال بلا حد أقصى */
+const ansMm = load('exAnsMm');
+check('answer space has no 300mm upper cap', ansMm(450) === 450 && ansMm('1200') === 1200 && ansMm(5000) === 5000);
+check('answer space still treats 0 and blank properly', ansMm(0) === 0 && ansMm('') === null && ansMm(null) === null);
+check('answer space number inputs have no 300 max', !/id="exAnsNum"[^>]*max="300"/.test(html) && !/data-k=\\"questions\.'\+i\+'\.ansH\\"[^>]*max="300"/.test(html) && !/id="exAnsNum"[^>]*max=/.test(html));
+check('exSyncAnsBar grows slider max with value', /r\.max=Math\.max\(300,g\|\|0\)/.test(html));
+check('per-question slider grows max with value', /sl\.max=Math\.max\(300,rv\)/.test(html));
 
 console.log('OK: ' + passed + ' checks passed');
