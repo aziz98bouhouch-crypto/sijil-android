@@ -1,5 +1,5 @@
 {
-  "version": "1.0.160",
+  "version": "1.0.161",
   "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
-  "notes": "إصدار 1.0.160 — إصلاح عدم ظهور الموارد والنقط وجدول الحصص في مواكبتي عند تكرار المواد بمعرّفات مختلفة، وتحسين عرض المستوى والقسم."
+  "notes": "إصدار 1.0.161 — إعادة تصميم تطبيق مواكبتي (توحيد الألوان، إمكانية الوصول، الوضع الداكن)، تقسيم الملف (CSS/JS)، توحيد الحالة في ST، وتخزين PIN في sessionStorage."
 }

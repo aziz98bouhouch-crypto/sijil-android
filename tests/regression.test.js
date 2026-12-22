@@ -141,12 +141,12 @@ check('resource targeted to another level, branch or track is hidden', resMatch(
 check('portal snapshot uses tolerant resource matcher', /allRes\.filter\(r=>portalResMatchesClass\(r,c,classActive\[c\.id\],_resTeacherSubs\)\)/.test(html));
 
 /* 7) بيانات مواكبتي: مواد الأستاذ والمكررة بالاسم تظهر في النقط والجدول والموارد */
-const portalSrc = fs.readFileSync(path.join(__dirname, '..', 'portal-html.js'), 'utf8');
+const portalSrc = fs.readFileSync(path.join(__dirname, '..', 'portal-html.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, '..', 'portal-app.js'), 'utf8');
 check('portal snapshot treats teacher subjects and same-name duplicates as active', /_tSubjIds\.forEach\(addId\)/.test(html) && /Array\.from\(a\)\.forEach\(addId\)/.test(html) && /_idsByName\[n\]/.test(html));
 check('portal grades include subjects regardless of curriculum filter', /subsOut\.push\(\{i:String\(sid\)/.test(html) && !/if\(isGen\|\|isActiveSub\(st\.classId,sid\)\)subsOut\.push/.test(html));
 check('portal schedule resolves duplicate subject ids to active subject', /_subjNameById\[_pubActId\]===nm/.test(html));
 check('portal level and branch fall back to class names', /lv:\(levelMap\[cr\.levelId\]\|\|\{\}\)\.name\|\|cr\.levelName\|\|''/.test(html) && /br:\(branchMap\[cr\.branchId\]\|\|\{\}\)\.name\|\|cr\.branchName\|\|''/.test(html));
 check('student schedule matches active subject by name', /an&&s\.s===an/.test(portalSrc));
-check('student meta hides empty branch or level parts', /\[D\.br,D\.lv\]\.filter\(Boolean\)\.join/.test(portalSrc));
+check('student meta hides empty branch or level parts', /\[ST\.D\.br,ST\.D\.lv\]\.filter\(Boolean\)\.join/.test(portalSrc));
 
 console.log('OK: ' + passed + ' checks passed');
