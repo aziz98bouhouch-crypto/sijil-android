@@ -1401,7 +1401,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
       <button class="btn success" id="exDsPdf">📕 توليد PDF (ملف لكل قسم)</button>
       <button class="btn primary" id="exDsPrint">🖨️ طباعة كل الأوراق</button>
     </div>
-    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin-top:8px">لكل تلميذ ورقة واحدة: يُضاف داخل الترويسة نفسها صفٌّ واحد يحمل رمز QR المبسّط (يُقرأ بماسح المتعلمين) وبجانبه شريط النقطة مصغّرًا إلى ٤٥٪ (76×16مم) — دون صفحة إضافية ودون أخذ أي مساحة من متن الأسئلة. وإذا وُجد توزيع محفوظ على مقاعد الفرض لهذا القسم ولهذا النموذج، تُضاف إلى الترويسة بيانات الفرض المعتمد ووصفه ومقعد المتعلم ورقمه انطلاقًا من نقطة بداية الحساب المحفوظة مع التوزيع.</p></details>
+    <details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted" style="margin-top:8px">لكل تلميذ ورقة واحدة: يُضاف داخل الترويسة نفسها صفٌّ واحد يحمل رمز QR المبسّط (يُقرأ بماسح المتعلمين) وبجانبه شريط النقطة مصغّرًا إلى ٤٥٪ (76×16مم) — دون صفحة إضافية ودون أخذ أي مساحة من متن الأسئلة. وإذا وُجد توزيع محفوظ على مقاعد الفرض لهذا القسم ولهذا الفرض ولهذا النموذج، تُضاف إلى الترويسة بيانات المتعلم فقط: الاسم الكامل ورقم المسار والمستوى والقسم ثم الصف ورقم الطاولة.</p></details>
   </div>
 
   <!-- ADMIN HEADER -->
@@ -9368,18 +9368,13 @@ function exStudentBand(st,cls,num,info){
  const nm=String((st&&st.name)||'').trim();
  const clsName=String((cls&&cls.name)||'').trim();
  const lvl=String((cls&&cls.levelName)||'').trim();
- const meta=[clsName?'القسم: '+clsName:'',lvl?'المستوى: '+lvl:'','الفرض المحروس رقم '+num].filter(Boolean).join(' · ');
+ const meta=[clsName?'القسم: '+clsName:'',lvl?'المستوى: '+lvl:''].filter(Boolean).join(' · ');
  let extra='';
- if(info){
-  const lines=[];
-  if(info.title)lines.push('الفرض المعتمد: '+info.title+(info.desc?' — '+info.desc:''));
-  if(info.seatLabel)lines.push('مقعد الفرض: '+info.seatLabel+(info.seatNo?' · رقم المقعد: '+info.seatNo:'')+' · نقطة بداية الحساب: '+info.start);
-  if(lines.length)extra='<br>'+lines.map(exEsc).join('<br>');
- }
+ if(info&&info.row&&info.table)extra='<br>الصف '+exEsc(info.row)+' — الطاولة '+exEsc(info.table);
  return '<div class="ds-band">'
   +'<div class="ds-qr">'+exQrSvg('c='+code,16.2)+'</div>'
   +'<div class="ds-strip">'+cstripHtml()+'</div>'
-  +'<div class="ds-id"><b>'+exEsc(nm||'تلميذ')+'</b> · رقم المسار '+exEsc(code||'—')+'<br>'+exEsc(meta)+extra+'</div>'
+  +'<div class="ds-id"><b>'+exEsc(nm||'تلميذ')+'</b> · رقم المسار <span dir="ltr" style="unicode-bidi:isolate">'+exEsc(code||'—')+'</span><br>'+exEsc(meta)+extra+'</div>'
   +'</div>';
 }
 async function exDsClasses(){
@@ -9395,7 +9390,8 @@ async function exDsClasses(){
    const eselCur=esel.value;
    let ass=[];try{ass=await DB.all('assessments')||[];}catch(e){}
    const cn={};(classes||[]).forEach(c=>cn[String(c.id)]=c.name||'');
-   const exams=(ass||[]).filter(a=>(a.type==='exam'||a.kind==='exam')&&a.classId);
+   const pickCls=sel.value||'';
+   const exams=(ass||[]).filter(a=>(a.type==='exam'||a.kind==='exam')&&a.classId&&(!pickCls||String(a.classId)===String(pickCls)));
    esel.innerHTML='<option value="">بلا ربط</option>'+exams.map(a=>'<option value="'+esc(a.id)+'">'+esc((a.title||'فرض')+(cn[String(a.classId)]?' — '+cn[String(a.classId)]:'')+(a.cycle?(' — الدورة '+a.cycle):''))+'</option>').join('');
    if(eselCur&&esel.querySelector('option[value="'+eselCur+'"]'))esel.value=eselCur;
   }
@@ -9438,19 +9434,13 @@ function exGridForClass(meta,clsId){
  (meta||[]).forEach(m=>{if(String(m.id)==='seating:'+clsId&&m.value)rec=m.value;});
  return rec;
 }
-function exSeatInfoFor(seats,grid,studentId,start,title,desc){
+function exSeatInfoFor(seats,studentId){
  if(!seats)return null;
  var key=null;Object.keys(seats).forEach(k=>{if(String(seats[k])===String(studentId))key=k;});
  if(!key)return null;
  var m=/^r(\d+)t(\d+)s(\d+)$/.exec(key);
  if(!m)return null;
- var r=+m[1],t=+m[2],s=+m[3],R=(grid&&grid.rows)||r,T=(grid&&grid.tables)||t;
- var ord=[],i,j,k2;
- for(i=1;i<=R;i++)for(j=1;j<=T;j++)for(k2=1;k2<=2;k2++)ord.push('r'+i+'t'+j+'s'+k2);
- var no=0,found=false;
- for(i=0;i<ord.length;i++){if(seats[ord[i]]!=null&&seats[ord[i]]!==''){no++;if(ord[i]===key){found=true;break;}}}
- var st=Math.max(1,parseInt(start,10)||1);
- return {title:title||'',desc:desc||'',seatLabel:'الصف '+r+' — الطاولة '+t+' — المقعد '+(s===1?'الأيمن':'الأيسر'),seatNo:found?(st+no-1):null,start:st};
+ return {row:+m[1],table:+m[2],seatNo:+m[3]};
 }
 async function exDsGenerate(printMode){
  try{
@@ -9463,20 +9453,18 @@ async function exDsGenerate(printMode){
   const lv={};(levels||[]).forEach(l=>lv[l.id]=l.name);
   const list=(classes||[]).filter(c=>!pick||String(c.id)===pick);
   const files=[];const failed=[];let total=0,linked=0,unlinked=0;
-  const minfo=exDsModelInfo(EX.cur);
   for(const cls of list){
    /* قسم واحد معطوب لا يوقف بقية الأقسام: نلتقط الخطأ ونسجّله ثم نُكمل */
    try{
     const sts=rosterOrder((students||[]).filter(s=>String(s.classId)===String(cls.id)&&s.status!=='archived'));
     if(!sts.length)continue;
-    const levelName=lv[cls.levelId]||(EX.cur.header&&EX.cur.header.level)||'';
+    const levelName=lv[cls.levelId]||cls.levelName||'';
     const ctx={name:cls.name||'',levelName:levelName};
     /* ربط الفرض المولَّد بتوزيع المقاعد: يشترط تطابق القسم والفرض المختار ونموذج الورقة */
     const exRec=exExamSeatRecord(metas,cls.id,exPick,EX.cur.id);
-    const grid=exGridForClass(metas,cls.id);
     const pages=sts.map(st=>{
       let info=null;
-      if(exRec){info=exSeatInfoFor(exRec.seats,grid,st.id,exRec.start,minfo.title,minfo.desc);}
+      if(exRec){info=exSeatInfoFor(exRec.seats,st.id);}
       if(info)linked++;else unlinked++;
       return '<div class="ds-pg">'+exPaperHTML({student:st,cls:ctx,num:num,info:info})+'</div>';
     }).join('');
@@ -9960,6 +9948,7 @@ function exPrintHtml(html){
 }
 function exSafeName(v){return String(v||'نموذج امتحان').replace(/[\/:*?"<>|]/g,'_');}
 window.addEventListener('afterprint',exPrintUnlock);
+if($('exDsClass'))$('exDsClass').onchange=()=>exDsClasses();
 if($('exDsPdf'))$('exDsPdf').onclick=()=>exDsGenerate(false);
 if($('exDsPrint'))$('exDsPrint').onclick=()=>exDsGenerate(true);
 /* طباعة موثوقة: نطبع مستندًا مستقلًا داخل إطار مخفي بدل إخفاء التطبيق،

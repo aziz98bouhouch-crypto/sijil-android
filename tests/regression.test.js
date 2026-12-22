@@ -71,6 +71,21 @@ check('any missing argument returns null', pickSeat(metas, '', 'exam1', 'model1'
 check('no records returns null', pickSeat(null, 'cls1', 'exam1', 'model1') === null);
 check('exDsGenerate uses exExamSeatRecord with selected exam', /exExamSeatRecord\(metas,cls\.id,exPick,EX\.cur\.id\)/.test(html));
 
+/* 2b) ترويسة ورقة الفرض: اسم كامل ورقم مسار ومستوى وقسم وصف/طاولة فقط */
+const bandCtx = { exEsc: v => String(v == null ? '' : v), exQrSvg: () => '', cstripHtml: () => '' };
+vm.createContext(bandCtx);
+vm.runInContext(extractFn('exStudentBand'), bandCtx);
+const band = bandCtx.exStudentBand({ name: 'سراخي عبد الله', externalId: 'D138135554' }, { name: '2BACLSHF3', levelName: 'الثانية باك' }, 1, { row: 2, table: 1, seatNo: 8 });
+check('band shows full name and isolated code', band.includes('سراخي عبد الله') && band.includes('D138135554') && /unicode-bidi:isolate/.test(band));
+check('band shows class and level', band.includes('القسم: 2BACLSHF3') && band.includes('المستوى: الثانية باك'));
+check('band shows row and table only', band.includes('الصف 2 — الطاولة 1') && !/المقعد|نقطة بداية|الفرض المعتمد|المادة:/.test(band));
+check('band has no exam-title/desc/num extra data', !/الفرض المحروس رقم|الأسئلة:|الوثائق:/.test(band));
+const seatFn = load('exSeatInfoFor');
+const seat = seatFn({ r2t3s1: 's1' }, 's1');
+check('seat info returns row and table from seat key', seat && seat.row === 2 && seat.table === 3);
+check('seat info returns null for unseated student', seatFn({ r2t3s1: 's1' }, 's9') === null);
+check('exDsGenerate uses class level only, not model header level', /const levelName=lv\[cls\.levelId\]\|\|cls\.levelName\|\|''/.test(html));
+
 /* 3) تمييز مستوى الثانية باك لترحيل نقط العناية بالدفتر */
 const bacCtx = {};
 vm.createContext(bacCtx);
