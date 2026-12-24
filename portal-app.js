@@ -27,7 +27,7 @@ function paintLandHint(){try{var el=$x("landHint");if(!el)return;var t="";
   else if(!lanBase())t="لم يُضبط الربط بعد: امسح رمز QR الذي أعطاك إياه الأستاذ.";
   if(t){el.innerHTML=t;el.style.display="block"}else{el.innerHTML="";el.style.display="none"}}catch(e){}}
 function nowIso(){return new Date().toISOString()}
-function sig(d){if(!d)return "";return [d.avg,d.g,(d.subs||[]).length,(d.hw||[]).filter(function(h){return !h.sub}).length,(d.lessons||[]).length,(d.evo||[]).map(function(e){return e.c+":"+e.a}).join("|"),(d.beh?((+d.beh.neg||0)+"/"+((+d.beh.pos||0))):"-"),(d.tr||[]).map(function(x){return x.d+":"+x.v}).join("|"),(d.sup||[]).length,(d.warn?(d.warn.t+"/"+(+d.warn.a||0)):"-"),(d.subs||[]).map(function(x){return (x&&x.eaPoints?x.eaPoints:[]).map(function(e){return (e&&e.v!=null?e.v:"-")+"/"+(e&&e.mx?e.mx:20)}).join(",")}).join("|")].join("_")}
+function sig(d){if(!d)return "";return [d.avg,d.g,(d.subs||[]).length,(d.hw||[]).filter(function(h){return !h.sub}).length,(d.lessons||[]).length,(d.evo||[]).map(function(e){return e.c+":"+e.a}).join("|"),(d.beh?((+d.beh.neg||0)+"/"+((+d.beh.pos||0))):"-"),(d.tr||[]).map(function(x){return x.d+":"+x.v}).join("|"),(d.sup||[]).length,(d.warn?(d.warn.t+"/"+(+d.warn.a||0)):"-"),(d.subs||[]).map(function(x){return (x&&x.eaPoints?x.eaPoints:[]).map(function(e){return (e&&e.v!=null?e.v:"-")+"/"+(e&&e.mx?e.mx:20)}).join(",")}).join("|"),(d.subs||[]).map(function(x){return [x&&x.xb,x&&x.xb1,x&&x.xb2].join("/")}).join("|")].join("_")}
 function readCache(code){var k=String(code).toLowerCase(),r=null;try{var m=JSON.parse(localStorage.getItem(LSD)||"{}");r=m[k]||null}catch(e){}return r||ST.mem[k]||null}
 function writeCache(code,obj){var k=String(code).toLowerCase();ST.mem[k]=obj;try{var m=JSON.parse(localStorage.getItem(LSD)||"{}");m[k]=obj;localStorage.setItem(LSD,JSON.stringify(m))}catch(e){}}
 /* لوحات المفاتيح العربية تكتب ٤٨٢٩ و۴۸۲۹ وfullwidth مع علامات اتجاه مخفية: تُطبَّع الخانتان
@@ -417,7 +417,9 @@ function examLines(x){if(!x||!x.eaPoints||!x.eaPoints.length)return "";return x.
 function aaNum(v){return (v==null||v==="")?"—":Number(v).toFixed(1)}
 function aaCell(x){var a=x.aa1,b=x.aa2;if(a==null&&b==null)return aaNum(x.aa);return aaNum(a)+" / "+aaNum(b)}
 function aaCycleRows(x){if(x.aa1==null&&x.aa2==null)return "";return srow("الأنشطة — الدورة الأولى",aaNum(x.aa1),"")+srow("الأنشطة — الدورة الثانية",aaNum(x.aa2),"")}
-function subPanel(x){return "<div class='sub1'>"+srow("نقطة الأنشطة المندمجة (الدورتان)",(x.aa==null?"—":Number(x.aa).toFixed(1)),"")+aaCycleRows(x)+srow("نقطة الفرض",(x.ea==null?"—":Number(x.ea).toFixed(1)),"")+examLines(x)+srow("العلامة",(x.f==null?"—":Number(x.f).toFixed(2)),(x.f==null?"":(x.p?"pass":"fail")))+srow("النتيجة",(x.p?"ناجح":"راسب"),(x.p?"pass":"fail"))+"</div>"}
+function xbNum(v){return (v==null||v==="")?"—":Number(v).toFixed(2)}
+function xbCycleRows(x){if(x.xb1==null&&x.xb2==null)return "";return srow("التحفيز — الدورة الأولى",xbNum(x.xb1),"")+srow("التحفيز — الدورة الثانية",xbNum(x.xb2),"")}
+function subPanel(x){return "<div class='sub1'>"+srow("نقطة الأنشطة المندمجة (الدورتان)",(x.aa==null?"—":Number(x.aa).toFixed(1)),"")+aaCycleRows(x)+srow("نقطة التحفيز (الدورتان)",xbNum(x.xb),"")+xbCycleRows(x)+srow("نقطة الفرض",(x.ea==null?"—":Number(x.ea).toFixed(1)),"")+examLines(x)+srow("العلامة",(x.f==null?"—":Number(x.f).toFixed(2)),(x.f==null?"":(x.p?"pass":"fail")))+srow("النتيجة",(x.p?"ناجح":"راسب"),(x.p?"pass":"fail"))+"</div>"}
 function behBlock(){var b=ST.D.beh;if(!b)return "";return "<div class='beh'><div><b>"+((+b.neg)||0)+"</b><span>عدد التقارير السلبية</span></div><div><b class='pos'>"+((+b.pos)||0)+"</b><span>عدد السلوكيات الإيجابية</span></div></div>"}
 var LSC='sjc_celebration',_celeKey='';
 function celebrationInfo(){
@@ -473,10 +475,10 @@ function renderGrades(){
   $x("vbeh").innerHTML=behBlock();renderAtt();paintRank();paintPartNb();paintPrintHead();paintCelebration(false);
   var wr=$x("vsubWrap"),hd=$x("vsubhead");
   if(one){if(hd)hd.textContent="نتيجتي في "+(one.s||actName()||"المادة");$x("vsub1").innerHTML=subPanel(one);if(wr)wr.style.display="none";return}
-  if(hd)hd.textContent="النتائج في المواد (نشاط / فرض / علامة)";
+  if(hd)hd.textContent="النتائج في المواد (نشاط / تحفيز / فرض / علامة)";
   $x("vsub1").innerHTML="";if(wr)wr.style.display="";
-  var s="";list.forEach(function(x){var eps="";if(x.eaPoints&&x.eaPoints.length){eps=x.eaPoints.map(function(e){if(!e)return "";return "<span class='num'>"+esc(e.t||"فرض")+": "+(e.v==null?"—":Number(e.v).toFixed(2)+"/"+(e.mx||20))+"</span>"}).filter(Boolean).join(" • ");}s+="<tr><td>"+esc(x.s)+"</td><td>"+(x.c==null?"—":x.c)+"</td><td>"+aaCell(x)+"</td><td>"+(x.ea==null?"—":Number(x.ea).toFixed(1))+"</td><td class='"+(x.p?"pass":"fail")+"'>"+(x.f==null?"—":Number(x.f).toFixed(2))+"</td><td class='"+(x.p?"pass":"fail")+"'>"+(x.p?"ناجح":"راسب")+"</td></tr>"+(eps?"<tr><td colspan='6' style='text-align:center;font-size:11px;padding:2px 0 6px 0'>"+eps+"</td></tr>":"")});
-  $x("vsubs").innerHTML=s||"<tr><td colspan='6' class='none'>لا توجد نتائج بعد</td></tr>";
+  var s="";list.forEach(function(x){var eps="";if(x.eaPoints&&x.eaPoints.length){eps=x.eaPoints.map(function(e){if(!e)return "";return "<span class='num'>"+esc(e.t||"فرض")+": "+(e.v==null?"—":Number(e.v).toFixed(2)+"/"+(e.mx||20))+"</span>"}).filter(Boolean).join(" • ");}s+="<tr><td>"+esc(x.s)+"</td><td>"+(x.c==null?"—":x.c)+"</td><td>"+aaCell(x)+"</td><td>"+xbNum(x.xb)+"</td><td>"+(x.ea==null?"—":Number(x.ea).toFixed(1))+"</td><td class='"+(x.p?"pass":"fail")+"'>"+(x.f==null?"—":Number(x.f).toFixed(2))+"</td><td class='"+(x.p?"pass":"fail")+"'>"+(x.p?"ناجح":"راسب")+"</td></tr>"+(eps?"<tr><td colspan='7' style='text-align:center;font-size:11px;padding:2px 0 6px 0'>"+eps+"</td></tr>":"")});
+  $x("vsubs").innerHTML=s||"<tr><td colspan='7' class='none'>لا توجد نتائج بعد</td></tr>";
 }
 function fmtCd(d){if(!d)return "";var t=new Date(String(d)+"T23:59:59");if(isNaN(t.getTime()))return "";var diff=t-new Date();var day=Math.ceil(diff/86400000);if(diff<0)return {tx:"متأخر "+arCount(Math.abs(day),"يوم","أيام","يومين"),cl:"late"};if(day===0)return {tx:"اليوم",cl:"soon"};return {tx:"باقي "+arCount(day,"يوم","أيام","يومين"),cl:(day<=2?"soon":"")}}
 /* ================= إنجاز مصوّر يُرسَل إلى الأستاذ =================
