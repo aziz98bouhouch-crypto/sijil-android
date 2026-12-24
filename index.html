@@ -813,7 +813,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="section-title"><h2>ملخص الملف</h2></div><div class="grid"><div class="card stat"><span class="muted">معرف داخلي</span><strong id="pfId">—</strong></div><div class="card stat"><span class="muted">تاريخ الإنشاء</span><strong id="pfCreated">—</strong></div><div class="card stat"><span class="muted">نقاط XP</span><strong id="pfXP">0</strong></div><div class="card stat"><span class="muted">الأوسمة</span><strong id="pfBadges">0</strong></div></div>
 <div class="section-title"><h2>الأوسمة المكتسبة</h2></div><div class="card" id="pfBadgeList"><p class="muted">لا توجد أوسمة بعد</p></div>
 <div class="section-title"><h2>🧠 فهم المتعلم — تشخيص وتوقعات وحلول</h2></div><div class="card"><p class="muted" style="margin:0 0 8px;font-size:12px">يحلّل البرنامج بيانات المتعلم (النتائج، الكفاءات، المواظبة، السلوك، المشاركة، الدفتر، الواجبات، الدافعية) ويبني صورة متعددة الأبعاد مع توقعات وحلول بيداغوجية ونفسية عملية. التوقعات تقديرية ومبنية على البيانات المسجّلة فقط.</p><div class="form"><div class="field"><label>الفترة</label><select id="pfInsightCycle"><option value="0">السنة الدراسية (كل البيانات)</option><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div></div><div class="actions"><button class="btn primary" id="genLearnerInsight">تحليل المتعلم وبناء الحلول</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="learnerInsightView"></div></div>
-<div class="section-title"><h2>التقرير الشامل</h2></div><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="pfReportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنة الدراسية</option></select></div></div><div class="actions"><button class="btn primary" id="genComprehensiveReport">إنشاء التقرير الشامل</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="comprehensiveReportView"></div></div></div>
+<div class="section-title"><h2>التقرير الشامل</h2></div><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="pfReportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genComprehensiveReport">إنشاء التقرير الشامل</button><button class="btn" onclick="window.print()">طباعة</button></div><div id="comprehensiveReportView"></div></div></div>
 
 <!-- ASSESSMENT -->
 <div id="assessment" class="page"><div class="hero"><span class="badge">PHASE 4</span><h1>التقويم والنتائج</h1></div><div class="grid"><div class="card stat"><span class="muted">المواد</span><strong id="aSubjects">0</strong></div><div class="card stat"><span class="muted">الأنشطة</span><strong id="aActivities">0</strong></div><div class="card stat"><span class="muted">الفروض</span><strong id="aExams">0</strong></div><div class="card stat"><span class="muted">المتعلمون المقيمون</span><strong id="aAssessed">0</strong></div></div>
@@ -821,7 +821,7 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div class="section-title"><h2>أوزان التركيب والنجاح</h2></div><div class="card"><div class="form"><div class="field"><label>وزن الأنشطة %</label><input id="wActivity" type="number" min="0" max="100" step="5" value="25"></div><div class="field"><label>وزن الفروض %</label><input id="wExam" type="number" min="0" max="100" step="5" value="75"></div><div class="field"><label>عتبة النجاح /20</label><input id="passThreshold" type="number" min="0" max="20" step="0.5" value="10"></div></div><details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted">تُستخدم الأوزان في تركيبة معدل المادة (نشاط+فرض) بكل التقارير والبطاقات، ويجب أن يكون مجموعها 100. عتبة النجاح تُطبّق في كل حسابات «ناجح/راسب» ونسب النجاح والتنبيهات. تُحفظ تلقائيًا عند التغيير.</p></details><div class="actions"><button class="btn primary" id="saveWeights">حفظ الأوزان وعتبة النجاح</button></div></div>
 <div class="section-title"><h2>التقييمات حسب القسم</h2></div><div class="card"><div class="form"><div class="field"><label>تصفية حسب القسم</label><select id="assFilterClass"></select></div><div class="field"><label>الصنف</label><select id="assFilterKind"><option value="">الكل</option><option value="exam">الفروض والتقويم التشخيصي</option><option value="activity">نقط الأنشطة</option></select></div><div class="field" id="assFilterSrcWrap" style="display:none"><label>مصدر نقطة النشاط</label><select id="assFilterSrc"><option value="">كل المصادر</option></select></div><div class="field"><label>تصفية حسب المادة</label><select id="assFilterSubject"></select></div><div class="field"><label>الدورة</label><select id="assFilterCycle"><option value="">الكل</option><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">تقويم تشخيصي</option></select></div></div></div><div class="card tablewrap"><table class="table"><thead><tr><th>القسم</th><th>المادة</th><th>النوع</th><th>العنوان</th><th>الدورة</th><th>القصوى</th><th>إجراءات</th></tr></thead><tbody id="assessmentRows"></tbody></table></div>
 <div class="section-title"><h2>إدخال العلامات حسب القسم</h2></div><div class="card"><div class="form"><div class="field"><label>1) اختر القسم</label><select id="scoreClass"></select></div><div class="field"><label>2) اختر التقييم (تقييمات هذا القسم فقط)</label><select id="scoreAssessment"></select></div><div class="field"><label>3) اختر الفرض المقابل (للاستيراد المزدوج فقط)</label><select id="scoreExamAssessment"></select></div></div><div class="form"><div class="field" style="display:flex;align-items:center;gap:8px;margin-top:4px"><input type="checkbox" id="scoreMultiMode" style="width:auto"><label for="scoreMultiMode" style="margin:0">إدخال جماعي: عرض كل تقييمات القسم معًا وإدخال علاماتها دفعة واحدة</label></div></div><div id="scoreContext" class="muted" style="margin-top:8px"></div><div id="scoreGrid" style="margin-top:12px;max-height:400px;overflow:auto;"><table class="table"><thead><tr id="scoreHead"><th>المتعلم</th><th>العلامة</th><th>الحالة</th></tr></thead><tbody id="scoreRows"></tbody></table></div><div id="scoreDirtyPill" style="display:none"></div><div class="form"><div class="field"><label>ملف علامات (CSV أو Excel — مسار)</label><input id="scoreCsv" type="file" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div></div><details class="info-more"><summary>ℹ️ معلومات إضافية — اضغط للعرض</summary><p class="muted">النموذج: رقم المسار، الاسم الكامل، النقطة — تملأ بياناتك في النموذج المصدر وتَرفع الملف (CSV أو Excel). ويدعم أيضاً مباشرةً ملفات مسار (نقط المراقبة المستمرة): «الاستيراد» يقرأ علامات «الفرض الأول / الفرض الثاني» حسب عنوان التقييم المختار وعلامات «الأنشطة» إن كان التقييم نشاطًا</p></details><div class="actions"><button class="btn primary" id="importScores">استيراد العلامات</button><button class="btn" id="importScoresBoth">استيراد النشاط والفرض معًا (مسار)</button><button class="btn" id="exportScoreTemplate">تصدير نموذج العلامات</button><button class="btn" id="scoreStripBtn">طباعة شريط النقطة</button><button class="btn" id="scoreScanBtn">إدخال النقاط بالمسح</button><button class="btn" id="scoreBatchScanBtn">مسح جماعي: تحميل صور الأوراق</button><input type="file" id="scoreBatchFiles" accept="image/*" multiple style="display:none"><button class="btn success" id="saveScores">حفظ العلامات</button></div></div>
-<div class="section-title"><h2>نتائج القسم</h2></div><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="reportClass"></select></div><div class="field"><label>الدورة</label><select id="reportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div></div><div class="actions"><button class="btn primary" id="showReport">عرض النتائج</button></div></div>
+<div class="section-title"><h2>نتائج القسم</h2></div><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="reportClass"></select></div><div class="field"><label>الدورة</label><select id="reportCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="showReport">عرض النتائج</button></div></div>
 <div class="card tablewrap" id="reportContainer" style="display:none;"><table class="table"><thead><tr><th>المتعلم</th><th>المادة</th><th>الأنشطة المندمجة على 20</th><th>الفروض على 20</th><th>نقط كل فرض على حدة</th><th>المعدل العام</th><th>النتيجة</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
 
 <!-- TRACKING -->
@@ -1137,18 +1137,18 @@ kbd{background:var(--bg2);border:1px solid var(--l);border-radius:7px;padding:3p
 <div id="reports" class="page"><div class="hero"><span class="badge">PHASE 9 · REPORTS</span><h1>التقارير والمؤشرات</h1><p>محرك تقارير متكامل: بطاقات، نتائج، حضور، تشخيص، شهادات. قابل للطباعة والتصدير.</p></div>
 <div class="tab-group" id="reportsTabs"><button class="active" data-rtab2="rptDash">لوحة القيادة</button><button data-rtab2="rptStuCard">بطاقة متعلم</button><button data-rtab2="rptParCard">بطاقة ولي أمر</button><button data-rtab2="rptClsRep">تقرير قسم</button><button data-rtab2="rptResRep">تقرير نتائج</button><button data-rtab2="rptExams">تقرير الفروض</button><button data-rtab2="rptAttRep">تقرير حضور</button><button data-rtab2="rptDiagRep">تقرير تشخيص</button><button data-rtab2="rptCert">شهادة تقدير</button><button data-rtab2="rptKashf">كشف النقط</button><button data-rtab2="rptMonthAtt">رصد الغياب الشهري</button><button data-rtab2="rptRoster">اللوائح الرسمية</button><button data-rtab2="rptRank">أوائل المتعلمين</button></div>
 <div id="rtab2-rptDash" class="rtab2-content"><div id="rptDashboardView"></div></div>
-<div id="rtab2-rptStuCard" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptScClass"></select></div><div class="field"><label>المتعلم</label><select id="rptScStudent"><option value="">اختر</option></select></div></div><div class="actions"><button class="btn primary" id="genStudentCard">إنشاء البطاقة</button><button class="btn" id="genClassStudentCards">بطاقات القسم (PDF)</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptStudentCardView"></div></div>
-<div id="rtab2-rptParCard" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptPcClass"></select></div><div class="field"><label>المتعلم</label><select id="rptPcStudent"><option value="">اختر</option></select></div></div><div class="actions"><button class="btn primary" id="genParentCard">إنشاء البطاقة</button><button class="btn" id="genClassParentCards">بطاقات القسم (PDF)</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptParentCardView"></div></div>
-<div id="rtab2-rptClsRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptCrClass"></select></div><div class="field"><label>الدورة</label><select id="rptCrCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنوية</option></select></div></div><div class="actions"><button class="btn primary" id="genClassReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptClassReportView"></div></div>
-<div id="rtab2-rptResRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRrClass"></select></div><div class="field"><label>الدورة</label><select id="rptRrCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div></div><div class="actions"><button class="btn primary" id="genResultsReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptResultsReportView"></div></div>
-<div id="rtab2-rptExams" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="rptExCycle"><option value="0">كل الدورات</option><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option></select></div><div class="field"><label>السلك</label><select id="rptExCycleType"><option value="">كل الأسلاك</option></select></div><div class="field"><label>المستوى</label><select id="rptExLevel"><option value="">كل المستويات</option></select></div><div class="field"><label>الشعبة</label><select id="rptExBranch"><option value="">كل الشعب</option></select></div><div class="field"><label>المسلك</label><select id="rptExTrack"><option value="">كل المسالك</option></select></div><div class="field"><label>القسم</label><select id="rptExClass"><option value="">كل الأقسام</option></select></div></div><div class="actions"><button class="btn primary" id="genExamReport">إنشاء تقرير الفروض</button><button class="btn" id="rptExExport">تصدير Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptExamReportView"></div></div>
+<div id="rtab2-rptStuCard" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptScClass"></select></div><div class="field"><label>المتعلم</label><select id="rptScStudent"><option value="">اختر</option></select></div><div class="field"><label>الدورة</label><select id="rptScCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genStudentCard">إنشاء البطاقة</button><button class="btn" id="genClassStudentCards">بطاقات القسم (PDF)</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptStudentCardView"></div></div>
+<div id="rtab2-rptParCard" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptPcClass"></select></div><div class="field"><label>المتعلم</label><select id="rptPcStudent"><option value="">اختر</option></select></div><div class="field"><label>الدورة</label><select id="rptPcCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genParentCard">إنشاء البطاقة</button><button class="btn" id="genClassParentCards">بطاقات القسم (PDF)</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptParentCardView"></div></div>
+<div id="rtab2-rptClsRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptCrClass"></select></div><div class="field"><label>الدورة</label><select id="rptCrCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genClassReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptClassReportView"></div></div>
+<div id="rtab2-rptResRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRrClass"></select></div><div class="field"><label>الدورة</label><select id="rptRrCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genResultsReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptResultsReportView"></div></div>
+<div id="rtab2-rptExams" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>الدورة</label><select id="rptExCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div><div class="field"><label>السلك</label><select id="rptExCycleType"><option value="">كل الأسلاك</option></select></div><div class="field"><label>المستوى</label><select id="rptExLevel"><option value="">كل المستويات</option></select></div><div class="field"><label>الشعبة</label><select id="rptExBranch"><option value="">كل الشعب</option></select></div><div class="field"><label>المسلك</label><select id="rptExTrack"><option value="">كل المسالك</option></select></div><div class="field"><label>القسم</label><select id="rptExClass"><option value="">كل الأقسام</option></select></div></div><div class="actions"><button class="btn primary" id="genExamReport">إنشاء تقرير الفروض</button><button class="btn" id="rptExExport">تصدير Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptExamReportView"></div></div>
 <div id="rtab2-rptAttRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptArClass"></select></div><div class="field"><label>من تاريخ</label><input id="rptArFrom" type="date"></div><div class="field"><label>إلى تاريخ</label><input id="rptArTo" type="date"></div></div><div class="actions"><button class="btn primary" id="genAttendanceReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptAttendanceReportView"></div></div>
 <div id="rtab2-rptDiagRep" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptDrClass"></select></div><div class="field"><label>المادة</label><select id="rptDrSubject"><option value="">جميع المواد</option></select></div></div><div class="actions"><button class="btn primary" id="genDiagReport">إنشاء التقرير</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptDiagReportView"></div></div>
 <div id="rtab2-rptCert" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptCertClass"></select></div><div class="field"><label>المتعلم</label><select id="rptCertStudent"><option value="">اختر</option></select></div><div class="field"><label>نوع الشهادة</label><select id="rptCertType"><option value="excellence">شهادة تفوق</option><option value="merit">شهادة شرف</option><option value="commitment">شهادة التزام</option><option value="improvement">شهادة تحسن</option></select></div></div><div class="actions"><button class="btn primary" id="genCertificate">إنشاء الشهادة</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptCertView"></div></div>
-<div id="rtab2-rptKashf" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptKashfClass"></select></div><div class="field"><label>الدورة</label><select id="rptKashfCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنوية</option></select></div></div><div class="actions"><button class="btn primary" id="genKashfReport">إنشاء الكشف</button><button class="btn" id="rptKashfExport">تصدير Excel</button><button class="btn" id="rptKashfAll">طباعة كل الأكشفة</button><button class="btn" id="rptKashfAllExport">تصدير كل الأكشفة Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptKashfView"></div></div>
+<div id="rtab2-rptKashf" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptKashfClass"></select></div><div class="field"><label>الدورة</label><select id="rptKashfCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genKashfReport">إنشاء الكشف</button><button class="btn" id="rptKashfExport">تصدير Excel</button><button class="btn" id="rptKashfAll">طباعة كل الأكشفة</button><button class="btn" id="rptKashfAllExport">تصدير كل الأكشفة Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptKashfView"></div></div>
 <div id="rtab2-rptMonthAtt" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptMaClass"></select></div><div class="field"><label>الشهر</label><input id="rptMaMonth" type="month" style="padding:9px;border:1px solid var(--l);border-radius:8px"></div></div><div class="actions"><button class="btn primary" id="genMonthAttReport">إنشاء الرصد الشهري</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptMonthAttView"></div></div>
-<div id="rtab2-rptRoster" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRosterClass"></select></div><div class="field"><label>الدورة</label><select id="rptRosterCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">السنوية</option></select></div></div><div class="actions"><button class="btn primary" id="genRosterReport">إنشاء اللائحة (PDF)</button><button class="btn" id="genRosterXls">تصدير الخانة الرسمية Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptRosterView"></div></div>
-<div id="rtab2-rptRank" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRankClass"></select></div><div class="field"><label>عدد الأوائل</label><select id="rptRankTop"><option value="5">الخمسة الأوائل</option><option value="10">العشرة الأوائل</option><option value="15">الخمسة عشر</option><option value="1000">جميع المتعلمين</option></select></div></div><div class="actions"><button class="btn primary" id="genRankReport">إنشاء لوحة الأوائل</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptRankView"></div></div>
+<div id="rtab2-rptRoster" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRosterClass"></select></div><div class="field"><label>الدورة</label><select id="rptRosterCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div></div><div class="actions"><button class="btn primary" id="genRosterReport">إنشاء اللائحة (PDF)</button><button class="btn" id="genRosterXls">تصدير الخانة الرسمية Excel</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptRosterView"></div></div>
+<div id="rtab2-rptRank" class="rtab2-content" style="display:none"><div class="card"><div class="form"><div class="field"><label>القسم</label><select id="rptRankClass"></select></div><div class="field"><label>الدورة</label><select id="rptRankCycle"><option value="1">الدورة الأولى</option><option value="2">الدورة الثانية</option><option value="0">النتيجة النهائية</option></select></div><div class="field"><label>عدد الأوائل</label><select id="rptRankTop"><option value="5">الخمسة الأوائل</option><option value="10">العشرة الأوائل</option><option value="15">الخمسة عشر</option><option value="1000">جميع المتعلمين</option></select></div></div><div class="actions"><button class="btn primary" id="genRankReport">إنشاء لوحة الأوائل</button><button class="btn" onclick="window.print()">طباعة</button></div></div><div id="rptRankView"></div></div>
 </div>
 
 <!-- EVOLUTION -->
@@ -2023,6 +2023,26 @@ const typeIcons={video:'🎬',pdf:'📄',link:'🔗',document:'📝',activity:'�
 const typeNames={video:'فيديو',pdf:'PDF',link:'رابط',document:'مستند',activity:'نشاط',interactive:'تفاعلي'};
 
 // ============ PHASE 9: REPORT ENGINE ============
+/* 1 = الدورة الأولى، 2 = الدورة الثانية، 0 = النتيجة النهائية (معدل الدورتين المتوفرتين) */
+function rptCycleNum(cycle){const n=parseInt(cycle,10);return n===1||n===2?n:0;}
+function rptCycleLabel(cycle){const c=rptCycleNum(cycle);return c===1?'الدورة الأولى':c===2?'الدورة الثانية':'النتيجة النهائية';}
+function rptAvgOf(vals){const a=(vals||[]).map(v=>v==null||v===''?null:Number(v)).filter(v=>v!=null&&isFinite(v));return a.length?a.reduce((s,v)=>s+v,0)/a.length:null;}
+function rptCombineTerm(r1,r2){if(!r1&&!r2)return null;return {actAvg:rptAvgOf([r1&&r1.actAvg,r2&&r2.actAvg]),examAvg:rptAvgOf([r1&&r1.examAvg,r2&&r2.examAvg]),final:rptAvgOf([r1&&r1.final,r2&&r2.final]),nExams:((r1&&r1.nExams)||0)+((r2&&r2.nExams)||0),exams:[...((r1&&r1.exams)||[]),...((r2&&r2.exams)||[])],c1:r1||null,c2:r2||null};}
+function rptSubjectTerm(assessments,scoreMap,attendance,behavior,studentId,classId,subjectId,cycle,track,useSubjectKey){
+  const cy=rptCycleNum(cycle);
+  const want=String(subjectId);
+  const keyOf=a=>String((a&&a.subjectId)||activeSubjectId()||GENERAL_SUB);
+  const calc=c=>{
+    const my=(assessments||[]).filter(a=>a&&a.classId===classId&&Number(a.cycle)===c&&!a.feedOnly&&keyOf(a)===want);
+    const acts=my.filter(a=>a.type==='activity');
+    const exams=my.filter(a=>a.type==='exam');
+    const aa=actSum20(acts,scoreMap,attendance,behavior,studentId,c,useSubjectKey?subjectId:undefined);
+    const ea=examAvgForSet(exams,scoreMap,studentId);
+    return {actAvg:aa,examAvg:ea,final:gradeFinal(track,aa,ea,exams.length,subjectId),nExams:exams.length,exams};
+  };
+  if(cy===1||cy===2)return calc(cy);
+  return rptCombineTerm(calc(1),calc(2));
+}
 async function renderReports(){try{invalidateReportCaches();}catch(_){}
   const classes=await DB.all('classes');
   await instScope({classes});
@@ -2120,7 +2140,7 @@ async function initExamReportFilters(){
   trSel.onchange=()=>{fillClasses();};
 }
 async function examReportCompute(){
-  const cycle=parseInt($('rptExCycle')?.value)||0;
+  const cycle=rptCycleNum($('rptExCycle')?.value);
   const cycType=$('rptExCycleType')?.value||'';
   const levelId=$('rptExLevel')?.value||'';
   const branchId=$('rptExBranch')?.value||'';
@@ -2217,21 +2237,33 @@ async function examReportCompute(){
   const totalCheats=rows.reduce((s,r)=>s+r.cheats,0);
   const sumMap={};
   rows.forEach(r=>{
-    const k=r.cycle+'|'+r.a.classId;
+    const k=(cycle===0?'final':'c'+r.cycle)+'|'+r.a.classId;
     let s=sumMap[k];
-    if(!s){s={cycle:r.cycle,cycleLbl:r.cycleLbl,cycleType:r.cycleType,levelName:r.levelName,branchName:r.branchName,trackName:r.trackName,className:r.className,students:r.totalStudents,exams:0,examinees:0,ok:0,sumAvg:0,abs:0,cheats:0};sumMap[k]=s;}
+    if(!s){s={cycle:r.cycle,cycleLbl:cycle===0?'الدورتان':r.cycleLbl,cycleType:r.cycleType,levelName:r.levelName,branchName:r.branchName,trackName:r.trackName,className:r.className,students:r.totalStudents,exams:0,examinees:0,ok:0,sumAvg:0,abs:0,cheats:0};sumMap[k]=s;}
     s.exams++;s.examinees+=r.examinees;s.ok+=r.okN;if(r.avg!=null)s.sumAvg+=r.avg*r.examinees;s.abs+=r.absent;s.cheats+=r.cheats;
   });
   const clsRows=Object.values(sumMap).map(s=>({...s,avg:s.examinees?s.sumAvg/s.examinees:null,passPct:s.examinees?Math.round(s.ok/s.examinees*100):null}));
+  const examsByClass={};
+  rows.forEach(r=>{const k=String(r.a.classId);(examsByClass[k]||(examsByClass[k]=[])).push(r.a);});
+  const studentRows=[];
+  classPool.forEach(c=>{
+    const exs=examsByClass[String(c.id)];if(!exs||!exs.length)return;
+    const sts=(byClass[String(c.id)]||[]).slice().sort((a,b)=>(Number(a.seq)||0)-(Number(b.seq)||0)||String(a.name||'').localeCompare(String(b.name||''),'ar'));
+    sts.forEach(st=>{
+      let sum=0,n=0,ok=0;
+      exs.forEach(a=>{const v=norm20(scoreMap[st.id+'_'+a.id],a.maxScore);if(v!=null){n++;sum+=v;if(passFn(v))ok++;}});
+      studentRows.push({student:st,className:c.name||'—',exams:exs.length,taken:n,avg:n?sum/n:null,okN:ok});
+    });
+  });
   const filterNames={
-    cycle:cycle?('الدورة '+cycle):'كل الدورات',
+    cycle:rptCycleLabel(cycle),
     cycleType:cycType?(RPT_CYCLE_LABEL[cycType]||cycType):'كل الأسلاك',
     level:levelId?((lvById[String(levelId)]||{}).name||'—'):'كل المستويات',
     branch:branchId?((brById[String(branchId)]||{}).name||'—'):'كل الشعب',
     track:trackId?((trById[String(trackId)]||{}).name||'—'):'كل المسالك',
     cls:classId?((classPool.find(c=>String(c.id)===String(classId))||{}).name||'—'):'كل الأقسام'
   };
-  return {rows,clsRows,cycle,cycType,levelId,branchId,trackId,classId,filterNames,
+  return {rows,clsRows,studentRows,cycle,cycType,levelId,branchId,trackId,classId,filterNames,
     kpis:{exams:rows.length,examinees:totalExaminees,avg:avgAll,passPct:totalExaminees?Math.round(totalOk/totalExaminees*100):null,abs:totalAbs,cheats:totalCheats},
     shared:rows.some(r=>r.shared)};
 }
@@ -2248,14 +2280,16 @@ async function genExamReport(silent){
   if(!D.rows.length){
     html+='<div class="r-section"><div class="muted">لا توجد فروض مطابقة للتصفية المختارة.</div></div>';
   }else{
-    const cRows=D.clsRows.map(s=>'<tr><td>'+esc(s.cycleLbl)+'</td><td>'+esc(s.cycleType)+'</td><td>'+esc(s.levelName)+'</td><td>'+esc(s.branchName)+'</td><td>'+esc(s.trackName)+'</td><td>'+esc(s.className)+'</td><td>'+s.exams+'</td><td>'+s.examinees+'</td><td><b>'+(s.avg!=null?s.avg.toFixed(2):'—')+'</b></td><td>'+(s.passPct!=null?s.passPct+'%':'—')+'</td><td>'+s.abs+'</td><td>'+s.cheats+'</td></tr>').join('');
-    html+='<div class="r-section"><h3>ملخص حسب القسم والدورة</h3><div class="tablewrap"><table class="table"><thead><tr><th>الدورة</th><th>السلك</th><th>المستوى</th><th>الشعبة</th><th>المسلك</th><th>القسم</th><th>الفروض</th><th>الممتحنون</th><th>معدل الفروض</th><th>النجاح</th><th>الغياب</th><th>الغش</th></tr></thead><tbody>'+cRows+'</tbody></table></div></div>';
+    const cRows=D.clsRows.map(s=>'<tr><td>'+esc(s.cycleLbl)+'</td><td>'+esc(s.cycleType)+'</td><td>'+esc(s.levelName)+'</td><td>'+esc(s.branchName)+'</td><td>'+esc(s.trackName)+'</td><td>'+esc(s.className)+'</td><td>'+s.exams+'</td><td>'+s.students+'</td><td>'+s.examinees+'</td><td><b>'+(s.avg!=null?s.avg.toFixed(2):'—')+'</b></td><td>'+(s.passPct!=null?s.passPct+'%':'—')+'</td><td>'+s.abs+'</td><td>'+s.cheats+'</td></tr>').join('');
+    html+='<div class="r-section"><h3>ملخص حسب القسم والدورة</h3><div class="tablewrap"><table class="table"><thead><tr><th>الدورة</th><th>السلك</th><th>المستوى</th><th>الشعبة</th><th>المسلك</th><th>القسم</th><th>الفروض</th><th>المتعلمون</th><th>الممتحنون</th><th>معدل الفروض</th><th>النجاح</th><th>الغياب</th><th>الغش</th></tr></thead><tbody>'+cRows+'</tbody></table></div></div>';
+    const stRows=D.studentRows.map(st=>'<tr><td>'+esc(st.className)+'</td><td>'+esc(st.student.name||'—')+'</td><td>'+st.exams+'</td><td>'+st.taken+' / '+st.exams+'</td><td><b>'+(st.avg!=null?st.avg.toFixed(2):'—')+'</b></td><td>'+(st.avg!=null?(passFn(st.avg)?'<span class="pass">ناجح</span>':'<span class="fail">راسب</span>'):'—')+'</td></tr>').join('');
+    if(stRows)html+='<div class="r-section"><h3>معدلات جميع التلاميذ حسب القسم</h3><div class="tablewrap"><table class="table"><thead><tr><th>القسم</th><th>المتعلم</th><th>الفروض</th><th>الممتحن فيها</th><th>معدل الفروض /20</th><th>النتيجة</th></tr></thead><tbody>'+stRows+'</tbody></table></div></div>';
     const detailRows=D.rows.map(r=>'<tr><td>'+esc(r.cycleLbl)+'</td><td>'+esc(r.cycleType)+'</td><td>'+esc(r.levelName)+'</td><td>'+esc(r.branchName)+'</td><td>'+esc(r.trackName)+'</td><td>'+esc(r.className)+'</td><td>'+esc(r.subjectName)+'</td><td><b>'+esc(r.title)+'</b> <span class="muted" style="font-size:11px">/'+r.max+'</span></td><td>'+r.examinees+' / '+r.totalStudents+'</td><td><b>'+(r.avg!=null?r.avg.toFixed(2):'—')+'</b></td><td>'+(r.passPct!=null?r.passPct+'%':'—')+'</td><td>'+r.absent+'</td><td>'+r.cheats+'</td></tr>').join('');
     html+='<div class="r-section"><h3>تفصيل الفروض</h3><div class="tablewrap"><table class="table" style="font-size:11px"><thead><tr><th>الدورة</th><th>السلك</th><th>المستوى</th><th>الشعبة</th><th>المسلك</th><th>القسم</th><th>المادة</th><th>الفرض</th><th>الممتحنون</th><th>المعدل /20</th><th>النجاح</th><th>الغياب</th><th>الغش</th></tr></thead><tbody>'+detailRows+'</tbody></table></div></div>';
     const items=D.rows.filter(r=>r.avg!=null).map(r=>({label:r.className+' — '+r.subjectName+' — '+r.title,value:r.avg}));
     if(items.length)html+='<div class="r-section"><h3>معدلات الفروض على 20</h3>'+hBars(items,'/20',{max:20,decimals:2})+'</div>';
     if(D.shared)html+='<div class="r-section"><p class="muted" style="font-size:12px;margin:0">ملاحظة: عند وجود أكثر من فرض في المادة نفسها والدورة نفسها من دون تاريخ محدد، تُحتسب غيابات وحالات غش المادة في الدورة لكل فرض. عند تحديد تاريخ الفرض في التقييم يكون الاحتساب بتاريخه فقط.</p></div>';
-    else html+='<div class="r-section"><p class="muted" style="font-size:12px;margin:0">الغياب = عدد المتعلمين الغائبين المسجلين في مادة الفرض ودورته (أو بتاريخ الفرض إن وُجد). حالات الغش = السلوكيات السلبية من نوع الغش أو المساعدة فيه أو حيازة جهاز في قاعة الامتحان.</p></div>';
+    else html+='<div class="r-section"><p class="muted" style="font-size:12px;margin:0">'+(cycle===0?'النتيجة النهائية تجمع فروض الدورتين في ملخص موحد لكل قسم مع إبقاء عمود الدورة في التفصيل. ':'')+'الغياب = عدد المتعلمين الغائبين المسجلين في مادة الفرض ودورته (أو بتاريخ الفرض إن وُجد). حالات الغش = السلوكيات السلبية من نوع الغش أو المساعدة فيه أو حيازة جهاز في قاعة الامتحان.</p></div>';
   }
   html+='</div>';
   $('rptExamReportView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);
@@ -2321,7 +2355,7 @@ function studentQrHtml(student,cls){
   }catch(e){return ''}
 }
 async function genStudentCard(silent){try{invalidateReportCaches();}catch(_){}
-  const classId=$('rptScClass').value,studentId=$('rptScStudent').value;
+  const classId=$('rptScClass').value,studentId=$('rptScStudent').value,cycle=rptCycleNum($('rptScCycle')?.value);
   if(!classId||!studentId)return toast('اختر القسم والمتعلم');
   const student=await DB.get('students',studentId);if(!student)return;
   const [scores,assessments,subjects,attendance,behavior,compAssess,competencies,supportPlans,motivations,badges]=await Promise.all([
@@ -2329,37 +2363,36 @@ async function genStudentCard(silent){try{invalidateReportCaches();}catch(_){}
     DB.all('behaviorRecords'),DB.all('competencyAssessments'),DB.all('competencies'),
     DB.all('supportPlans'),DB.all('motivation'),DB.all('badges')
   ]);
-  const myAss=assessments.filter(a=>a.classId===classId);
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s]));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
-  const subResults={};
-  myAss.forEach(ass=>{
-    const v=scoreMap[studentId+'_'+ass.id];
-    if(v==null)return;
-    bucketAss(subResults,ass,v);
-  });
-  bucketClassActs(subResults,myAss,0);
+  const subIds=new Set();
+  for(const c of (cycle?[cycle]:[1,2])){
+    const myAssC=assessments.filter(a=>a.classId===classId&&Number(a.cycle)===c);
+    const sr={};
+    myAssC.forEach(ass=>{const v=scoreMap[studentId+'_'+ass.id];if(v==null)return;bucketAss(sr,ass,v);});
+    bucketClassActs(sr,myAssC,c);
+    Object.keys(sr).forEach(k=>subIds.add(k));
+  }
   let resultsHtml='',wAvg=0,wSum=0,wCnt=0;
   const cc=await classCoeffFor(classId,subjects);
   const track=await classTrackOf(classId);
-  for(const [sid,data] of Object.entries(subResults)){
+  for(const sid of subIds){
     const sub=subMap[sid]||(sid===GENERAL_SUB?generalSubObj:null);if(!sub)continue;
     const isGen=sid===GENERAL_SUB;
-    const actAvg=actSum20(data.ass,scoreMap,attendance,behavior,studentId,0);
-    const examAvg=data.exams.length?data.exams.reduce((a,b)=>a+b,0)/data.exams.length:null;
-    const f=gradeFinal(track,actAvg,examAvg,data.exams.length,sid);
+    const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,studentId,classId,sid,cycle,track,false);
+    const actAvg=term?term.actAvg:null,examAvg=term?term.examAvg:null,f=term?term.final:null;
     const coeff=isGen?1:(cc[sid]||1);
     if(f!==null&&!isGen){wAvg+=f*coeff;wSum+=coeff;wCnt++}
     const wp=subjWeights(sid);const examPart=examAvg!==null?examAvg*wp.exam:null;
     resultsHtml+='<div class="r-field"><label>'+esc(sub.name)+' <small class="muted">(معامل '+coeff+')</small></label><span>'+(actAvg!==null?'نشاط: '+actAvg.toFixed(1):'—')+' | '+(examAvg!==null?'فروض (×'+Math.round(wp.exam*100)+'%): '+examPart.toFixed(1):'—')+' | <b>'+(f!==null?f.toFixed(2):'—')+'</b></span></div>';
   }
   const finalAvg=wSum?wAvg/wSum:null;
-  const myAtt=attendance.filter(a=>a.studentId===studentId);
+  const myAtt=attendance.filter(a=>a.studentId===studentId&&(cycle===0||Number(a.cycle)===cycle));
   const absentN=myAtt.filter(a=>a.type==='absent').length;
   const excusedN=myAtt.filter(a=>a.type==='excused').length;
   const lateN=myAtt.filter(a=>a.type==='late').length;
   const presentN=myAtt.filter(a=>a.type==='present').length;
-  const myBeh=behavior.filter(b=>b.studentId===studentId);
+  const myBeh=behavior.filter(b=>b.studentId===studentId&&(cycle===0||Number(b.cycle)===cycle));
   const posBeh=myBeh.filter(b=>b.type==='positive').reduce((s,b)=>s+(b.points||1),0);
   const negBeh=myBeh.filter(b=>b.type==='negative').reduce((s,b)=>s+Math.abs(b.points||1),0);
   const myComps=compAssess.filter(c=>c.studentId===studentId);
@@ -2372,62 +2405,66 @@ async function genStudentCard(silent){try{invalidateReportCaches();}catch(_){}
   let plansHtml=myPlans.map(p=>'<div class="r-field"><label>'+esc(compMap[p.competencyId]?.name||'—')+'</label><span>'+esc(p.activity||'—')+' — <span class="pill '+statusColor[p.status]+'">'+esc(statusMap[p.status])+'</span></span></div>').join('');
   let badgesHtml=stuBadges.map(b=>{const d=BADGE_DEFS[b.badgeId];return d?'<span class="badge-icon '+d.color+'">'+d.icon+' '+d.name+'</span>':''}).join(' ')||'—';
   const cls=(await DB.all('classes')).find(c=>c.id===classId);
-  const html='<div class="report-view">'+await pedHead('بطاقة المتعلم','القسم: '+esc(cls?.name||'')+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
+  const html='<div class="report-view">'+await pedHead('بطاقة المتعلم','القسم: '+esc(cls?.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
     +'<div class="r-section"><div class="card-id"><div class="card-id-qr">'+studentQrHtml(student,cls)+'</div><div class="card-id-info"><h3>المعلومات الأساسية</h3><div class="r-fields"><div class="r-field"><label>الاسم</label><span>'+esc(student.name)+'</span></div><div class="r-field"><label>رقم مسار</label><span>'+esc(student.externalId)+'</span></div><div class="r-field"><label>القسم</label><span>'+esc(cls?.name||'—')+'</span></div><div class="r-field"><label>الحالة</label><span>'+(student.status==='archived'?'مؤرشف':'نشط')+'</span></div></div></div></div></div>'
     +'<div class="r-section"><h3>المعدل والتميز</h3><div class="r-kpi"><div class="kpi"><strong>'+(finalAvg!==null?finalAvg.toFixed(2):'—')+'</strong><small>المعدل /20</small></div><div class="kpi"><strong>'+(finalAvg!==null?(passFn(finalAvg)?'ناجح':'راسب'):'—')+'</strong><small>النتيجة</small></div><div class="kpi"><strong>'+(mot.totalXp||0)+'</strong><small>XP</small></div><div class="kpi"><strong>'+stuBadges.length+'</strong><small>أوسمة</small></div></div>'+(stuBadges.length?'<div style="margin-top:4px">'+badgesHtml+'</div>':'')+'</div>'
-    +'<div class="r-section"><h3>النتائج الدراسية</h3>'+resultsHtml+'</div>'
+    +'<div class="r-section"><h3>النتائج الدراسية</h3>'+(cycle===0?'<p class="muted" style="font-size:11px;margin:0 0 8px">النتيجة النهائية = معدل نتائج الدورتين المتوفرتين.</p>':'')+resultsHtml+'</div>'
     +'<div class="r-section"><h3>الحضور والسلوك</h3><div class="r-stats"><div class="r-stat ok"><b>'+presentN+'</b><small>حاضر</small></div><div class="r-stat bad"><b>'+absentN+'</b><small>غائب</small></div><div class="r-stat warn"><b>'+excusedN+'</b><small>مبرر</small></div><div class="r-stat warn"><b>'+lateN+'</b><small>متأخر</small></div><div class="r-stat ok"><b>'+posBeh+'</b><small>سلوك+</small></div><div class="r-stat bad"><b>'+negBeh+'</b><small>سلوك−</small></div><div class="r-stat '+(posBeh-negBeh>=0?'ok':'bad')+'"><b>'+(posBeh-negBeh)+'</b><small>الرصيد</small></div></div></div>'
     +'<div class="r-section"><h3>الكفاءات وخطط الدعم</h3>'+((compHtml||plansHtml)?'<div class="r-fields">'+compHtml+plansHtml+'</div>':'<div class="muted">لا توجد تقييمات أو خطط دعم</div>')+'</div></div>';
   $('rptStudentCardView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء البطاقة');
 }
 async function genParentCard(silent){try{invalidateReportCaches();}catch(_){}
-  const classId=$('rptPcClass').value,studentId=$('rptPcStudent').value;
+  const classId=$('rptPcClass').value,studentId=$('rptPcStudent').value,cycle=rptCycleNum($('rptPcCycle')?.value);
   if(!classId||!studentId)return toast('اختر القسم والمتعلم');
   const student=await DB.get('students',studentId);if(!student)return;
   const [scores,assessments,subjects,attendance,behavior,motivations]=await Promise.all([
     DB.all('scores'),DB.all('assessments'),DB.all('subjects'),DB.all('attendance'),
     DB.all('behaviorRecords'),DB.all('motivation')
   ]);
-  const myAss=assessments.filter(a=>a.classId===classId);
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s]));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
-  const subResults={};
-  myAss.forEach(ass=>{const v=scoreMap[studentId+'_'+ass.id];if(v==null)return;bucketAss(subResults,ass,v)});bucketClassActs(subResults,myAss,0);
+  const subIds=new Set();
+  for(const c of (cycle?[cycle]:[1,2])){
+    const myAssC=assessments.filter(a=>a.classId===classId&&Number(a.cycle)===c);
+    const sr={};
+    myAssC.forEach(ass=>{const v=scoreMap[studentId+'_'+ass.id];if(v==null)return;bucketAss(sr,ass,v)});
+    bucketClassActs(sr,myAssC,c);
+    Object.keys(sr).forEach(k=>subIds.add(k));
+  }
   let rows='';let wAvg=0,wSum=0;
   const cc=await classCoeffFor(classId,subjects);
   const track=await classTrackOf(classId);
-  for(const [sid,data] of Object.entries(subResults)){const sub=subMap[sid]||(sid===GENERAL_SUB?generalSubObj:null);if(!sub)continue;const isGen=sid===GENERAL_SUB;const actAvg=actSum20(data.ass,scoreMap,attendance,behavior,studentId,0);const examAvg=data.exams.length?data.exams.reduce((a,b)=>a+b,0)/data.exams.length:null;const f=gradeFinal(track,actAvg,examAvg,data.exams.length,sid);const coeff=isGen?1:(cc[sid]||1);if(f!==null&&!isGen){wAvg+=f*coeff;wSum+=coeff}rows+='<div class="r-field"><label>'+esc(sub.name)+' <small class="muted">(معامل '+coeff+')</small></label><span><b>'+(f!==null?f.toFixed(2):'—')+'</b></span></div>';}
+  for(const sid of subIds){const sub=subMap[sid]||(sid===GENERAL_SUB?generalSubObj:null);if(!sub)continue;const isGen=sid===GENERAL_SUB;const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,studentId,classId,sid,cycle,track,false);const f=term?term.final:null;const coeff=isGen?1:(cc[sid]||1);if(f!==null&&!isGen){wAvg+=f*coeff;wSum+=coeff}rows+='<div class="r-field"><label>'+esc(sub.name)+' <small class="muted">(معامل '+coeff+')</small></label><span><b>'+(f!==null?f.toFixed(2):'—')+'</b></span></div>';}
   const avg=wSum?wAvg/wSum:null;
-  const myAtt=attendance.filter(a=>a.studentId===studentId);
+  const myAtt=attendance.filter(a=>a.studentId===studentId&&(cycle===0||Number(a.cycle)===cycle));
   const absentN=myAtt.filter(a=>a.type==='absent').length;
-  const myBeh=behavior.filter(b=>b.studentId===studentId);
+  const myBeh=behavior.filter(b=>b.studentId===studentId&&(cycle===0||Number(b.cycle)===cycle));
   const posB=myBeh.filter(b=>b.type==='positive').reduce((s,b)=>s+(b.points||1),0);
   const negB=myBeh.filter(b=>b.type==='negative').reduce((s,b)=>s+Math.abs(b.points||1),0);
   const mot=motivations.find(m=>m.studentId===studentId)||{totalXp:0};
   const cls=(await DB.all('classes')).find(c=>c.id===classId);
-  const html='<div class="report-view">'+await pedHead('بطاقة ولي الأمر','القسم: '+esc(cls?.name||'')+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
+  const html='<div class="report-view">'+await pedHead('بطاقة ولي الأمر','القسم: '+esc(cls?.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
     +'<div class="r-section"><div class="card-id"><div class="card-id-qr">'+studentQrHtml(student,cls)+'</div><div class="card-id-info"><h3>معلومات المتعلم</h3><div class="r-fields"><div class="r-field"><label>المتعلم</label><span>'+esc(student.name)+'</span></div><div class="r-field"><label>رقم مسار</label><span>'+esc(student.externalId)+'</span></div><div class="r-field"><label>القسم</label><span>'+esc(cls?.name||'—')+'</span></div></div></div></div></div>'
-    +'<div class="r-section"><h3>'+(avg!==null?'المعدل العام: '+avg.toFixed(2)+'/20 — '+(passFn(avg)?'ناجح':'يحتاج إلى تحسين'):'المعدل العام: —')+'</h3><div class="r-fields">'+rows+'</div></div>'
+    +'<div class="r-section"><h3>'+(avg!==null?'المعدل العام: '+avg.toFixed(2)+'/20 — '+(passFn(avg)?'ناجح':'يحتاج إلى تحسين'):'المعدل العام: —')+'</h3>'+(cycle===0?'<p class="muted" style="font-size:11px;margin:0 0 8px">النتيجة النهائية = معدل نتائج الدورتين المتوفرتين.</p>':'')+'<div class="r-fields">'+rows+'</div></div>'
     +'<div class="r-section"><h3>المتابعة</h3><div class="r-stats"><div class="r-stat '+(absentN>0?'bad':'ok')+'"><b>'+absentN+'</b><small>غياب</small></div><div class="r-stat ok"><b>'+posB+'</b><small>سلوك+</small></div><div class="r-stat bad"><b>'+negB+'</b><small>سلوك−</small></div><div class="r-stat"><b>'+(mot.totalXp||0)+'</b><small>XP</small></div></div></div>'
     +'<div class="r-section"><h3>ملاحظات</h3><p style="font-size:13px;color:var(--m);margin:2px 0">يرجى متابعة أداء المتعلم والتنسيق مع الأستاذ المشرف.</p></div></div>';
   $('rptParentCardView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء البطاقة');
 }
 async function genClassReport(silent){try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}try{invalidateReportCaches();}catch(_){}
   const classId=$('rptCrClass').value;if(!classId)return toast('اختر القسم');
-  const cycle=parseInt($('rptCrCycle').value);
+  const cycle=rptCycleNum($('rptCrCycle').value);
   const [students,assessments,scores,subjects,attendance,behavior]=await Promise.all([
     DB.all('students'),DB.all('assessments'),DB.all('scores'),DB.all('subjects'),
     DB.all('attendance'),DB.all('behaviorRecords')
   ]);
   const classStudents=students.filter(s=>s.classId===classId&&s.status!=='archived');
-  const classAss=assessments.filter(a=>a.classId===classId&&(cycle===0||a.cycle===cycle));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
   const stuResults=[];
   const cc=await classCoeffFor(classId,subjects);
   const track=await classTrackOf(classId);
-  const cycOk=r=>cycle===0||r.cycle==null||Number(r.cycle)===Number(cycle);
+  const cycOk=r=>cycle===0||Number(r.cycle)===cycle;
   for(const st of classStudents){let wAvg=0,wSum=0;
-    for(const sub of subjects){const acts=classAss.filter(a=>a.subjectId===sub.id&&a.type==='activity');const exams=classAss.filter(a=>a.subjectId===sub.id&&a.type==='exam');const actAvg=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);const examAvg=examAvgForSet(exams,scoreMap,st.id);const f=gradeFinal(track,actAvg,examAvg,exams.length,sub.id);if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}}
+    for(const sub of subjects){const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);const f=term?term.final:null;if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}}
     const myAtt=attendance.filter(a=>a.studentId===st.id&&cycOk(a));const absentN=myAtt.filter(a=>a.type==='absent').length;
     const myBeh=behavior.filter(b=>b.studentId===st.id&&cycOk(b));
     const behPos=myBeh.filter(b=>b.type==='positive').reduce((s,b)=>s+(b.points||1),0);
@@ -2441,31 +2478,34 @@ async function genClassReport(silent){try{await loadTrackingPoints()}catch(_){}t
   const rate=withAvg.length?Math.round(passCount/withAvg.length*100):0;
   const cls=(await DB.all('classes')).find(c=>c.id===classId);
   let rows=stuResults.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td><b>'+(s.avg!=null?s.avg.toFixed(2):'—')+'</b></td><td'+(s.avg!=null?' class="'+(passFn(s.avg)?'pass':'fail')+'"':'')+'>'+(s.avg!=null?(passFn(s.avg)?'ناجح':'راسب'):'غير مقيّم')+'</td><td>'+s.absent+'</td><td>'+s.behNet+'</td></tr>').join('');
-  const html='<div class="report-view">'+await pedHead('تقرير القسم','القسم: '+esc(cls?.name||'')+' — '+(cycle?'الدورة '+cycle:'التقرير السنوي')+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
+  const html='<div class="report-view">'+await pedHead('تقرير القسم','القسم: '+esc(cls?.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
     +'<div class="r-kpi"><div class="kpi"><strong>'+stuResults.length+'</strong><small>المتعلمون</small></div><div class="kpi"><strong>'+passCount+'</strong><small>ناجحون</small></div><div class="kpi"><strong>'+failCount+'</strong><small>راسبون</small></div><div class="kpi"><strong>'+rate+'%</strong><small>نسبة النجاح</small></div>'+(stuResults.length-withAvg.length?'<div class="kpi"><strong>'+ (stuResults.length-withAvg.length) +'</strong><small>غير مقيّم</small></div>':'')+'</div>'
-    +'<div class="r-section"><h3>قائمة النتائج</h3><div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>المتعلم</th><th>المعدل</th><th>النتيجة</th><th>الغياب</th><th>السلوك</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+    +'<div class="r-section"><h3>قائمة النتائج</h3>'+(cycle===0?'<p class="muted" style="font-size:11px;margin:0 0 8px">النتيجة النهائية = معدل نتائج الدورتين المتوفرتين.</p>':'')+'<div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>المتعلم</th><th>المعدل</th><th>النتيجة</th><th>الغياب</th><th>السلوك</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
   $('rptClassReportView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء التقرير');
 }
 async function genResultsReport(silent){try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}try{invalidateReportCaches();}catch(_){}
-  const classId=$('rptRrClass').value,cycle=parseInt($('rptRrCycle').value);
+  const classId=$('rptRrClass').value,cycle=rptCycleNum($('rptRrCycle').value);
   if(!classId)return toast('اختر القسم');
   const [students,assessments,scores,subjects,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('assessments'),DB.all('scores'),DB.all('subjects'),DB.all('attendance'),DB.all('behaviorRecords')]);
   const classStudents=students.filter(s=>s.classId===classId&&s.status!=='archived');
-  const classAss=assessments.filter(a=>a.classId===classId&&a.cycle===cycle);
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
   let rows='';
   const track=await classTrackOf(classId);
   const gl=gradeLabels(track);
+  const isFinal=cycle===0;
   for(const st of classStudents){for(const sub of subjects){
-    const acts=classAss.filter(a=>a.subjectId===sub.id&&a.type==='activity');const exams=classAss.filter(a=>a.subjectId===sub.id&&a.type==='exam');
-    const actAvg=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);
-    const examAvg=examAvgForSet(exams,scoreMap,st.id);
-    const f=gradeFinal(track,actAvg,examAvg,exams.length,sub.id);
-    if(actAvg!==null||examAvg!==null){rows+='<tr><td>'+esc(st.name)+'</td><td>'+esc(sub.name)+'</td><td>'+(actAvg!==null?actAvg.toFixed(2):'—')+'</td><td>'+(examAvg!==null?examAvg.toFixed(2):'—')+'</td><td><b>'+(f!==null?f.toFixed(2):'—')+'</b></td><td>'+(f!==null?(passFn(f)?'<span class="pass">نجاح</span>':'<span class="fail">رسوب</span>'):'—')+'</td></tr>';}
+    const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);
+    const actAvg=term?term.actAvg:null,examAvg=term?term.examAvg:null,f=term?term.final:null;
+    if(isFinal){
+      if(f===null)continue;
+      const c1=term.c1&&term.c1.final,c2=term.c2&&term.c2.final;
+      rows+='<tr><td>'+esc(st.name)+'</td><td>'+esc(sub.name)+'</td><td>'+(c1!=null?c1.toFixed(2):'—')+'</td><td>'+(c2!=null?c2.toFixed(2):'—')+'</td><td><b>'+f.toFixed(2)+'</b></td><td>'+(passFn(f)?'<span class="pass">نجاح</span>':'<span class="fail">رسوب</span>')+'</td></tr>';
+    }else if(actAvg!==null||examAvg!==null){rows+='<tr><td>'+esc(st.name)+'</td><td>'+esc(sub.name)+'</td><td>'+(actAvg!==null?actAvg.toFixed(2):'—')+'</td><td>'+(examAvg!==null?examAvg.toFixed(2):'—')+'</td><td><b>'+(f!==null?f.toFixed(2):'—')+'</b></td><td>'+(f!==null?(passFn(f)?'<span class="pass">نجاح</span>':'<span class="fail">رسوب</span>'):'—')+'</td></tr>';}
   }}
   const cls=(await DB.all('classes')).find(c=>c.id===classId);
-  const html='<div class="report-view">'+await pedHead('تقرير النتائج التفصيلي','القسم: '+esc(cls?.name||'')+' — الدورة '+cycle+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
-    +'<div class="r-section"><div class="tablewrap"><table class="table"><thead><tr><th>المتعلم</th><th>المادة</th><th>الأنشطة (متوسط /20)</th><th>الفروض (متوسط /20)</th><th>المعدل</th><th>النتيجة</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="muted" style="font-size:11px;margin-top:6px">'+esc(gl.formula)+' — الأوزان الحالية: أنشطة '+WEIGHTS.activity+'%، فروض '+WEIGHTS.exam+'%.</p></div></div>';
+  const head=isFinal?'<tr><th>المتعلم</th><th>المادة</th><th>الدورة الأولى</th><th>الدورة الثانية</th><th>النتيجة النهائية</th><th>النتيجة</th></tr>':'<tr><th>المتعلم</th><th>المادة</th><th>الأنشطة (متوسط /20)</th><th>الفروض (متوسط /20)</th><th>المعدل</th><th>النتيجة</th></tr>';
+  const html='<div class="report-view">'+await pedHead('تقرير النتائج التفصيلي','القسم: '+esc(cls?.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
+    +'<div class="r-section"><div class="tablewrap"><table class="table"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div><p class="muted" style="font-size:11px;margin-top:6px">'+(isFinal?'النتيجة النهائية = معدل معدلي الدورتين المتوفرتين. ':'')+esc(gl.formula)+' — الأوزان الحالية: أنشطة '+WEIGHTS.activity+'%، فروض '+WEIGHTS.exam+'%.</p></div></div>';
   $('rptResultsReportView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء التقرير');
 }
 async function genAttendanceReport(silent){try{invalidateReportCaches();}catch(_){}
@@ -4271,7 +4311,7 @@ async function kashfRowsFor(classId,cycle){
  try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}
  const [students,subjects,assessments,scores,classes,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('subjects'),DB.all('assessments'),DB.all('scores'),DB.all('classes'),DB.all('attendance'),DB.all('behaviorRecords')]);
  const cls=students.filter(s=>s.classId===classId&&s.status!=='archived');
- const ass=assessments.filter(a=>a.classId===classId&&(cycle===0||a.cycle===cycle));
+ const ass=assessments.filter(a=>a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
  const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
   const subs=subjects.filter(s=>ass.some(a=>a.subjectId===s.id));
   const cc=await classCoeffFor(classId,subs);
@@ -4279,7 +4319,7 @@ async function kashfRowsFor(classId,cycle){
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
   const rows=[['رقم المسار','المتعلم'].concat(subs.map(s=>subMap[s.id]+' (نشاط)')).concat(subs.map(s=>subMap[s.id]+' (فرض)')).concat(subs.map(s=>subMap[s.id]+' (معدل)')).concat(['المعدل العام','النتيجة'])];
   cls.forEach(st=>{let wSum=0,wAvg=0;const row=[st.externalId||'',st.name];
-   subs.forEach(sub=>{const acts=ass.filter(a=>a.subjectId===sub.id&&a.type==='activity');const exams=ass.filter(a=>a.subjectId===sub.id&&a.type==='exam');const aa=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);const ea=examAvgForSet(exams,scoreMap,st.id);const f=gradeFinal(track,aa,ea,exams.length,sub.id);row.push(aa!==null?+aa.toFixed(2):'');row.push(ea!==null?+ea.toFixed(2):'');row.push(f!==null?+f.toFixed(2):'');if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}});
+   subs.forEach(sub=>{const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);const aa=term?term.actAvg:null,ea=term?term.examAvg:null,f=term?term.final:null;row.push(aa!==null?+aa.toFixed(2):'');row.push(ea!==null?+ea.toFixed(2):'');row.push(f!==null?+f.toFixed(2):'');if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}});
 const avg=wSum?wAvg/wSum:null;row.push(avg!==null?+avg.toFixed(2):'');row.push(avg!==null?(passFn(avg)?'ناجح':'راسب'):'');rows.push(row);
   });
   const clsObj=(classes.find(c=>c.id===classId))||{};
@@ -4382,7 +4422,7 @@ async function genComprehensiveReport(){
  try{
  try{if(typeof _curCgCache!=='undefined')_curCgCache={};}catch(_){ }
  if(!selectedStudentId)return Router.go('students');
- const cycle=parseInt($('pfReportCycle')?.value||'1');
+   const cycle=rptCycleNum($('pfReportCycle')?.value||'1');
  const s=await DB.get('students',selectedStudentId);if(!s)return;
  const [assessments,scores,subjects,attendance,behavior,homework,homeworkSubmissions,supportPlans,competencies,compAssessments,motivations,badges,classes,levels,branches,tracks]=await Promise.all([
   DB.all('assessments'),DB.all('scores'),DB.all('subjects'),DB.all('attendance'),DB.all('behaviorRecords'),
@@ -4390,17 +4430,17 @@ async function genComprehensiveReport(){
   DB.all('motivation'),DB.all('badges'),DB.all('classes'),DB.all('levels'),DB.all('branches'),DB.all('tracks')
  ]);
  const clsRef=classes.find(c=>c.id===s.classId);
- const myAss=assessments.filter(a=>a.classId===s.classId&&(cycle===0||a.cycle===cycle));
- const scoreMap={};scores.forEach(v=>{scoreMap[v.studentId+'_'+v.assessmentId]=v.value});
- const subMap=Object.fromEntries(subjects.map(x=>[x.id,x]));
- const subResults={};
- myAss.forEach(ass=>{const v=scoreMap[selectedStudentId+'_'+ass.id];if(v==null)return;bucketAss(subResults,ass,v);});bucketClassActs(subResults,myAss,0);
- const track=await classTrackOf(s.classId);
-let resultsRows='',wAvg=0,wSum=0,wCnt=0;
+   const myAss=assessments.filter(a=>a.classId===s.classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
+  const scoreMap={};scores.forEach(v=>{scoreMap[v.studentId+'_'+v.assessmentId]=v.value});
+  const subMap=Object.fromEntries(subjects.map(x=>[x.id,x]));
+  const subResults={};
+  myAss.forEach(ass=>{const v=scoreMap[selectedStudentId+'_'+ass.id];if(v==null)return;bucketAss(subResults,ass,v);});bucketClassActs(subResults,myAss,cycle);
+  const track=await classTrackOf(s.classId);
+let resultsRows='',wAvg=0,wSum=0,wCnt=0;const finalGrades={};
   const cc=await classCoeffFor(s.classId,subjects);
-  const _actS=activeSubjectId()||'';const _trkSubj={};(attendance||[]).concat(behavior||[]).forEach(r=>{if(r&&r.studentId===selectedStudentId&&(cycle===0||r.cycle===cycle)){const _es=String(r.subjectId||_actS||'');if(_es)_trkSubj[_es]=1;}});
+  const _actS=activeSubjectId()||'';const _trkSubj={};(attendance||[]).concat(behavior||[]).forEach(r=>{if(r&&r.studentId===selectedStudentId&&(cycle===0||Number(r.cycle)===Number(cycle))){const _es=String(r.subjectId||_actS||'');if(_es)_trkSubj[_es]=1;}});
   for(const _sid in _trkSubj){if(subMap[_sid]&&!subResults[_sid])subResults[_sid]={ass:[],exams:[]};}
-  const _hasGen=!_actS&&((attendance||[]).some(a=>a.studentId===selectedStudentId&&!a.subjectId&&(cycle===0||a.cycle===cycle))||(behavior||[]).some(b=>b.studentId===selectedStudentId&&!b.subjectId&&(cycle===0||b.cycle===cycle))||actFeedCount('part',selectedStudentId,cycle)>0||actFeedCount('nbp',selectedStudentId,cycle)>0||actFeedHwSubCount(selectedStudentId,cycle,'')>0);
+  const _hasGen=!_actS&&((attendance||[]).some(a=>a.studentId===selectedStudentId&&!a.subjectId&&(cycle===0||Number(a.cycle)===Number(cycle)))||(behavior||[]).some(b=>b.studentId===selectedStudentId&&!b.subjectId&&(cycle===0||Number(b.cycle)===Number(cycle)))||actFeedCount('part',selectedStudentId,cycle)>0||actFeedCount('nbp',selectedStudentId,cycle)>0||actFeedHwSubCount(selectedStudentId,cycle,'')>0);
   if(_hasGen&&!subResults[GENERAL_SUB])subResults[GENERAL_SUB]={ass:[],exams:[]};
 for(const [sid,data] of Object.entries(subResults)){
     const sub=subMap[sid]||(sid===GENERAL_SUB?generalSubObj:null);if(!sub)continue;
@@ -4410,26 +4450,26 @@ for(const [sid,data] of Object.entries(subResults)){
     const _sidFeed=(!isGen)?(actFeedCount('part',selectedStudentId,cycle)>0||actFeedCount('nbp',selectedStudentId,cycle)>0||actFeedHwSubCount(selectedStudentId,cycle,sid)>0):(actFeedCount('part',selectedStudentId,cycle)>0||actFeedCount('nbp',selectedStudentId,cycle)>0||actFeedHwSubCount(selectedStudentId,cycle,'')>0);
     const _hasAssData=!!(data.exams.length||data.ass.some(a=>scoreMap[selectedStudentId+'_'+a.id]!=null)||_myAttPos||_myBehPos||_sidFeed);
     if(!_hasAssData)continue;
-    const actAvg=actSum20(data.ass,scoreMap,attendance,behavior,selectedStudentId,cycle,sid);
-    const actRaw=actSumRaw(data.ass,scoreMap,attendance,behavior,selectedStudentId,cycle,sid);
-    const examAvg=data.exams.length?data.exams.reduce((a,b)=>a+b,0)/data.exams.length:null;
-    const f=gradeFinal(track,actAvg,examAvg,data.exams.length,sid);
+    const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,selectedStudentId,s.classId,sid,cycle,track,true);
+    const actAvg=term?term.actAvg:null,examAvg=term?term.examAvg:null,f=term?term.final:null;
+    if(actAvg===null&&examAvg===null&&f===null)continue;
     const coeff=isGen?1:(cc[sid]||1);
    if(f!==null&&!isGen){wAvg+=f*coeff;wSum+=coeff;wCnt++}
-   const weightedAvg=gradeFinal(track,actAvg,examAvg,data.exams.length,sid);
+   finalGrades[sid]=f;
+   const weightedAvg=f;
    const examContrib=examAvg!==null?Math.round(examAvg*subjWeights(sid).exam*100)/100:null;resultsRows+='<tr><td>'+esc(sub.name)+'</td><td>'+(actAvg!==null?actAvg.toFixed(2):'—')+'</td><td>'+(examContrib!==null?examContrib.toFixed(2):'—')+'</td><td><b>'+(weightedAvg!==null?weightedAvg.toFixed(2):'—')+'</b></td><td>'+(f!==null?(passFn(f)?'<span class="pass">ناجح</span>':'<span class="fail">راسب</span>'):'—')+'</td></tr>';
   }
  const finalAvg=wSum?wAvg/wSum:null;
- const cycleLabel=cycle===0?'السنة الدراسية':'الدورة '+cycle;
- const myAtt=attendance.filter(a=>a.studentId===selectedStudentId&&(cycle===0||a.cycle===cycle));
+ const cycleLabel=rptCycleLabel(cycle);
+ const myAtt=attendance.filter(a=>a.studentId===selectedStudentId&&(cycle===0||Number(a.cycle)===Number(cycle)));
  const absentN=myAtt.filter(a=>a.type==='absent').length,excusedN=myAtt.filter(a=>a.type==='excused').length,lateN=myAtt.filter(a=>a.type==='late').length,presentN=myAtt.filter(a=>a.type==='present').length;
  const attTotal=presentN+excusedN+lateN+absentN;
 const attRate=attTotal?Math.round(presentN/attTotal*100):null;
- const myBeh=behavior.filter(b=>b.studentId===selectedStudentId&&(cycle===0||b.cycle===cycle));
+   const myBeh=behavior.filter(b=>b.studentId===selectedStudentId&&(cycle===0||Number(b.cycle)===Number(cycle)));
  const behRows=myBeh.map(b=>'<tr><td>'+esc((subMap[b.subjectId]||{}).name||'—')+'</td><td>'+(b.type==='positive'?'إيجابي':'سلبي')+'</td><td>'+esc(b.tag||'')+'</td><td>'+(Math.abs(b.points)||1)+'</td><td>'+esc(b.note||'')+'</td></tr>').join('');
  const posBeh=myBeh.filter(b=>b.type==='positive').reduce((sum,b)=>sum+(Math.abs(b.points)||1),0);
  const negBeh=myBeh.filter(b=>b.type==='negative').reduce((sum,b)=>sum+(Math.abs(b.points)||1),0);
- const myHw=homework.filter(h=>h.classId===s.classId&&(cycle===0||h.cycle===cycle));
+   const myHw=homework.filter(h=>h.classId===s.classId&&(cycle===0||Number(h.cycle)===Number(cycle)));
  const mySubs=homeworkSubmissions.filter(x=>x.studentId===selectedStudentId&&myHw.some(h=>h.id===x.homeworkId));
  const hwDone=mySubs.filter(x=>x.submitted).length,hwTotal=myHw.length;
  const hwRows=myHw.map(h=>{const sub=mySubs.find(x=>x.homeworkId===h.id);return '<tr><td>'+esc(h.title||'—')+'</td><td>'+esc((subMap[h.subjectId]||{}).name||'—')+'</td><td>'+esc(h.deadline||'—')+'</td><td>'+(sub?(sub.submitted?'<span class="pass">مسلَّم</span>':'<span class="fail">غير مسلَّم</span>'):'<span class="fail">غير مسلَّم</span>')+'</td></tr>';}).join('');
@@ -4448,8 +4488,8 @@ const attRate=attTotal?Math.round(presentN/attTotal*100):null;
  const html='<div class="report-view">'+head
   +'<div class="r-section"><h3>المعلومات الأساسية</h3><div class="r-fields"><div class="r-field"><label>الاسم الكامل</label><span>'+esc(s.name)+'</span></div><div class="r-field"><label>رقم المسار</label><span>'+esc(s.externalId||'—')+'</span></div><div class="r-field"><label>القسم</label><span>'+esc(clsRef?.name||'—')+'</span></div><div class="r-field"><label>المستوى</label><span>'+esc(lvName)+'</span></div><div class="r-field"><label>الشعبة</label><span>'+esc(brName)+'</span></div><div class="r-field"><label>المسلك</label><span>'+esc(trName)+'</span></div><div class="r-field"><label>الدورة</label><span>'+esc(cycleLabel)+'</span></div><div class="r-field"><label>الحالة</label><span>'+(s.status==='archived'?'مؤرشف':'نشط')+'</span></div></div></div>'
   +'<div class="r-section"><h3>المعدل العام</h3><div class="r-kpi"><div class="kpi"><strong>'+(finalAvg!==null?finalAvg.toFixed(2):'—')+'</strong><small>المعدل /20</small></div><div class="kpi"><strong>'+(finalAvg===null?'—':(passFn(finalAvg)?'ناجح':'راسب'))+'</strong><small>النتيجة</small></div><div class="kpi"><strong>'+wCnt+'</strong><small>مواد مقيمة</small></div><div class="kpi"><strong>'+(mot.totalXp||0)+'</strong><small>XP</small></div></div></div>'
-  +'<div class="r-section"><h3>النتائج الدراسية</h3>'+(resultsRows?'<div class="tablewrap"><table class="table"><thead><tr><th>المادة</th><th>الأنشطة المندمجة على 20</th><th>الفروض على 20</th><th>المعدل العام</th><th>النتيجة</th></tr></thead><tbody>'+resultsRows+'</tbody></table></div>':'<div class="muted">لا توجد نتائج بعد</div>')+'</div>'
-  +'<div class="r-section"><h3>نقاط القوة والضعف</h3>'+(()=>{const avgs=[];for(const[sid,data] of Object.entries(subResults)){const sub=subMap[sid];if(!sub)continue;const aAvg=actSum20(data.ass,scoreMap,attendance,behavior,selectedStudentId,cycle);const eAvg=data.exams.length?data.exams.reduce((a,b)=>a+b,0)/data.exams.length:null;const f=gradeFinal(track,aAvg,eAvg,data.exams.length,sid);if(f!==null&&sid!==GENERAL_SUB)avgs.push({name:sub.name,avg:f});}avgs.sort((a,b)=>b.avg-a.avg);const strong=avgs.slice(0,3);const weak=[...avgs].slice(-3).reverse();const cards=(lab,cls,arr)=>arr.length?'<div><h4 style="margin:0 0 6px;color:'+(cls==='pass'?'var(--pill-s-fg)':'var(--pill-d-fg)')+'">'+lab+'</h4>'+arr.map(s=>'<div class="r-field"><label>'+esc(s.name)+'</label><span class="'+cls+'">'+s.avg.toFixed(2)+'/20</span></div>').join('')+'</div>':'<div><h4 style="margin:0 0 6px;color:'+(cls==='pass'?'var(--pill-s-fg)':'var(--pill-d-fg)')+'">'+lab+'</h4><div class="muted">—</div></div>';return avgs.length?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+cards('أعلى المواد (قوة)', 'pass', strong)+cards('أدنى المواد (تحتاج دعم)', 'fail', weak)+'</div>':'<div class="muted">لا توجد نتائج بعد</div>';})()+'</div>'
+  +'<div class="r-section"><h3>النتائج الدراسية</h3>'+(cycle===0?'<p class="muted" style="font-size:11px;margin:0 0 8px">النتيجة النهائية = معدل نتائج الدورتين المتوفرتين.</p>':'')+(resultsRows?'<div class="tablewrap"><table class="table"><thead><tr><th>المادة</th><th>الأنشطة المندمجة على 20</th><th>الفروض على 20</th><th>المعدل العام</th><th>النتيجة</th></tr></thead><tbody>'+resultsRows+'</tbody></table></div>':'<div class="muted">لا توجد نتائج بعد</div>')+'</div>'
+  +'<div class="r-section"><h3>نقاط القوة والضعف</h3>'+(()=>{const avgs=[];for(const[sid,f] of Object.entries(finalGrades)){const sub=subMap[sid];if(!sub)continue;if(f!==null&&sid!==GENERAL_SUB)avgs.push({name:sub.name,avg:f});}avgs.sort((a,b)=>b.avg-a.avg);const strong=avgs.slice(0,3);const weak=[...avgs].slice(-3).reverse();const cards=(lab,cls,arr)=>arr.length?'<div><h4 style="margin:0 0 6px;color:'+(cls==='pass'?'var(--pill-s-fg)':'var(--pill-d-fg)')+'">'+lab+'</h4>'+arr.map(s=>'<div class="r-field"><label>'+esc(s.name)+'</label><span class="'+cls+'">'+s.avg.toFixed(2)+'/20</span></div>').join('')+'</div>':'<div><h4 style="margin:0 0 6px;color:'+(cls==='pass'?'var(--pill-s-fg)':'var(--pill-d-fg)')+'">'+lab+'</h4><div class="muted">—</div></div>';return avgs.length?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+cards('أعلى المواد (قوة)', 'pass', strong)+cards('أدنى المواد (تحتاج دعم)', 'fail', weak)+'</div>':'<div class="muted">لا توجد نتائج بعد</div>';})()+'</div>'
   +'<div class="r-section"><h3>الحضور والغياب</h3><div class="r-kpi"><div class="kpi"><strong>'+presentN+'</strong><small>حاضر</small></div><div class="kpi"><strong>'+absentN+'</strong><small>غائب</small></div><div class="kpi"><strong>'+excusedN+'</strong><small>مبرر</small></div><div class="kpi"><strong>'+lateN+'</strong><small>متأخر</small></div><div class="kpi"><strong>'+(attRate!==null?attRate+'%':'—')+'</strong><small>نسبة الحضور</small></div></div></div>'
   +'<div class="r-section"><h3>السلوك</h3>'+(behRows?'<div class="tablewrap"><table class="table"><thead><tr><th>المادة</th><th>النوع</th><th>الوصف</th><th>النقاط</th><th>ملاحظة</th></tr></thead><tbody>'+behRows+'</tbody></table></div>':'<div class="muted">لا توجد سجلات سلوك</div>')+'<div class="muted" style="margin-top:8px">الرصيد: <b>'+(posBeh-negBeh)+'</b> (إيجابي '+posBeh+' / سلبي '+negBeh+')</div></div>'
   +'<div class="r-section"><h3>الواجبات المنزلية</h3>'+(hwRows?'<div class="tablewrap"><table class="table"><thead><tr><th>الواجب</th><th>المادة</th><th>الموعد النهائي</th><th>الحالة</th></tr></thead><tbody>'+hwRows+'</tbody></table></div>':'<div class="muted">لا توجد واجبات</div>')+'<div class="muted" style="margin-top:8px">تم تسليم '+hwDone+' من أصل '+hwTotal+'</div></div>'
@@ -5749,43 +5789,24 @@ async function showReport(){
     try{await refreshActivityFeeds()}catch(_){}
 
     try{if(typeof _curCgCache!=='undefined')_curCgCache={};}catch(_){}
-    const classId=$('reportClass').value,cycle=parseInt($('reportCycle').value);
+    const classId=$('reportClass').value,cycle=rptCycleNum($('reportCycle').value);
     if(!classId)return toast('اختر القسم');
     const [students,assessments,scores,subjects,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('assessments'),DB.all('scores'),DB.all('subjects'),DB.all('attendance'),DB.all('behaviorRecords')]);
     const classStudents=students.filter(s=>s.classId===classId&&s.status!=='archived');
-    const classAssessments=assessments.filter(a=>a.classId===classId&&a.cycle===cycle);
     const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
     const _actSubR=activeSubjectId()||'';
     const classSubs=[...(await getClassScopeSubjects(classId,subjects))];
     if(_actSubR){if(!classSubs.some(s=>s.id===_actSubR)){const _as=subjects.find(s=>s.id===_actSubR);if(_as)classSubs.push(_as);}}else classSubs.push(generalSubObj);
     const track=await classTrackOf(classId);
     const coeffMap=await classCoeffFor(classId,classSubs);
-    const actMap={},examMap={};
-    for(const sub of classSubs){actMap[sub.id]=[];examMap[sub.id]=[];}
-    for(const a of classAssessments){
-      const _sk=a.subjectId||activeSubjectId()||GENERAL_SUB;
-      if(!actMap[_sk]) continue;
-      if(a.type==='activity') actMap[_sk].push(a);
-      else if(a.type==='exam') examMap[_sk].push(a);
-    }
-    const cycMatch=r=>(cycle===0||Number(r.cycle)===cycle);
-    const attBy={},behBy={};
-    const idx=(m,k)=>{(m[k]||(m[k]=[])).push};
-    for(const r of (attendance||[])){if(r.classId!==classId||!cycMatch(r))continue;const k=r.studentId;(attBy[k]||(attBy[k]=[])).push(r);}
-    for(const r of (behavior||[])){if(r.classId!==classId||!cycMatch(r))continue;const k=r.studentId;(behBy[k]||(behBy[k]=[])).push(r);}
     const results=[];
     for(const st of classStudents){
-      const myAtt=attBy[st.id]||[], myBeh=behBy[st.id]||[];
       for(const sub of classSubs){
-        const acts=actMap[sub.id]||[], exams=examMap[sub.id]||[];
-        const actScores=acts.map(a=>scoreMap[st.id+'_'+a.id]).filter(v=>v!=null);
-        const actAvg=actSum20(acts,scoreMap,myAtt,myBeh,st.id,cycle,sub.id);
-        const actRaw=actSumRaw(acts,scoreMap,myAtt,myBeh,st.id,cycle,sub.id);
-        const examAvg=examAvgForSet(exams,scoreMap,st.id);
-        const weightedAvg=gradeFinal(track,actAvg,examAvg,exams.length,sub.id);
-        const final=weightedAvg;
-        const examDetail=exams.map(a=>{const v=scoreMap[st.id+'_'+a.id];if(v==null)return null;const mx=parseFloat(a.maxScore)||20;return {t:a.title||'فرض',mx:mx,v:v}}).filter(Boolean);
-        results.push({student:st,subject:sub,coeff:coeffMap[sub.id]||parseFloat(sub.coeff)||1,actAvg,actRaw,examAvg,weightedAvg,final,examDetail});
+        const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,true);
+        const acts=(term&&term.exams)||[];
+        const actAvg=term?term.actAvg:null,examAvg=term?term.examAvg:null,weightedAvg=term?term.final:null,final=weightedAvg;
+        const examDetail=acts.map(a=>{const v=scoreMap[st.id+'_'+a.id];if(v==null)return null;const mx=parseFloat(a.maxScore)||20;return {t:(cycle===0&&Number(a.cycle)?('د'+a.cycle+' · '):'')+(a.title||'فرض'),mx:mx,v:v}}).filter(Boolean);
+        results.push({student:st,subject:sub,coeff:coeffMap[sub.id]||parseFloat(sub.coeff)||1,actAvg,examAvg,weightedAvg,final,examDetail});
       }
     }
     $('reportContainer').style.display='block';
@@ -8043,12 +8064,12 @@ const effD=a=>a.date||(a.createdAt||now()).slice(0,10);
   $('rptMonthAttView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء الرصد الشهري');
 }
 async function genRosterReport(silent){try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}try{invalidateReportCaches();}catch(_){}
-  const classId=$('rptRosterClass').value,cycle=parseInt($('rptRosterCycle').value)||0;
+  const classId=$('rptRosterClass').value,cycle=rptCycleNum($('rptRosterCycle').value);
   if(!classId)return toast('اختر القسم');
   const [students,assessments,scores,subjects,classes,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('assessments'),DB.all('scores'),DB.all('subjects'),DB.all('classes'),DB.all('attendance'),DB.all('behaviorRecords')]);
   const classStudents=students.filter(s=>s.classId===classId&&s.status!=='archived');
   if(!classStudents.length)return toast('لا يوجد متعلمون في هذا القسم');
-  const classAss=assessments.filter(a=>a.classId===classId&&(cycle===0||a.cycle===cycle));
+  const classAss=assessments.filter(a=>a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
   const subs=subjects.filter(sub=>classAss.some(a=>a.subjectId===sub.id));
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
@@ -8062,11 +8083,8 @@ async function genRosterReport(silent){try{await loadTrackingPoints()}catch(_){}
   const rows=classStudents.map((st,idx)=>{
     let cells='';let wAvg=0,wSum=0;
     subs.forEach(sub=>{
-      const acts=classAss.filter(a=>a.subjectId===sub.id&&a.type==='activity');
-      const exams=classAss.filter(a=>a.subjectId===sub.id&&a.type==='exam');
-      const aa=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);
-      const ea=examAvgForSet(exams,scoreMap,st.id);
-      const f=gradeFinal(track,aa,ea,exams.length,sub.id);
+      const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);
+      const aa=term?term.actAvg:null,ea=term?term.examAvg:null,f=term?term.final:null;
       cells+='<td>'+(aa!==null?aa.toFixed(1):'—')+'</td><td>'+(ea!==null?ea.toFixed(1):'—')+'</td><td'+(f!==null&&!passFn(f)?' class="fail"':'')+'><b>'+(f!==null?f.toFixed(2):'—')+'</b></td>';
       if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff;}
     });
@@ -8074,19 +8092,19 @@ async function genRosterReport(silent){try{await loadTrackingPoints()}catch(_){}
     return '<tr><td>'+(idx+1)+'</td><td>'+esc(st.name)+'</td><td>'+esc(st.externalId||'—')+'</td>'+cells+'<td><b>'+(avg!==null?avg.toFixed(2):'—')+'</b></td><td>'+(avg!==null?(passFn(avg)?'<span class="pass">ناجح</span>':'<span class="fail">راسب</span>'):'—')+'</td><td></td></tr>';
   }).join('');
   const cls=(classes.find(c=>c.id===classId))||{};
-  const html='<div class="report-view is-wide">'+await pedHead('لائحة رسمية — دفتر النقط','القسم: '+esc(cls.name||'')+' — '+(cycle?'الدورة '+cycle:'السنوي')+' — '+today(),{levelId:cls.levelId,branchId:cls.branchId})
+  const html='<div class="report-view is-wide">'+await pedHead('لائحة رسمية — دفتر النقط','القسم: '+esc(cls.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls.levelId,branchId:cls.branchId})
     +'<div class="r-section"><div class="tablewrap" style="overflow-x:auto"><table class="table" style="font-size:11px;white-space:nowrap"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div></div></div>';
   $('rptRosterView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء اللائحة الرسمية ('+classStudents.length+' متعلم)');
 }
 function rankGrade(v){if(v>=16)return 'ممتاز';if(v>=14)return 'جيد جداً';if(v>=12)return 'جيد';if(v>=10)return 'متوسط';return 'دون المتوسط';}
 async function genRankReport(silent){try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}try{invalidateReportCaches();}catch(_){}
-  const classId=$('rptRankClass').value,top=parseInt($('rptRankTop').value)||5;
+  const classId=$('rptRankClass').value,top=parseInt($('rptRankTop').value)||5,cycle=rptCycleNum($('rptRankCycle')?.value);
   if(!classId)return toast('اختر القسم');
   const [students,subjects,assessments,scores,classes,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('subjects'),DB.all('assessments'),DB.all('scores'),DB.all('classes'),DB.all('attendance'),DB.all('behaviorRecords')]);
   const cls=students.filter(s=>s.classId===classId&&s.status!=='archived');
   if(!cls.length)return toast('لا يوجد متعلمون في هذا القسم');
   const clsRec=(classes.find(c=>c.id===classId))||{};
-  const ass=assessments.filter(a=>a.classId===classId);
+  const ass=assessments.filter(a=>a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s]));
   const subs=subjects.filter(s=>ass.some(a=>a.subjectId===s.id));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
@@ -8095,11 +8113,8 @@ async function genRankReport(silent){try{await loadTrackingPoints()}catch(_){}tr
   const rows=cls.map(st=>{
     let wSum=0,wAvg=0;const perSub={};
     subs.forEach(sub=>{
-      const acts=ass.filter(a=>a.subjectId===sub.id&&a.type==='activity');
-      const exams=ass.filter(a=>a.subjectId===sub.id&&a.type==='exam');
-      const aa=actSum20(acts,scoreMap,attendance,behavior,st.id,0);
-      const ea=examAvgForSet(exams,scoreMap,st.id);
-      const f=gradeFinal(track,aa,ea,exams.length,sub.id);
+      const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);
+      const f=term?term.final:null;
       perSub[sub.id]=f;
       if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}
     });
@@ -8127,7 +8142,7 @@ async function genRankReport(silent){try{await loadTrackingPoints()}catch(_){}tr
     return '<tr><td style="font-weight:800">'+(i+1)+'</td><td>'+esc(r.st.name)+'</td><td>'+esc(r.st.externalId||'—')+'</td><td>'+nSubs+'</td><td style="font-weight:700">'+r.avg.toFixed(2)+'/20</td><td>'+rankGrade(r.avg)+'</td><td class="'+(passFn(r.avg)?'pass':'fail')+'">'+(passFn(r.avg)?'ناجح':'راسب')+'</td></tr>';
   }).join('');
   const tableHtml='<div class="r-section"><h3>أوائل القسم</h3><div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>المتعلم</th><th>المسار</th><th>المواد المقررة</th><th>المعدل العام</th><th>التقدير</th><th>النتيجة</th></tr></thead><tbody>'+rankRows+'</tbody></table></div></div>';
-  const headLines='القسم: '+esc(clsRec.name||'')+' — '+today()+' — عرض '+ranked.length+' من أصل '+withAvg.length+' متعلم';
+  const headLines='القسم: '+esc(clsRec.name||'')+' — '+rptCycleLabel(cycle)+' — '+today()+' — عرض '+ranked.length+' من أصل '+withAvg.length+' متعلم';
   const html='<div class="report-view">'+await pedHead('لوحة أوائل المتعلمين',headLines,{levelId:clsRec.levelId,branchId:clsRec.branchId})+tableHtml+distSvg+subSvg+'</div>';
   $('rptRankView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);
   if(silent!==true)toast('تم إنشاء لوحة الأوائل');
@@ -8996,11 +9011,11 @@ $('encBackupOpen')&&($('encBackupOpen').onclick=async()=>{const api=encApi();if(
 // ============ BULK KASHF (كشف نقط القسم للطباعة والتصدير) ============
 async function genKashfReport(silent){try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}try{invalidateReportCaches();}catch(_){}
   const classId=$('rptKashfClass')?.value;if(!classId)return toast('اختر القسم');
-  const cycle=parseInt($('rptKashfCycle')?.value)||0;
+  const cycle=rptCycleNum($('rptKashfCycle')?.value);
   const [students,assessments,scores,subjects,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('assessments'),DB.all('scores'),DB.all('subjects'),DB.all('attendance'),DB.all('behaviorRecords')]);
   const classStudents=students.filter(s=>s.classId===classId&&s.status!=='archived');
   if(!classStudents.length)return toast('لا يوجد متعلمون في هذا القسم');
-  const classAss=assessments.filter(a=>a.classId===classId&&(cycle===0||a.cycle===cycle));
+  const classAss=assessments.filter(a=>a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
   const scoreMap={};scores.forEach(s=>{scoreMap[s.studentId+'_'+s.assessmentId]=s.value});
   const subs=subjects.filter(sub=>classAss.some(a=>a.subjectId===sub.id));
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
@@ -9009,11 +9024,8 @@ async function genKashfReport(silent){try{await loadTrackingPoints()}catch(_){}t
   const rows=classStudents.map((st,idx)=>{
     let cells='';let wAvg=0,wSum=0;
     subs.forEach(sub=>{
-      const acts=classAss.filter(a=>a.subjectId===sub.id&&a.type==='activity');
-      const exams=classAss.filter(a=>a.subjectId===sub.id&&a.type==='exam');
-      const aa=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);
-      const ea=examAvgForSet(exams,scoreMap,st.id);
-      const f=gradeFinal(track,aa,ea,exams.length,sub.id);
+      const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);
+      const aa=term?term.actAvg:null,ea=term?term.examAvg:null,f=term?term.final:null;
       cells+='<td>'+(aa!==null?aa.toFixed(2):'—')+'</td><td>'+(ea!==null?ea.toFixed(2):'—')+'</td><td'+(f!==null&&!passFn(f)?' class="fail"':'')+'><b>'+(f!==null?f.toFixed(2):'—')+'</b></td>';
       if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}
     });
@@ -9026,17 +9038,18 @@ async function genKashfReport(silent){try{await loadTrackingPoints()}catch(_){}t
   subs.forEach(()=>{head+='<th>الأنشطة المندمجة على 20</th><th>الفروض على 20</th><th>المعدل العام</th>';});
   head+='</tr>';
   const cls=(await DB.all('classes')).find(c=>c.id===classId);
-  const html='<div class="report-view is-wide">'+await pedHead('كشف نقط القسم','القسم: '+esc(cls?.name||'')+' — '+(cycle?'الدورة '+cycle:'الكشف السنوي')+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
+  const html='<div class="report-view is-wide">'+await pedHead('كشف نقط القسم','القسم: '+esc(cls?.name||'')+' — '+rptCycleLabel(cycle)+' — '+today(),{levelId:cls?.levelId,branchId:cls?.branchId})
     +'<div class="r-section"><div class="tablewrap" style="overflow-x:auto;"><table class="table" style="font-size:11px;white-space:nowrap;"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div></div></div>';
   $('rptKashfView').innerHTML=html.slice(0,-6)+await pedFoot()+html.slice(-6);if(silent!==true)toast('تم إنشاء الكشف ('+classStudents.length+' متعلم)');
 }
 async function exportKashfFrom(classId,cycle){
+  cycle=rptCycleNum(cycle);
   if(!classId)return toast('اختر القسم');
   try{await loadTrackingPoints()}catch(_){}try{await refreshActivityFeeds()}catch(_){}
 
   const [students,subjects,assessments,scores,classes,attendance,behavior]=await Promise.all([DB.all('students'),DB.all('subjects'),DB.all('assessments'),DB.all('scores'),DB.all('classes'),DB.all('attendance'),DB.all('behaviorRecords')]);
   const cls=students.filter(s=>s.classId===classId&&s.status!=='archived');
-  const ass=assessments.filter(a=>a.classId===classId&&(cycle===0||a.cycle===cycle));
+  const ass=assessments.filter(a=>a.classId===classId&&(cycle===0||Number(a.cycle)===Number(cycle)));
   const subMap=Object.fromEntries(subjects.map(s=>[s.id,s.name]));
   const subs=subjects.filter(s=>ass.some(a=>a.subjectId===s.id));
   const cc=await classCoeffFor(classId,subjects);
@@ -9045,13 +9058,9 @@ async function exportKashfFrom(classId,cycle){
   const rows=[['رقم المسار','المتعلم'].concat(subs.map(s=>subMap[s.id]+' (الأنشطة المندمجة على 20)')).concat(subs.map(s=>subMap[s.id]+' (الفروض على 20)')).concat(subs.map(s=>subMap[s.id]+' (المعدل العام)')).concat(['المعدل العام','النتيجة'])];
   cls.forEach(st=>{let wSum=0,wAvg=0;const row=[st.externalId||'',st.name];
     subs.forEach(sub=>{
-      const acts=ass.filter(a=>a.subjectId===sub.id&&a.type==='activity');
-      const exams=ass.filter(a=>a.subjectId===sub.id&&a.type==='exam');
-      const aa=actSum20(acts,scoreMap,attendance,behavior,st.id,cycle);
-      const ea=examAvgForSet(exams,scoreMap,st.id);
-      const f=gradeFinal(track,aa,ea,exams.length,sub.id);
-      const weightedAvg=(aa!==null&&ea!==null)?wavg(aa,ea,sub.id):(aa!==null?aa:ea);
-      row.push(aa!==null?Math.round(aa*100)/100:'');row.push(ea!==null?Math.round(ea*100)/100:'');row.push(weightedAvg!==null?Math.round(weightedAvg*100)/100:'');
+      const term=rptSubjectTerm(assessments,scoreMap,attendance,behavior,st.id,classId,sub.id,cycle,track,false);
+      const aa=term?term.actAvg:null,ea=term?term.examAvg:null,f=term?term.final:null;
+      row.push(aa!==null?Math.round(aa*100)/100:'');row.push(ea!==null?Math.round(ea*100)/100:'');row.push(f!==null?Math.round(f*100)/100:'');
       if(f!==null){const coeff=cc[sub.id]||1;wAvg+=f*coeff;wSum+=coeff}
     });
     const avg=wSum?wAvg/wSum:null;row.push(avg!==null?Math.round(avg*100)/100:'');row.push(avg!==null?(passFn(avg)?'ناجح':'راسب'):'');rows.push(row);
@@ -13792,7 +13801,7 @@ html[data-layout="smart"] .page.active>.sec-group:has(#exPreview) .ex-svgbox{max
 @media(max-width:640px){.exh-logos{grid-template-columns:1fr}}
 </style>
 <!-- __RENDERSYNC_INJECTED_2026__ -->
-<script>window.__APP_VERSION__='1.0.163';</script>
+<script>window.__APP_VERSION__='1.0.164';</script>
 <style>#updBanner{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-16px);z-index:6000;display:none;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(15,23,42,.94),rgba(30,41,59,.94));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px rgba(2,6,23,.45),inset 0 1px 0 rgba(255,255,255,.06);color:#f1f5f9;font-size:13px;max-width:min(560px,92vw);opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.9,.3,1.15)}#updBanner.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0)}#updBanner .ui-ic{width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.08)}#updBanner .ui-info .ui-ic{background:linear-gradient(135deg,#3b82f6,#6366f1)}#updBanner .ui-ok .ui-ic{background:linear-gradient(135deg,#10b981,#059669)}#updBanner .ui-warn .ui-ic{background:linear-gradient(135deg,#f59e0b,#ef4444)}#updBanner .ui-txt{flex:1 1 auto;min-width:0}#updBanner .ui-title{font-weight:800;font-size:13.5px;line-height:1.45}#updBanner .ui-sub{font-size:11.5px;opacity:.72;margin-top:2px;line-height:1.5}#updBanner .ui-ver{display:inline-block;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;background:rgba(255,255,255,.14);margin-inline-start:6px;vertical-align:middle;letter-spacing:.3px}#updBanner .ui-prog{margin-top:9px;height:7px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}#updBanner .ui-prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#818cf8);transition:width .35s ease;box-shadow:0 0 10px rgba(129,140,248,.6)}#updBanner .ui-prognum{font-size:11px;font-weight:800;color:#a5b4fc;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.5px}#updBanner .ui-acts{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#updBanner .ui-btn{padding:7px 14px;font-size:12px;border-radius:11px;white-space:nowrap}#updBanner .ui-btn.primary{background:linear-gradient(135deg,#6366f1,#4f46e5);border:none;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.45)}#updBanner .ui-btn:not(.primary){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#e2e8f0}#updBanner .ui-spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:uiRot .8s linear infinite;vertical-align:-2px}@keyframes uiRot{to{transform:rotate(360deg)}}</style>
 <script>
 (function(){try{var MANIFEST='https://raw.githubusercontent.com/aziz98bouhouch-crypto/sijil-android/main/android-update.json';var isCap=!!window.Capacitor;var api=window.sijilAPI;var hasElectronUpdater=api&&typeof api.updaterState==='function';var banner=document.createElement('div');banner.id='updBanner';document.body.appendChild(banner);function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}function render(s){s=s||{};var st=s.status;if(!st||st==='idle'){banner.classList.remove('show');return;}var M={checking:{i:'',t:'جارٍ التحقق من التحديثات',d:'لحظات فقط…',c:'info',spin:1},available:{i:'🆕',t:'تحديث جديد متاح',d:'جارٍ تنزيل الإصدار الجديد تلقائيًا…',c:'info',v:s.version},downloading:{i:'⬇️',t:'جارٍ تنزيل التحديث',d:'',c:'prog',v:s.version,p:s.percent||0},downloaded:{i:'✅',t:'التحديث جاهز للتثبيت',d:'أعد تشغيل التطبيق لتطبيق الإصدار الجديد',c:'ok',v:s.version},'up-to-date':{i:'✔️',t:'أنت على أحدث إصدار',d:'لا توجد تحديثات جديدة حاليًا',c:'ok'},error:{i:'⚠️',t:'تعذّر التحقق من التحديثات',d:esc(s.message||'تحقق من اتصالك بالإنترنت'),c:'warn'},'phone-available':{i:'⬆️',t:'تحديث جديد متاح',d:'اضغط «تحديث الآن» لبدء التنزيل والتثبيت',c:'info',v:s.version},'phone-downloading':{i:'⬇️',t:'جارٍ تنزيل التحديث',d:'',c:'prog',v:s.version,p:s.percent||0},'phone-ready':{i:'✅',t:'اكتمل تنزيل التحديث',d:'أكمل التثبيت من نافذة النظام',c:'ok',v:s.version},'phone-error':{i:'⚠️',t:'تعذّر تنزيل التحديث',d:esc(s.message||''),c:'warn'}};var m=M[st]||M.error;var ic=m.spin?'<span class="ui-spin"></span>':m.i;var act='';if(st==='downloaded')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">إعادة التشغيل الآن</button><button class="btn ui-btn" id="updDismiss">لاحقًا</button></div>';else if(st==='phone-available')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">تحديث الآن</button><button class="btn ui-btn" id="updDismiss">لاحقًا</button></div>';else if(st==='phone-ready')act='<div class="ui-acts"><button class="btn ui-btn" id="updDismiss">إغلاق</button></div>';else if(st==='phone-error')act='<div class="ui-acts"><button class="btn primary ui-btn" id="updAct">إعادة المحاولة</button></div>';var prog='';if(m.c==='prog'){var pc=Math.max(0,Math.min(100,m.p||0));prog='<div class="ui-prog"><i style="width:'+pc+'%"></i></div><div class="ui-prognum">تم التنزيل '+pc+'%</div>';}banner.innerHTML='<div class="ui-ic ui-'+m.c+'">'+ic+'</div><div class="ui-txt"><div class="ui-title">'+m.t+(m.v?'<span class="ui-ver">v'+esc(m.v)+'</span>':'')+'</div>'+(m.d?'<div class="ui-sub">'+m.d+'</div>':'')+prog+'</div>'+act;banner.classList.add('show');var act=document.getElementById('updAct');if(act)act.onclick=function(){if(st==='downloaded'&&hasElectronUpdater){try{api.updaterInstall();}catch(e){}}else if((st==='phone-available'||st==='phone-error')&&s.url){startPhoneUpdate(s);}};var dis=document.getElementById('updDismiss');if(dis)dis.onclick=function(){banner.classList.remove('show');};if(st==='up-to-date'||st==='error'){setTimeout(function(){if(!banner.querySelector('#updAct'))banner.classList.remove('show');},5000);}}if(hasElectronUpdater){if(api.onUpdaterStatus)api.onUpdaterStatus(render);api.updaterState().then(render).catch(function(){});}function phoneUpdater(){try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ApkUpdater)||null;}catch(e){return null;}}
