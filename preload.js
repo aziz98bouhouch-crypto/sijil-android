@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('sijilAPI',{
   printDoc:(html)=>ipcRenderer.invoke('print-doc',String(html||'')),
   pickBackupDir:()=>ipcRenderer.invoke('pick-backup-dir'),
   writeBackupFile:(dir,payload)=>ipcRenderer.invoke('write-backup-file',dir,payload),
+  pickPhotoDir:()=>ipcRenderer.invoke('pick-photo-dir'),
+  saveSubmissionPhotos:(dir,files)=>ipcRenderer.invoke('save-submission-photos',dir,files),
   encBackupList:()=>ipcRenderer.invoke('backup-list'),
   encBackupPeek:(name)=>ipcRenderer.invoke('backup-peek',String(name||'')),
   encBackupRead:(name)=>ipcRenderer.invoke('backup-read',String(name||'')),

@@ -159,6 +159,43 @@ ipcMain.handle('write-backup-file', (event, dir, payload)=>{
   }
 });
 
+ipcMain.handle('pick-photo-dir', async ()=>{
+  try{
+    const r=await dialog.showOpenDialog({title:'اختر مجلد حفظ صور إنجازات المتعلمين',properties:['openDirectory','createDirectory']});
+    if(r.canceled||!r.filePaths.length)return{ok:false,cancelled:true};
+    return{ok:true,path:r.filePaths[0]};
+  }catch(e){
+    return{ok:false,error:String((e&&e.message)||e)};
+  }
+});
+
+ipcMain.handle('save-submission-photos', async (event, dir, files)=>{
+  try{
+    if(!dir||typeof dir!=='string')return{ok:false,error:'لم يُحدد مجلد الحفظ'};
+    try{fs.mkdirSync(dir,{recursive:true});}catch(e){}
+    if(!fs.existsSync(dir))return{ok:false,error:'مجلد الحفظ غير موجود'};
+    if(!Array.isArray(files)||!files.length)return{ok:false,error:'لا توجد صور'};
+    const saved=[];
+    for(const f of files){
+      const m=/^data:image\/([a-z0-9.+-]+);base64,(.+)$/i.exec(String((f&&f.d)||''));
+      if(!m)continue;
+      const buf=Buffer.from(m[2],'base64');
+      if(!buf.length||buf.length>25*1024*1024)continue;
+      let name=String((f&&f.name)||'صورة').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/[. ]+$/,'').slice(0,150)||'صورة';
+      if(!/\.[a-z0-9]{2,5}$/i.test(name))name+='.jpg';
+      const ext=path.extname(name),base=name.slice(0,name.length-ext.length);
+      let file=path.join(dir,name),n=1;
+      while(fs.existsSync(file)){n++;file=path.join(dir,base+' ('+n+')'+ext);}
+      fs.writeFileSync(file,buf);
+      saved.push(file);
+    }
+    if(!saved.length)return{ok:false,error:'لم تُكتب أي صورة'};
+    return{ok:true,saved:saved,count:saved.length};
+  }catch(e){
+    return{ok:false,error:String((e&&e.message)||e)};
+  }
+});
+
 // ===== PORTAL (بوابة المتعلمين عن بعد — خادم محلي بلا إنترنت) =====
 let portalSrv=null,portalData=null,portalBasePort=8050;
 let syncLastPush=null;
