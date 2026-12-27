@@ -1,5 +1,5 @@
 {
-  "version": "1.0.171",
-  "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/app-release.apk",
-  "notes": "إصدار 1.0.171 — زر «حفظ الصور السابقة» في الإعدادات ← عام يحفظ صور الإنجازات التي وصلت قبل التحديث (المعتمدة وغير المعتمدة) في مجلد الصور الدائم مرة واحدة دون تكرار."
+  "version": "1.0.172",
+  "url": "https://github.com/aziz98bouhouch-crypto/sijil-android/releases/download/android-latest/sijil-taqyim-release.apk",
+  "notes": "إصدار 1.0.172 — تصميم جديد لبطاقات بوابة «مواكبتي» (نقطتي، واجباتي، تطوّري، حصصي، الإعلانات)، إغلاق التصوير بعد انتهاء موعد الواجب بيوم مع رسالة مناسبة مكانه، وتنسيق أوضح لنصوص الإعلانات."
 }

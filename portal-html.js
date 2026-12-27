@@ -26,19 +26,20 @@ module.exports = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="
   <div class="page on" id="pg-grades">
     <div id="printHead"></div>
     <div id="vwarn"></div>
-    <div class="card">
+    <div class="card gaugecard">
       <div class="ring" id="vring"><div class="ring-in"><b id="vavg">—</b><small>المعدل العام</small></div></div>
-      <div class="ringline"><b id="vres">—</b> · <span id="vgrade">—</span></div>
+      <div class="ringline"><b id="vres" class="res-pill">—</b><span id="vgrade" class="grade-pill">—</span></div>
       <div class="rankline" id="vrank" style="display:none"></div>
-      <button class="secondary" id="celebrateReplay" onclick="S.celebrateReplay()">عرض بطاقة التهنئة</button>
-      <h3 id="vattHead">الحضور — آخر 30 يوماً</h3>
+      <button class="secondary ghostbtn" id="celebrateReplay" onclick="S.celebrateReplay()">عرض بطاقة التهنئة</button>
+      <div class="secrow"><h3 id="vattHead">الحضور — آخر 30 يوماً</h3></div>
       <div class="att"><div><b id="aab">0</b><span>غائب</span></div><div><b id="ala">0</b><span>متأخر</span></div><div><b id="aex">0</b><span>مبرر</span></div><div><b id="apx">0</b><span>حاضر</span></div></div>
       <div class="atbar" id="vattbar"></div><div class="atnote" id="vattnote"></div>
-      <div class="atnote" id="vattTrend"></div>
-      <button class="secondary printbtn" onclick="S.print()"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>طباعة كشف النقط / حفظ PDF</button>
+      <div class="atnote trendnote" id="vattTrend"></div>
+      <button class="secondary ghostbtn printbtn" onclick="S.print()"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>طباعة كشف النقط / حفظ PDF</button>
     </div>
-<div class="card"><h3 id="vsubhead">نتيجتي</h3><div id="vsub1"></div><div id="vbeh"></div><div class="beh" id="vpartnb" style="margin-top:8px"></div>
-<div style="overflow-x:auto" id="vsubWrap"><table><thead><tr><th>المادة</th><th>معامل</th><th>نشاط (د1 / د2)</th><th>تحفيز /20</th><th>فرض</th><th>العلامة</th><th>النتيجة</th></tr></thead><tbody id="vsubs"></tbody></table></div>
+<div class="card"><h3 id="vsubhead">نتيجتي</h3><div id="vsub1"></div><div id="vsubCards" class="sublist"></div>
+<h3 class="mini-h" id="vbehHead">سلوكي ومشاركتي</h3><div id="vbeh"></div><div class="stat-grid" id="vpartnb"></div>
+<div id="vsubWrap" style="overflow-x:auto"><table><thead><tr><th>المادة</th><th>معامل</th><th>نشاط (د1 / د2)</th><th>تحفيز /20</th><th>فرض</th><th>العلامة</th><th>النتيجة</th></tr></thead><tbody id="vsubs"></tbody></table></div>
     </div>
   </div>
   <div class="page" id="pg-hw"><div class="card"><h3>الواجبات المنزلية</h3><div class="hwsum" id="vhwsum"></div><div id="vhw"></div></div></div>
