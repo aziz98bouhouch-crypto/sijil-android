@@ -138,6 +138,7 @@ check('resource with teacher subject is visible even if not in class curriculum'
 check('resource with shared scope is visible to any class', resMatch({ url: 'u', subjectId: 's1' }, clsR, setR, new Set()) === true);
 check('resource without url or with foreign subject is hidden', resMatch({ subjectId: 's1' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's9' }, clsR, setR, tSetR) === false);
 check('resource targeted to another level, branch or track is hidden', resMatch({ url: 'u', subjectId: 's1', acLevelId: 'l2' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's1', branchId: 'b2' }, clsR, setR, tSetR) === false && resMatch({ url: 'u', subjectId: 's1', trackId: 't2' }, clsR, setR, tSetR) === false);
+check('track-scoped resource is visible to a class without a track', resMatch({ url: 'u', subjectId: 's1', trackId: 't2' }, { id: 'c0', levelId: 'l1', branchId: 'b1', trackId: '' }, setR, tSetR) === true);
 check('portal snapshot uses tolerant resource matcher', /allRes\.filter\(r=>portalResMatchesClass\(r,c,classActive\[c\.id\],_resTeacherSubs\)\)/.test(html));
 
 /* 7) بيانات مواكبتي: مواد الأستاذ والمكررة بالاسم تظهر في النقط والجدول والموارد */
